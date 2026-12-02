@@ -3,6 +3,7 @@ import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { weddingProject } from '../scripts/wedding-project.ts';
 
 const { Pool: PgPool } = pg;
 
@@ -257,6 +258,51 @@ export async function initializeSchema(activePool: Pool): Promise<void> {
         console.log('PostgreSQL (Neon): Initial portfolio profile, projects, and settings provisioned.');
       }
     }
+
+    // Ensure newly added real-world projects exist in already-provisioned production databases
+    await activePool.query(
+      `INSERT INTO projects (
+        title, slug, summary, category, role, team_size, timeline, status, year,
+        technologies, theme_color, theme_bg, problem, approach, outcome,
+        cover_url, live_url, source_url, report_url, featured, published, display_order,
+        chapters, storytelling_style, features, gallery, translations, under_construction, updated_at
+      ) VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9,
+        $10::jsonb, $11, $12, $13, $14, $15,
+        $16, $17, $18, $19, $20, $21, $22,
+        $23::jsonb, $24, $25::jsonb, $26::jsonb, $27::jsonb, $28, NOW()
+      ) ON CONFLICT (slug) DO NOTHING`,
+      [
+        weddingProject.title,
+        weddingProject.slug,
+        weddingProject.summary,
+        weddingProject.category,
+        weddingProject.role,
+        weddingProject.teamSize ?? null,
+        weddingProject.timeline ?? null,
+        weddingProject.status ?? 'Completed',
+        weddingProject.year,
+        JSON.stringify(weddingProject.technologies),
+        weddingProject.themeColor ?? null,
+        weddingProject.themeBg ?? null,
+        weddingProject.problem,
+        weddingProject.approach,
+        weddingProject.outcome,
+        weddingProject.coverUrl ?? '',
+        weddingProject.liveUrl ?? '',
+        weddingProject.sourceUrl ?? '',
+        weddingProject.reportUrl ?? '',
+        weddingProject.featured,
+        weddingProject.published,
+        weddingProject.order ?? 3,
+        JSON.stringify(weddingProject.chapters ?? []),
+        weddingProject.storytellingStyle ?? null,
+        JSON.stringify(weddingProject.features ?? []),
+        JSON.stringify(weddingProject.gallery ?? []),
+        JSON.stringify(weddingProject.translations ?? {}),
+        false,
+      ]
+    );
   } catch (seedErr) {
     console.error('Auto-seed check notice:', seedErr instanceof Error ? seedErr.message : seedErr);
   }

@@ -9,7 +9,7 @@ import type { Profile, Project, ProjectListItem, ProjectLocalization } from './t
 import { defaultProfile, defaultProjects } from './types';
 
 export const PROFILE_CACHE_TAG = 'portfolio-public-profile';
-export const PROJECTS_CACHE_TAG = 'portfolio-public-projects';
+export const PROJECTS_CACHE_TAG = 'portfolio-public-projects-v2';
 const CACHE_SECONDS = 60;
 
 export class ApiError extends Error {
