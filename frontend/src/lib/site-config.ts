@@ -10,13 +10,18 @@ export function getSiteUrl(): string {
     process.env.APP_URL ||
     process.env.URL;
 
-  if (raw && !raw.includes('localhost') && !raw.includes('127.0.0.1')) {
+  if (
+    raw &&
+    !raw.includes('localhost') &&
+    !raw.includes('127.0.0.1') &&
+    !raw.includes('huynhportfolio.netlify.app')
+  ) {
     return raw.replace(/\/$/, '');
   }
 
   // Priority 2: Production Netlify or canonical fallback
   if (process.env.NODE_ENV === 'production') {
-    return (raw || 'https://huynhportfolio.netlify.app').replace(/\/$/, '');
+    return 'https://hoanghuynh-portfolio.netlify.app';
   }
 
   // Local development default

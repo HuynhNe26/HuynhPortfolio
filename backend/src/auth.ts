@@ -113,7 +113,11 @@ export async function requireAdmin(request: CookieRequest): Promise<void> {
   }
 }
 
-export function assertOrigin(origin: string | undefined, referer?: string): void {
+export function assertOrigin(
+  origin: string | undefined,
+  referer?: string,
+  requestHost?: string
+): void {
   // Extract candidate origin from origin header or fallback to referer
   let candidate = origin;
   if (!candidate && referer) {
@@ -128,23 +132,44 @@ export function assertOrigin(origin: string | undefined, referer?: string): void
     throw new HttpError(403, 'This request origin is not allowed.');
   }
 
+  let candidateUrl: URL;
+  try {
+    candidateUrl = new URL(candidate);
+  } catch {
+    throw new HttpError(403, 'This request origin is not allowed.');
+  }
+
   const isDev = process.env.NODE_ENV !== 'production';
 
   // In development, permit all loopback and local development hosts
   if (isDev) {
-    try {
-      const parsed = new URL(candidate);
-      if (
-        parsed.hostname === 'localhost' ||
-        parsed.hostname === '127.0.0.1' ||
-        parsed.hostname === '0.0.0.0' ||
-        parsed.hostname.endsWith('.localhost')
-      ) {
-        return;
-      }
-    } catch {
-      // ignore
+    if (
+      candidateUrl.hostname === 'localhost' ||
+      candidateUrl.hostname === '127.0.0.1' ||
+      candidateUrl.hostname === '0.0.0.0' ||
+      candidateUrl.hostname.endsWith('.localhost')
+    ) {
+      return;
     }
+  }
+
+  // Permit same-host requests when Origin host matches the Host / X-Forwarded-Host receiving the request
+  if (requestHost) {
+    const normalizedRequestHost = requestHost.split(',')[0].trim().toLowerCase();
+    if (normalizedRequestHost && candidateUrl.host.toLowerCase() === normalizedRequestHost) {
+      return;
+    }
+  }
+
+  // Permit Netlify primary domain and deploy previews for this site
+  if (
+    candidateUrl.protocol === 'https:' &&
+    (candidateUrl.hostname === 'hoanghuynh-portfolio.netlify.app' ||
+      candidateUrl.hostname.endsWith('--hoanghuynh-portfolio.netlify.app') ||
+      candidateUrl.hostname === 'huynhportfolio.netlify.app' ||
+      candidateUrl.hostname.endsWith('--huynhportfolio.netlify.app'))
+  ) {
+    return;
   }
 
   // Parse allowed origins from configured env vars & Netlify runtime URLs
@@ -154,6 +179,7 @@ export function assertOrigin(origin: string | undefined, referer?: string): void
     process.env.URL,
     process.env.DEPLOY_PRIME_URL,
     process.env.DEPLOY_URL,
+    'https://hoanghuynh-portfolio.netlify.app',
     'https://huynhportfolio.netlify.app',
     isDev ? 'http://localhost:3000' : '',
   ]

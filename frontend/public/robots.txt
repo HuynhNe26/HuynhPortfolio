@@ -1,6 +1,6 @@
 # ==============================================================================
 # Robots.txt for Nguyễn Hoàng Huynh Portfolio
-# Website: https://huynhportfolio.netlify.app
+# Website: https://hoanghuynh-portfolio.netlify.app
 # Author: Nguyễn Hoàng Huynh (HuynhNe26)
 # ==============================================================================
 
@@ -49,5 +49,5 @@ User-agent: YandexBot
 Allow: /
 
 # Canonical Sitemaps
-Sitemap: https://huynhportfolio.netlify.app/sitemap.xml
-Host: https://huynhportfolio.netlify.app
+Sitemap: https://hoanghuynh-portfolio.netlify.app/sitemap.xml
+Host: https://hoanghuynh-portfolio.netlify.app

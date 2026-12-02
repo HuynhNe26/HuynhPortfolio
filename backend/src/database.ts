@@ -4,9 +4,6 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
 const { Pool: PgPool } = pg;
 
 let pool: Pool | undefined;
@@ -27,17 +24,25 @@ export class DatabaseConfigurationError extends Error {
   }
 }
 
+function resolveDatabaseConnectionString(): string | undefined {
+  return (
+    process.env.DATABASE_URL ||
+    process.env.NETLIFY_DATABASE_URL ||
+    process.env.NETLIFY_DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_URL
+  )?.trim();
+}
+
 export function isDatabaseConfigured(): boolean {
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  return Boolean(connectionString?.trim());
+  return Boolean(resolveDatabaseConnectionString());
 }
 
 export function getDatabaseUrl(): string {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (!url?.trim()) {
+  const url = resolveDatabaseConnectionString();
+  if (!url) {
     throw new DatabaseConfigurationError();
   }
-  return url.trim();
+  return url;
 }
 
 function getConnectionPool(): Pool {
@@ -233,11 +238,18 @@ export async function initializeSchema(activePool: Pool): Promise<void> {
     const profileCountResult = await activePool.query('SELECT COUNT(*) as count FROM profiles');
     const profileCount = parseInt(profileCountResult.rows[0]?.count || '0', 10);
     if (profileCount === 0) {
-      const candidates = [
-        join(__dirname, '../database/neon_init.sql'),
-        join(__dirname, '../../database/neon_init.sql'),
-        join(process.cwd(), 'database/neon_init.sql'),
-      ];
+      const candidates: string[] = [join(process.cwd(), 'database/neon_init.sql')];
+      try {
+        if (typeof import.meta?.url === 'string' && import.meta.url.startsWith('file:')) {
+          const moduleDir = dirname(fileURLToPath(import.meta.url));
+          candidates.unshift(
+            join(moduleDir, '../database/neon_init.sql'),
+            join(moduleDir, '../../database/neon_init.sql')
+          );
+        }
+      } catch {
+        // bundled serverless environment without file:// import.meta.url
+      }
       const sqlFile = candidates.find((p) => existsSync(p));
       if (sqlFile) {
         const initSql = readFileSync(sqlFile, 'utf8');

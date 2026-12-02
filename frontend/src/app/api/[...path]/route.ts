@@ -36,7 +36,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
 
   const headers = new Headers();
 
-  for (const key of ['content-type', 'cookie']) {
+  for (const key of ['content-type', 'cookie', 'host', 'x-forwarded-host', 'x-forwarded-proto', 'referer']) {
     const value = request.headers.get(key);
 
     if (value) {
