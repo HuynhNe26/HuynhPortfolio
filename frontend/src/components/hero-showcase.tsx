@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/language-context';
+import { isLocalImage } from '@/lib/is-local-image';
 
 interface HeroShowcaseProps {
   name?: string;
@@ -142,7 +143,9 @@ export function HeroShowcase({
                 width={520}
                 height={620}
                 className="hh-portrait-photo"
-                priority
+                sizes="(max-width: 414px) calc(100vw - 24px), 390px"
+                preload
+                unoptimized={!isLocalImage(avatarUrl)}
               />
 
               {/* HANDWRITTEN OVERLAY MOTTO: Build Learn Improve Repeat */}

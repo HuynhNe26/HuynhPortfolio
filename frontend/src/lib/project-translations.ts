@@ -1,17 +1,9 @@
 import type { Language } from '@/context/language-context';
-import type { Project, ProjectFeature } from '@/lib/types';
+import type { Project, ProjectChapter, ProjectFeature, ProjectListItem, ProjectLocalization } from '@/lib/types';
 
 export interface LocalizedFeatureItem {
   title: string;
   description: string;
-}
-
-export interface ProjectLocalization {
-  title: string;
-  summary: string;
-  role?: string;
-  category?: string;
-  features?: LocalizedFeatureItem[];
 }
 
 export function isPublicLiveUrl(url?: string): boolean {
@@ -469,6 +461,71 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
       ],
     },
   },
+  'wedding-hien-huy': {
+    zh: {
+      title: 'Thu Hiền & Đình Huy — 高定交互式数字婚礼请柬、双端 CMS 与智能回执系统',
+      summary:
+        '专为婚礼打造的全栈数字请柬与双端管理平台。融合 3D 浮雕银杏花瓣信封与欧根纱丝带拆解动效、285 首副歌卡点（6.00s）音轨流式播放、女方/男方双路线与三语（越/英/中）自适应、Netlify Edge 动态社交分享预览（Zalo/Messenger），以及基于 Neon PostgreSQL 与 Make.com 的二维码请柬验证与自动回执（RSVP）中枢。',
+      role: '全栈开发工程师',
+      category: '商业定制平台与管理中枢',
+      features: [
+        {
+          title: '3D 浮雕火漆信封、欧根纱解系动效与 285 首卡点音轨',
+          description: '逼真还原丝带解开与浮雕玫瑰卡片展开体验，支持 Byte-Range 流式加载并在 6.00s 精准同步音乐高潮。',
+        },
+        {
+          title: '女方/男方双端定制、三语切换与 Edge 动态 OG 预览',
+          description: '自动区分归宁宴（17.01.2027）与 White Palace 婚宴（24.01.2027），通过 Edge Function 生成专属宾客社交卡片。',
+        },
+        {
+          title: '双端 CMS 实时预览门户、二维码请柬与 Make.com 自动回执',
+          description: '集成 Bcrypt 鉴权、实时滚动同步预览、Neon 数据库宾客核验以及 Make.com 自动回执同步与 15 分钟定时补偿。',
+        },
+      ],
+    },
+    vi: {
+      title: 'Thiệp Cưới Số Thu Hiền & Đình Huy — Nền Tảng Thiệp Mời Tương Tác Đa Ngôn Ngữ & Quản Trị CMS',
+      summary:
+        'Nền tảng thiệp cưới điện tử cao cấp và hệ quản trị vận hành song phương Nhà Gái / Nhà Trai chạy thực tế trên Netlify Full-Stack. Tích hợp phong bì cánh bạch quả dập nổi 3D kèm hiệu ứng tháo nơ lụa Organza, thư viện 285 ca khúc đồng bộ điệp khúc đúng mốc 6.00s, đa ngôn ngữ (Việt/Anh/Trung), Netlify Edge tự động sinh OG preview trên Zalo/Messenger, tạo thiệp QR định danh khách mời trên PostgreSQL (Neon) và đồng bộ RSVP tự động qua Make.com.',
+      role: 'Lập trình viên Full-Stack',
+      category: 'Nền tảng Sự kiện Thực tế & CMS',
+      features: [
+        {
+          title: 'Phong Bì Sáp Niêm Phong 3D, Nơ Lụa Organza & 285 Nhạc Cưới Điệp Khúc 6.00s',
+          description: 'Mô phỏng tháo nơ lụa và mở phong bì dập nổi mượt mà 60FPS, phát nhạc Byte-Range khớp cao trào khi mở thiệp.',
+        },
+        {
+          title: 'Phân Luồng Nhà Gái / Nhà Trai, Đa Ngôn Ngữ (VI/EN/ZH) & Edge OG Meta',
+          description: 'Tùy biến lịch trình Lễ Vu Quy & Lễ Thành Hôn (White Palace), cá nhân hóa tên khách mời khi chia sẻ qua Zalo, Facebook.',
+        },
+        {
+          title: 'Cổng CMS Song Phương, Thiệp QR Định Danh & Đồng Bộ RSVP (Neon + Make.com)',
+          description: 'Quản trị trực quan với Live Scroll-Sync Preview, lưu trữ trên Neon PostgreSQL và tự động gửi bù RSVP mỗi 15 phút.',
+        },
+      ],
+    },
+    en: {
+      title: 'Thu Hien & Dinh Huy Digital Wedding — Couture Interactive Invitation, Dual-Side CMS & RSVP Platform',
+      summary:
+        'A production full-stack digital wedding invitation and dual-side CMS platform deployed on Netlify. Features a 3D blind-embossed ginkgo-petal envelope with realistic silk organza bow untying, a 285-track audio library climax-synced to the 6.00s reveal, Bride/Groom route personalization in 3 languages (VI/EN/ZH), Netlify Edge dynamic Open Graph previews for Zalo/Messenger, QR guest verification on PostgreSQL (Neon), and automated Make.com RSVP sync with scheduled retries.',
+      role: 'Full-Stack Developer',
+      category: 'Commercial Event Platform & CMS',
+      features: [
+        {
+          title: '3D Wax-Sealed Envelope, Silk Organza Bow & 285 Climax-Synced Tracks',
+          description: 'Tactile organza ribbon untying and embossed rose folio reveal with Byte-Range audio synced to the 6.00s climax.',
+        },
+        {
+          title: 'Dual Bride/Groom Portals, Trilingual UX (VI/EN/ZH) & Edge OG Previews',
+          description: 'Tailors schedules, venues (White Palace), and personalized UTF-8 guest link previews dynamically at the edge.',
+        },
+        {
+          title: 'Live Scroll-Sync CMS Studio, QR Invitations & Make.com RSVP Pipeline',
+          description: 'Bcrypt-secured admin studio backed by Neon PostgreSQL with automated Make.com webhook dispatch and 15-min cron retry.',
+        },
+      ],
+    },
+  },
 };
 
 export function getLocalizedRole(role: string | undefined, lang: Language): string {
@@ -500,7 +557,7 @@ export function getLocalizedRole(role: string | undefined, lang: Language): stri
   return role;
 }
 
-export function getLocalizedStatus(status: Project['status'] | string | undefined, lang: Language): string {
+export function getLocalizedStatus(status: string | undefined, lang: Language): string {
   const isOngoing = status === 'Ongoing';
   if (lang === 'vi') return isOngoing ? 'Đang phát triển' : 'Hoàn thành';
   if (lang === 'zh') return isOngoing ? '进行中' : '已完成';
@@ -555,7 +612,16 @@ export function getLocalizedTimeline(timeline: string | undefined, lang: Languag
   return timeline;
 }
 
-export function getLocalizedProject(project: Project, lang: Language): {
+function projectTranslation(project: ProjectListItem, lang: Language): ProjectLocalization | undefined {
+  if (!project.translations) return PROJECT_TRANSLATIONS[project.slug]?.[lang];
+  if (lang !== 'vi') return project.translations[lang];
+}
+
+export function getEditableProjectTranslation(project: Project, lang: 'en' | 'zh'): ProjectLocalization {
+  return projectTranslation(project, lang) ?? {};
+}
+
+export function getLocalizedProject(project: ProjectListItem, lang: Language): {
   title: string;
   summary: string;
   role: string;
@@ -564,16 +630,55 @@ export function getLocalizedProject(project: Project, lang: Language): {
   timeline: string;
   features: Array<ProjectFeature | LocalizedFeatureItem>;
 } {
-  const match = PROJECT_TRANSLATIONS[project.slug];
-  const loc = match ? match[lang] : undefined;
+  const loc = projectTranslation(project, lang);
+  const role = project.translations
+    ? project.role
+    : getLocalizedRole(project.role, lang);
 
   return {
     title: loc?.title || project.title,
     summary: loc?.summary || project.summary,
-    role: loc?.role || getLocalizedRole(project.role, lang),
+    role: loc?.role || role,
     category: loc?.category || project.category,
     status: getLocalizedStatus(project.status, lang),
-    timeline: getLocalizedTimeline(project.timeline, lang) || String(project.year),
+    timeline: loc?.timeline || getLocalizedTimeline(project.timeline, lang) || String(project.year),
     features: loc?.features || project.features || [],
+  };
+}
+
+export function getLocalizedProjectNarrative(project: Project, lang: Language): {
+  problem: string;
+  approach: string;
+  outcome: string;
+  chapters: ProjectChapter[];
+} {
+  const translation = lang === 'vi' ? undefined : project.translations?.[lang];
+  const chapterTranslations = translation?.chapters;
+  const chapters = (project.chapters ?? []).map((chapter) => {
+    if (!chapterTranslations || !Object.hasOwn(chapterTranslations, chapter.id)) return chapter;
+    const translatedChapter = chapterTranslations[chapter.id];
+
+    return {
+      ...chapter,
+      title: translatedChapter.title ?? chapter.title,
+      content: translatedChapter.content ?? chapter.content,
+      technicalNotes: translatedChapter.technicalNotes ?? chapter.technicalNotes,
+      screenshots: chapter.screenshots?.map((screenshot, index) => {
+        const translatedScreenshot = translatedChapter.screenshots?.[index];
+        return {
+          ...screenshot,
+          caption: translatedScreenshot?.caption ?? screenshot.caption,
+          alt: translatedScreenshot?.alt ?? screenshot.alt,
+          description: translatedScreenshot?.description ?? screenshot.description,
+        };
+      }),
+    };
+  });
+
+  return {
+    problem: translation?.problem ?? project.problem,
+    approach: translation?.approach ?? project.approach,
+    outcome: translation?.outcome ?? project.outcome,
+    chapters,
   };
 }

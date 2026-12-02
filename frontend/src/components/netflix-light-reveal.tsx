@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import gsap from 'gsap';
 
 export type RevealPalette = 'netflix' | 'solar' | 'cyan';
 
@@ -27,7 +26,7 @@ export function NetflixLightReveal({ autoPlayOnMount = true }: NetflixLightRevea
   const [currentPalette, setCurrentPalette] = useState<RevealPalette>('netflix');
   const [isActive, setIsActive] = useState(false);
 
-  const playReveal = useCallback((palette: RevealPalette = 'netflix', onComplete?: () => void) => {
+  const playReveal = useCallback(async (palette: RevealPalette = 'netflix', onComplete?: () => void) => {
     if (typeof window === 'undefined') return;
     if (isPlayingRef.current) return;
 
@@ -40,8 +39,12 @@ export function NetflixLightReveal({ autoPlayOnMount = true }: NetflixLightRevea
     }
 
     isPlayingRef.current = true;
-    setCurrentPalette(palette);
-    setIsActive(true);
+    const gsap = await import('gsap').then((module) => module.default, () => null);
+    if (!gsap) {
+      isPlayingRef.current = false;
+      onComplete?.();
+      return;
+    }
 
     const veil = veilRef.current;
     const beam = beamRef.current;
@@ -50,6 +53,9 @@ export function NetflixLightReveal({ autoPlayOnMount = true }: NetflixLightRevea
       isPlayingRef.current = false;
       return;
     }
+
+    setCurrentPalette(palette);
+    setIsActive(true);
 
     // Reset styles
     veil.style.display = 'block';
@@ -127,21 +133,15 @@ export function NetflixLightReveal({ autoPlayOnMount = true }: NetflixLightRevea
   }, []);
 
   useEffect(() => {
-    // Expose global method for user testing & dev triggers
-    if (typeof window !== 'undefined') {
-      window.__playNetflixReveal = (palette = 'netflix') => {
-        playReveal(palette);
-      };
-    }
+    window.__playNetflixReveal = (palette = 'netflix') => {
+      void playReveal(palette);
+    };
 
-    // Auto-play on first mount if enabled
-    if (autoPlayOnMount) {
-      // Small timeout to allow DOM to hydrate cleanly
-      const timer = setTimeout(() => {
-        playReveal('netflix');
-      }, 100);
-      return () => clearTimeout(timer);
-    }
+    const timer = autoPlayOnMount ? setTimeout(() => void playReveal('netflix'), 100) : undefined;
+    return () => {
+      clearTimeout(timer);
+      delete window.__playNetflixReveal;
+    };
   }, [autoPlayOnMount, playReveal]);
 
   return (

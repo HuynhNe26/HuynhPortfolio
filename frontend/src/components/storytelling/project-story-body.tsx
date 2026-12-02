@@ -26,9 +26,9 @@ export function ProjectStoryBody({ project, prevProject, nextProject }: ProjectS
   const [lightbox, setLightbox] = useState<{ images: ScreenshotItem[]; index: number } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const chapterRegistry = lang === 'vi' ? PROJECT_CHAPTERS_VI[project.slug] : undefined;
-  const chapters: ProjectChapter[] = (project.chapters?.length
-    ? project.chapters.map((chapter, index) => ({
+  const chapterRegistry = lang === 'vi' && !project.translations ? PROJECT_CHAPTERS_VI[project.slug] : undefined;
+  const chapters: ProjectChapter[] = (narrative.chapters.length
+    ? narrative.chapters.map((chapter, index) => ({
         ...chapter,
         ...(chapterRegistry?.[index] || {}),
         screenshots: chapter.screenshots?.length ? chapter.screenshots : chapterRegistry?.[index]?.screenshots,

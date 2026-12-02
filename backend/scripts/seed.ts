@@ -1,5 +1,6 @@
 import { closeDatabase, query } from '../src/database.js';
 import type { ProjectInput } from '../src/models.js';
+import { weddingProject } from './wedding-project.js';
 
 async function seed() {
   console.log('Seeding portfolio database with verified records (PostgreSQL Neon)...');
@@ -712,6 +713,7 @@ async function seed() {
         },
       ],
     },
+    weddingProject,
     {
       title: 'Fashion Nail Morley — Hệ Thống Đặt Lịch & Quản Trị Salon Nail Cao Cấp (Morley Galleria, WA)',
       slug: 'fashion-nail-morley',
@@ -1667,12 +1669,12 @@ async function seed() {
         title, slug, summary, category, role, team_size, timeline, status, year,
         technologies, theme_color, theme_bg, problem, approach, outcome,
         cover_url, live_url, source_url, report_url, featured, published, display_order,
-        storytelling_style, chapters, created_at, updated_at
+        storytelling_style, chapters, created_at, updated_at, features, gallery, translations
       ) VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9,
         $10::jsonb, $11, $12, $13, $14, $15,
         $16, $17, $18, $19, $20, $21, $22,
-        $23, $24::jsonb, $25, $26
+        $23, $24::jsonb, $25, $26, $27::jsonb, $28::jsonb, $29::jsonb
       ) ON CONFLICT (slug) DO UPDATE SET
         title = EXCLUDED.title,
         summary = EXCLUDED.summary,
@@ -1697,6 +1699,9 @@ async function seed() {
         display_order = EXCLUDED.display_order,
         storytelling_style = EXCLUDED.storytelling_style,
         chapters = EXCLUDED.chapters,
+        features = COALESCE(EXCLUDED.features, projects.features),
+        gallery = COALESCE(EXCLUDED.gallery, projects.gallery),
+        translations = COALESCE(EXCLUDED.translations, projects.translations),
         updated_at = EXCLUDED.updated_at`,
       [
         proj.title,
@@ -1725,6 +1730,9 @@ async function seed() {
         JSON.stringify(proj.chapters || []),
         now,
         now,
+        proj.features === undefined ? null : JSON.stringify(proj.features),
+        proj.gallery === undefined ? null : JSON.stringify(proj.gallery),
+        proj.translations === undefined ? null : JSON.stringify(proj.translations),
       ]
     );
     console.log(`✓ Project [${proj.slug}] upserted.`);

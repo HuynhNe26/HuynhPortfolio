@@ -273,6 +273,38 @@ export function TechIcon({ name, className = 'w-4 h-4' }: { name: string; classN
     );
   }
 
+  // Netlify
+  if (normalized.includes('netlify')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L22 12L12 22L2 12L12 2Z" fill="#00C7B7" fillOpacity="0.18" stroke="#00C7B7" strokeWidth="1.8" />
+        <path d="M8.5 15V9L15.5 15V9" stroke="#00C7B7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  // Make.com / Webhook Automation
+  if (normalized.includes('make')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="5" width="5" height="14" rx="2.5" transform="rotate(-12 2 5)" fill="#6D00CC" />
+        <rect x="9.5" y="4" width="5" height="15" rx="2.5" transform="rotate(-6 9.5 4)" fill="#9B30FF" />
+        <rect x="17" y="4" width="5" height="15" rx="2.5" fill="#F028A8" />
+      </svg>
+    );
+  }
+
+  // WebGL / Canvas 3D
+  if (normalized.includes('webgl') || normalized.includes('three')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" fill="#990000" fillOpacity="0.16" stroke="#E11D48" strokeWidth="1.8" />
+        <polyline points="3 7 12 12 21 7" stroke="#E11D48" strokeWidth="1.6" />
+        <line x1="12" y1="12" x2="12" y2="22" stroke="#E11D48" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+
 
   // Default / Clean Generic Code Icon
   return (

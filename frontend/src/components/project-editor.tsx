@@ -3,251 +3,409 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Project, ProjectChapter, ScreenshotItem, StorytellingModeId } from '@/lib/types';
-import { STORYTELLING_MODES_CATALOG } from '@/lib/types';
+import type { Project, ProjectFeature, ProjectLocalization, ScreenshotItem } from '@/lib/types';
+import { getEditableProjectTranslation } from '@/lib/project-translations';
+import { CLIENT_FRIENDLY_NARRATIVES } from '@/lib/case-study-content';
+import {
+  findInvalidBaseField,
+  normalizeTranslation,
+  PROJECT_LANGUAGES,
+  ProjectLanguageFields,
+  type ProjectLanguage,
+  type ProjectText,
+  type ProjectTextField,
+} from './project-language-fields';
 
 interface ProjectEditorProps {
   project?: Project;
 }
 
+function buildInitialViCopy(project?: Project): ProjectText {
+  if (!project) {
+    return {
+      title: '',
+      tagline: '',
+      category: '',
+      role: 'Lập trình viên Full-Stack',
+      timeline: '',
+      summary: '',
+      problem: '',
+      approach: '',
+      outcome: '',
+    };
+  }
+
+  const narrativeFallback = CLIENT_FRIENDLY_NARRATIVES[project.slug]?.vi;
+  const isCustomDb = Boolean(project._id && !project._id.startsWith('default-'));
+
+  return {
+    title: project.title || '',
+    tagline: narrativeFallback?.tagline || '',
+    category: project.category || '',
+    role: project.role || '',
+    timeline: project.timeline || '',
+    summary: project.summary || '',
+    problem: (isCustomDb ? project.problem : narrativeFallback?.problem || project.problem) || '',
+    approach: (isCustomDb ? project.approach : narrativeFallback?.approach || project.approach) || '',
+    outcome: (isCustomDb ? project.outcome : narrativeFallback?.outcome || project.outcome) || '',
+  };
+}
+
+function buildInitialLocaleTranslation(project: Project | undefined, locale: 'en' | 'zh'): ProjectLocalization {
+  if (!project) return {};
+  const existing = getEditableProjectTranslation(project, locale);
+  const narrativeFallback = CLIENT_FRIENDLY_NARRATIVES[project.slug]?.[locale];
+
+  return {
+    ...existing,
+    tagline: existing.tagline || narrativeFallback?.tagline || '',
+    problem: existing.problem || narrativeFallback?.problem || '',
+    approach: existing.approach || narrativeFallback?.approach || '',
+    outcome: existing.outcome || narrativeFallback?.outcome || '',
+  };
+}
+
+function buildInitialFeatures(project?: Project): ProjectFeature[] {
+  if (project?.features && project.features.length > 0) {
+    return project.features.map((f, idx) => ({
+      id: f.id || `feat-${idx + 1}`,
+      title: f.title || '',
+      description: f.description || '',
+      category: f.category || '',
+      screenshotUrl: f.screenshotUrl || project.coverUrl || '',
+      screenshotAlt: f.screenshotAlt || f.title || '',
+    }));
+  }
+
+  if (project?.chapters && project.chapters.length > 0) {
+    return project.chapters.map((ch, idx) => ({
+      id: ch.id || `feat-${idx + 1}`,
+      title: ch.title || '',
+      description: ch.content || '',
+      screenshotUrl: ch.screenshots?.[0]?.url || project.coverUrl || '',
+      screenshotAlt: ch.screenshots?.[0]?.alt || ch.title || '',
+    }));
+  }
+
+  return [
+    {
+      id: 'feat-1',
+      title: '',
+      description: '',
+      screenshotUrl: '',
+      screenshotAlt: '',
+    },
+  ];
+}
+
 export function ProjectEditor({ project }: ProjectEditorProps) {
   const router = useRouter();
 
-  // Basic project fields
-  const [title, setTitle] = useState(project?.title || '');
+  const [language, setLanguage] = useState<ProjectLanguage>('vi');
+  const [copy, setCopy] = useState<ProjectText>(() => buildInitialViCopy(project));
+  const [translations, setTranslations] = useState<Partial<Record<'en' | 'zh', ProjectLocalization>>>(() => ({
+    en: buildInitialLocaleTranslation(project, 'en'),
+    zh: buildInitialLocaleTranslation(project, 'zh'),
+  }));
+
+  const [features, setFeatures] = useState<ProjectFeature[]>(() => buildInitialFeatures(project));
+  const [gallery, setGallery] = useState<ScreenshotItem[]>(() =>
+    project?.gallery && project.gallery.length > 0
+      ? project.gallery.map((g) => ({
+          url: g.url || '',
+          caption: g.caption || '',
+          description: g.description || '',
+          alt: g.alt || g.caption || '',
+        }))
+      : []
+  );
+
+  // Shared metadata across all 3 languages
   const [slug, setSlug] = useState(project?.slug || '');
-  const [category, setCategory] = useState(project?.category || '');
-  const [role, setRole] = useState(project?.role || '');
-  const [timeline, setTimeline] = useState(project?.timeline || '');
   const [teamSize, setTeamSize] = useState(project?.teamSize ? String(project.teamSize) : '');
   const [status, setStatus] = useState<'Completed' | 'Ongoing'>(project?.status || 'Completed');
   const [year, setYear] = useState(project?.year ? String(project.year) : String(new Date().getFullYear()));
   const [themeColor, setThemeColor] = useState(project?.themeColor || '#2563EB');
   const [themeBg, setThemeBg] = useState(project?.themeBg || '#EFF6FF');
-  const [technologies, setTechnologies] = useState(project?.technologies ? project.technologies.join(', ') : '');
-  const [summary, setSummary] = useState(project?.summary || '');
-  const [problem, setProblem] = useState(project?.problem || '');
-  const [approach, setApproach] = useState(project?.approach || '');
-  const [outcome, setOutcome] = useState(project?.outcome || '');
+  const [technologies, setTechnologies] = useState(
+    project?.technologies ? project.technologies.join(', ') : ''
+  );
   const [coverUrl, setCoverUrl] = useState(project?.coverUrl || '');
   const [liveUrl, setLiveUrl] = useState(project?.liveUrl || '');
   const [sourceUrl, setSourceUrl] = useState(project?.sourceUrl || '');
-  const [reportUrl, setReportUrl] = useState(project?.reportUrl || '');
-  const [featured, setFeatured] = useState(Boolean(project?.featured));
+  const [reportUrl, setReportUrl] = useState(
+    project?.reportUrl?.includes('/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/')
+      ? ''
+      : project?.reportUrl || ''
+  );
+  const [featured, setFeatured] = useState(project ? Boolean(project.featured) : true);
   const [published, setPublished] = useState(project ? Boolean(project.published) : true);
-  const [storytellingStyle, setStorytellingStyle] = useState<string>(
-    project?.storytellingStyle || 'agentic-radar'
-  );
-
-  // UNLIMITED DETAILED DESCRIPTIONS & CHAPTER STORYTELLING
-  const [chapters, setChapters] = useState<ProjectChapter[]>(
-    project?.chapters && project.chapters.length > 0
-      ? project.chapters
-      : [
-          {
-            id: 'chapter-01',
-            number: '01',
-            title: 'Giới thiệu & Tổng quan Dự án',
-            content: project?.summary || 'Mô tả chi tiết mục tiêu, quy mô và bài toán giải quyết của dự án.',
-            technicalNotes: ['React.js & Node.js architecture', 'PostgreSQL Neon persistence'],
-            screenshots: project?.coverUrl ? [{ url: project.coverUrl, caption: 'Giao diện chính', alt: 'Giao diện' }] : [],
-          },
-        ]
-  );
+  const [underConstruction, setUnderConstruction] = useState(Boolean(project?.underConstruction));
 
   const [pending, setPending] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // 1. ADD CHAPTER (UNLIMITED)
-  const handleAddChapter = () => {
-    const nextIdx = chapters.length + 1;
-    const padded = String(nextIdx).padStart(2, '0');
-    setChapters((prev) => [
-      ...prev,
+  const activeTranslation = language === 'vi' ? undefined : translations[language];
+  const activeLangMeta = PROJECT_LANGUAGES.find((l) => l.code === language) || PROJECT_LANGUAGES[0];
+
+  function updateCopy(field: ProjectTextField, value: string) {
+    if (language === 'vi') {
+      setCopy((curr) => ({ ...curr, [field]: value }));
+    } else {
+      setTranslations((curr) => ({
+        ...curr,
+        [language]: { ...curr[language], [field]: value },
+      }));
+    }
+  }
+
+  // ---------- FEATURES MANAGEMENT (SHARED SCREENSHOT + 3-LANGUAGE TEXT) ----------
+  function handleAddFeature() {
+    const nextIdx = features.length + 1;
+    setFeatures((curr) => [
+      ...curr,
       {
-        id: `chapter-${Date.now()}`,
-        number: padded,
-        title: `Giai đoạn ${padded}: Chi tiết giải pháp kỹ thuật`,
-        content: '',
-        technicalNotes: [],
-        screenshots: [],
+        id: `feat-${Date.now()}-${nextIdx}`,
+        title: '',
+        description: '',
+        screenshotUrl: coverUrl || '',
+        screenshotAlt: '',
       },
     ]);
-  };
+  }
 
-  // 2. REMOVE CHAPTER
-  const handleRemoveChapter = (index: number) => {
-    if (chapters.length <= 1) {
-      if (!confirm('Dự án nên có ít nhất một phần mô tả chi tiết. Bạn có chắc muốn xóa không?')) {
-        return;
+  function handleRemoveFeature(index: number) {
+    setFeatures((curr) => curr.filter((_, idx) => idx !== index));
+    setTranslations((curr) => {
+      const next = { ...curr };
+      for (const loc of ['en', 'zh'] as const) {
+        if (next[loc]?.features) {
+          next[loc] = {
+            ...next[loc],
+            features: next[loc]!.features!.filter((_, idx) => idx !== index),
+          };
+        }
       }
-    }
-    const updated = chapters.filter((_, idx) => idx !== index).map((ch, idx) => ({
-      ...ch,
-      number: String(idx + 1).padStart(2, '0'),
-    }));
-    setChapters(updated);
-  };
-
-  // 3. REORDER CHAPTERS (MOVE UP / DOWN)
-  const handleMoveChapter = (index: number, direction: 'up' | 'down') => {
-    const targetIdx = direction === 'up' ? index - 1 : index + 1;
-    if (targetIdx < 0 || targetIdx >= chapters.length) return;
-
-    const copy = [...chapters];
-    const temp = copy[index];
-    copy[index] = copy[targetIdx];
-    copy[targetIdx] = temp;
-
-    const renumbered = copy.map((ch, idx) => ({
-      ...ch,
-      number: String(idx + 1).padStart(2, '0'),
-    }));
-    setChapters(renumbered);
-  };
-
-  // 4. UPDATE CHAPTER FIELD
-  const handleUpdateChapter = (index: number, field: keyof ProjectChapter, value: any) => {
-    setChapters((prev) => {
-      const copy = [...prev];
-      copy[index] = { ...copy[index], [field]: value };
-      return copy;
+      return next;
     });
-  };
+  }
 
-  // 5. UPDATE CHAPTER TECHNICAL NOTES (RAW STRING TO ARRAY)
-  const handleUpdateTechNotes = (index: number, rawString: string) => {
-    const notes = rawString
-      .split('\n')
-      .map((n) => n.trim())
-      .filter(Boolean);
-    handleUpdateChapter(index, 'technicalNotes', notes);
-  };
+  function handleMoveFeature(index: number, direction: 'up' | 'down') {
+    const target = direction === 'up' ? index - 1 : index + 1;
+    if (target < 0 || target >= features.length) return;
 
-  // 6. ADD SCREENSHOT TO CHAPTER
-  const handleAddScreenshotToChapter = (chapterIndex: number) => {
-    const chapter = chapters[chapterIndex];
-    const currentScreens = chapter.screenshots || [];
-    const updatedScreens = [
-      ...currentScreens,
-      {
-        url: '',
-        caption: 'Ảnh minh họa tính năng',
-        alt: 'Ảnh minh họa',
-      },
-    ];
-    handleUpdateChapter(chapterIndex, 'screenshots', updatedScreens);
-  };
-
-  // 7. UPDATE SCREENSHOT IN CHAPTER
-  const handleUpdateScreenshot = (
-    chapterIndex: number,
-    screenshotIndex: number,
-    field: keyof ScreenshotItem,
-    val: string
-  ) => {
-    const chapter = chapters[chapterIndex];
-    const currentScreens = [...(chapter.screenshots || [])];
-    currentScreens[screenshotIndex] = {
-      ...currentScreens[screenshotIndex],
-      [field]: val,
+    const swap = <T,>(arr: T[]): T[] => {
+      const cloned = [...arr];
+      const tmp = cloned[index];
+      cloned[index] = cloned[target];
+      cloned[target] = tmp;
+      return cloned;
     };
-    handleUpdateChapter(chapterIndex, 'screenshots', currentScreens);
-  };
 
-  // 8. REMOVE SCREENSHOT FROM CHAPTER
-  const handleRemoveScreenshot = (chapterIndex: number, screenshotIndex: number) => {
-    const chapter = chapters[chapterIndex];
-    const currentScreens = (chapter.screenshots || []).filter((_, idx) => idx !== screenshotIndex);
-    handleUpdateChapter(chapterIndex, 'screenshots', currentScreens);
-  };
+    setFeatures((curr) => swap(curr));
+    setTranslations((curr) => {
+      const next = { ...curr };
+      for (const loc of ['en', 'zh'] as const) {
+        const list = Array.from({ length: features.length }, (_, i) =>
+          next[loc]?.features?.[i] ?? { title: '', description: '' }
+        );
+        next[loc] = { ...next[loc], features: swap(list) };
+      }
+      return next;
+    });
+  }
 
-  // 9. FORM SUBMIT
+  function handleUpdateFeatureScreenshot(index: number, url: string) {
+    setFeatures((curr) =>
+      curr.map((item, idx) => (idx === index ? { ...item, screenshotUrl: url } : item))
+    );
+  }
+
+  function handleUpdateFeatureText(index: number, field: 'title' | 'description', value: string) {
+    if (language === 'vi') {
+      setFeatures((curr) =>
+        curr.map((item, idx) =>
+          idx === index
+            ? {
+                ...item,
+                [field]: value,
+                ...(field === 'title' ? { screenshotAlt: value } : {}),
+              }
+            : item
+        )
+      );
+    } else {
+      setTranslations((curr) => {
+        const existingList = Array.from({ length: features.length }, (_, i) => ({
+          title: curr[language]?.features?.[i]?.title ?? '',
+          description: curr[language]?.features?.[i]?.description ?? '',
+        }));
+        existingList[index] = { ...existingList[index], [field]: value };
+        return {
+          ...curr,
+          [language]: {
+            ...curr[language],
+            features: existingList,
+          },
+        };
+      });
+    }
+  }
+
+  // ---------- GALLERY MANAGEMENT (SHARED IMAGE URL + 3-LANGUAGE CAPTION) ----------
+  function handleAddGalleryItem() {
+    setGallery((curr) => [...curr, { url: '', caption: '', alt: '' }]);
+  }
+
+  function handleRemoveGalleryItem(index: number) {
+    setGallery((curr) => curr.filter((_, idx) => idx !== index));
+    setTranslations((curr) => {
+      const next = { ...curr };
+      for (const loc of ['en', 'zh'] as const) {
+        if (next[loc]?.gallery) {
+          next[loc] = {
+            ...next[loc],
+            gallery: next[loc]!.gallery!.filter((_, idx) => idx !== index),
+          };
+        }
+      }
+      return next;
+    });
+  }
+
+  function handleUpdateGalleryUrl(index: number, url: string) {
+    setGallery((curr) => curr.map((g, idx) => (idx === index ? { ...g, url } : g)));
+  }
+
+  function handleUpdateGalleryCaption(index: number, caption: string) {
+    if (language === 'vi') {
+      setGallery((curr) =>
+        curr.map((g, idx) => (idx === index ? { ...g, caption, alt: caption } : g))
+      );
+    } else {
+      setTranslations((curr) => {
+        const list = Array.from({ length: gallery.length }, (_, i) => ({
+          url: gallery[i]?.url || '',
+          caption: curr[language]?.gallery?.[i]?.caption ?? '',
+        }));
+        list[index] = { ...list[index], caption };
+        return {
+          ...curr,
+          [language]: {
+            ...curr[language],
+            gallery: list,
+          },
+        };
+      });
+    }
+  }
+
+  // ---------- SUBMIT ----------
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPending(true);
     setErrorMsg('');
     setSuccessMsg('');
 
-    // Format payload
+    const invalidField = findInvalidBaseField(copy);
+    if (invalidField) {
+      setLanguage('vi');
+      setErrorMsg(`${invalidField.label} cần ít nhất ${invalidField.minimum} ký tự ở bản Tiếng Việt.`);
+      return;
+    }
+
+    if (!slug.trim()) {
+      setErrorMsg('Vui lòng nhập đường dẫn URL Slug cho dự án.');
+      return;
+    }
+
     const formattedTechnologies = technologies
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean);
 
     if (formattedTechnologies.length === 0) {
-      setErrorMsg('Vui lòng nhập ít nhất một công nghệ (phân cách bằng dấu phẩy).');
-      setPending(false);
+      setErrorMsg('Vui lòng nhập ít nhất một công nghệ sử dụng (phân cách bằng dấu phẩy).');
       return;
     }
 
-    // Validate chapters
-    for (let i = 0; i < chapters.length; i++) {
-      if (!chapters[i].title.trim()) {
-        setErrorMsg(`Phần mô tả thứ 0${i + 1} đang thiếu tiêu đề.`);
-        setPending(false);
-        return;
-      }
-      if (!chapters[i].content.trim()) {
-        setErrorMsg(`Phần mô tả thứ 0${i + 1} ("${chapters[i].title}") đang thiếu nội dung chi tiết.`);
-        setPending(false);
-        return;
-      }
-    }
+    const cleanedFeatures = features
+      .filter((f) => f.title.trim() || f.description.trim())
+      .map((f, idx) => ({
+        id: f.id || `feat-${idx + 1}`,
+        title: f.title.trim() || `Tính năng ${idx + 1}`,
+        description: f.description.trim() || copy.summary.trim(),
+        category: f.category?.trim() || undefined,
+        screenshotUrl: f.screenshotUrl?.trim() || coverUrl.trim() || undefined,
+        screenshotAlt: (f.screenshotAlt || f.title).trim() || undefined,
+      }));
 
+    const cleanedGallery = gallery
+      .filter((g) => g.url.trim())
+      .map((g, idx) => ({
+        url: g.url.trim(),
+        caption: g.caption.trim() || `${copy.title.trim()} — Màn hình ${idx + 1}`,
+        alt: (g.alt || g.caption || copy.title).trim(),
+        description: g.description?.trim() || undefined,
+      }));
+
+    const summary = copy.summary.trim();
     const payload = {
-      title: title.trim(),
+      title: copy.title.trim(),
       slug: slug.trim(),
-      category: category.trim(),
-      role: role.trim(),
-      timeline: timeline.trim() || undefined,
+      category: copy.category.trim(),
+      role: copy.role.trim(),
+      timeline: copy.timeline.trim() || undefined,
       teamSize: teamSize ? Number(teamSize) : undefined,
       status,
       year: Number(year),
       technologies: formattedTechnologies,
       themeColor: themeColor.trim() || '#2563EB',
       themeBg: themeBg.trim() || '#EFF6FF',
-      summary: summary.trim(),
-      problem: problem.trim() || summary.trim(),
-      approach: approach.trim() || summary.trim(),
-      outcome: outcome.trim() || summary.trim(),
+      summary,
+      problem: copy.problem.trim() || summary,
+      approach: copy.approach.trim() || summary,
+      outcome: copy.outcome.trim() || summary,
       coverUrl: coverUrl.trim() || undefined,
       liveUrl: liveUrl.trim() || undefined,
       sourceUrl: sourceUrl.trim() || undefined,
       reportUrl: reportUrl.trim() || undefined,
       featured,
       published,
-      storytellingStyle,
-      chapters,
-      features: project?.features || [],
-      gallery: project?.gallery || [],
+      underConstruction,
+      order: project?.order,
+      storytellingStyle: 'product-showcase',
+      chapters: project?.chapters ?? [],
+      features: cleanedFeatures,
+      gallery: cleanedGallery,
+      translations: {
+        en: normalizeTranslation(translations.en ?? {}, cleanedFeatures, cleanedGallery),
+        zh: normalizeTranslation(translations.zh ?? {}, cleanedFeatures, cleanedGallery),
+      },
     };
 
     const isEdit = Boolean(project && project._id && !project._id.startsWith('default-'));
     const endpoint = isEdit ? `/api/admin/projects/${project!._id}` : '/api/admin/projects';
     const method = isEdit ? 'PUT' : 'POST';
 
+    setPending(true);
     try {
       const response = await fetch(endpoint, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
 
       const data = await response.json();
-
       if (!response.ok) {
         throw new Error(data.error || 'Không thể lưu dự án. Vui lòng kiểm tra lại thông tin.');
       }
 
-      setSuccessMsg('Đã lưu dự án và toàn bộ các phần mô tả chi tiết thành công!');
+      setSuccessMsg('Đã lưu dự án và toàn bộ nội dung 3 ngôn ngữ (VI / EN / ZH) thành công!');
       setTimeout(() => {
         router.push('/admin/projects');
         router.refresh();
-      }, 800);
+      }, 750);
     } catch (err: any) {
       setErrorMsg(err.message || 'Lỗi lưu dự án.');
     } finally {
@@ -261,12 +419,23 @@ export function ProjectEditor({ project }: ProjectEditorProps) {
         <Link className="text-link" href="/admin/projects">
           ← Quay lại Danh sách Dự án
         </Link>
+        {slug && (
+          <a
+            href={`/projects/${slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link"
+            style={{ marginLeft: 'auto', fontWeight: 700 }}
+          >
+            Xem trang chi tiết ngoài web ↗
+          </a>
+        )}
       </div>
 
       <div className="editor-page-heading">
-        <h1>{project ? `Chỉnh sửa Dự án: ${project.title}` : 'Thêm Dự Án Mới'}</h1>
+        <h1>{project ? `Chỉnh sửa Dự án: ${copy.title || project.title}` : 'Thêm Dự Án Mới'}</h1>
         <p className="muted">
-          Quản lý toàn bộ thông tin cơ bản, công nghệ và các phần mô tả chi tiết không giới hạn số lượng.
+          Giao diện biên tập mới khớp 1-1 với trang giới thiệu sản phẩm cho khách hàng, hỗ trợ chỉnh sửa trọn vẹn 3 ngôn ngữ (Tiếng Việt • English • 中文).
         </p>
       </div>
 
@@ -285,24 +454,246 @@ export function ProjectEditor({ project }: ProjectEditorProps) {
       )}
 
       <form onSubmit={handleSubmit} className="project-editor-form">
-        {/* KHỐI 1: THÔNG TIN CƠ BẢN DỰ ÁN */}
-        <section className="form-panel editor-card">
-          <h2 className="editor-section-title">1. Thông Tin Cơ Bản &amp; Thương Hiệu</h2>
-          <p className="muted">Tiêu đề, vai trò, thời gian và huy hiệu công nghệ hiển thị trên thẻ dự án.</p>
+        {/* STICKY 3-LANGUAGE SWITCHER BAR */}
+        <div className="admin-lang-sticky-bar">
+          <div className="admin-lang-bar-info">
+            <span className="admin-lang-badge">{activeLangMeta.short}</span>
+            <div>
+              <strong>Đang biên tập: {activeLangMeta.label}</strong>
+              <span>
+                {language === 'vi'
+                  ? 'Ngôn ngữ gốc bắt buộc. Các ô ở tiếng Anh / tiếng Trung nếu để trống sẽ tự dùng bản Tiếng Việt.'
+                  : 'Nhập bản dịch cho ngôn ngữ này (có hiển thị chữ Tiếng Việt mờ bên dưới để đối chiếu).'}
+              </span>
+            </div>
+          </div>
 
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="title">Tên Dự án *</label>
-              <input
-                id="title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="VD: Ticket Concert Support System Based on Agentic RAG"
-                required
-              />
+          <div className="project-language-toolbar" role="group" aria-label="Chọn ngôn ngữ chỉnh sửa">
+            {PROJECT_LANGUAGES.map(({ code, short, label }) => (
+              <button
+                key={code}
+                type="button"
+                lang={code === 'zh' ? 'zh-CN' : code}
+                aria-pressed={language === code}
+                onClick={() => setLanguage(code)}
+              >
+                <span className="lang-pill-code">{short}</span>
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* KHỐI 1: NỘI DUNG MÔ TẢ & 3 THẺ GIÁ TRỊ THEO NGÔN NGỮ */}
+        <section className="form-panel editor-card">
+          <h2 className="editor-section-title">
+            1. Giới thiệu Dự án &amp; Câu chuyện Khách hàng ({activeLangMeta.label})
+          </h2>
+          <p className="muted">
+            Viết ngắn gọn, rõ ràng để khách hàng hoặc nhà tuyển dụng đọc hiểu ngay sản phẩm giải quyết vấn đề gì.
+          </p>
+
+          <ProjectLanguageFields
+            language={language}
+            copy={language === 'vi' ? copy : activeTranslation ?? {}}
+            baseCopy={copy}
+            onChange={updateCopy}
+          />
+        </section>
+
+        {/* KHỐI 2: CÁC CHỨC NĂNG CHÍNH KÈM ẢNH CHỤP MÀN HÌNH */}
+        <section className="form-panel editor-card">
+          <div className="chapters-manager-header">
+            <div>
+              <h2 className="editor-section-title">
+                2. Các Chức Năng Chính &amp; Ảnh Giao Diện ({activeLangMeta.label})
+              </h2>
+              <p className="muted">
+                Mỗi mục dưới đây sẽ hiển thị thành một tab chức năng kèm ảnh màn hình lớn trên trang chi tiết dự án. Đường dẫn ảnh dùng chung cho cả 3 ngôn ngữ.
+              </p>
             </div>
 
+            <button type="button" className="button button-pro-primary" onClick={handleAddFeature}>
+              <span>+ Thêm Chức Năng</span>
+            </button>
+          </div>
+
+          <div className="admin-feature-cards-list">
+            {features.map((baseFeat, idx) => {
+              const locFeat = language === 'vi' ? baseFeat : activeTranslation?.features?.[idx];
+              const titleVal = language === 'vi' ? baseFeat.title : locFeat?.title ?? '';
+              const descVal = language === 'vi' ? baseFeat.description : locFeat?.description ?? '';
+
+              return (
+                <div key={baseFeat.id || idx} className="admin-feature-edit-card">
+                  <div className="admin-feature-card-top">
+                    <span className="admin-feat-num">Chức năng {String(idx + 1).padStart(2, '0')}</span>
+                    <div className="chapter-card-actions">
+                      <button
+                        type="button"
+                        className="btn-action-mini"
+                        onClick={() => handleMoveFeature(idx, 'up')}
+                        disabled={idx === 0}
+                      >
+                        ↑ Lên
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-action-mini"
+                        onClick={() => handleMoveFeature(idx, 'down')}
+                        disabled={idx === features.length - 1}
+                      >
+                        ↓ Xuống
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-action-mini delete"
+                        onClick={() => handleRemoveFeature(idx)}
+                      >
+                        🗑 Xóa
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="admin-feature-card-grid">
+                    <div className="admin-feature-inputs">
+                      <div className="field">
+                        <label>Tên chức năng ({activeLangMeta.short})</label>
+                        <input
+                          type="text"
+                          maxLength={200}
+                          value={titleVal}
+                          placeholder={
+                            language === 'vi'
+                              ? 'VD: Đặt lịch hẹn 6 bước chuẩn múi giờ khách hàng'
+                              : baseFeat.title
+                          }
+                          onChange={(e) => handleUpdateFeatureText(idx, 'title', e.target.value)}
+                        />
+                      </div>
+
+                      <div className="field">
+                        <label>Mô tả hoạt động dễ hiểu ({activeLangMeta.short})</label>
+                        <textarea
+                          rows={3}
+                          maxLength={10000}
+                          value={descVal}
+                          placeholder={
+                            language === 'vi'
+                              ? 'Giải thích ngắn gọn khách hàng thao tác thế nào và nhận được tiện ích gì...'
+                              : baseFeat.description
+                          }
+                          onChange={(e) => handleUpdateFeatureText(idx, 'description', e.target.value)}
+                        />
+                      </div>
+
+                      <div className="field">
+                        <label>Đường dẫn ảnh màn hình minh họa (Dùng chung 3 ngôn ngữ)</label>
+                        <input
+                          type="text"
+                          value={baseFeat.screenshotUrl || ''}
+                          placeholder="VD: /projects/wedding-hien-huy-hero.png hoặc https://..."
+                          onChange={(e) => handleUpdateFeatureScreenshot(idx, e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="admin-feature-thumb-box">
+                      {baseFeat.screenshotUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={baseFeat.screenshotUrl}
+                          alt={baseFeat.title || `Preview ${idx + 1}`}
+                          className="admin-feature-thumb-img"
+                        />
+                      ) : (
+                        <div className="admin-feature-thumb-empty">Chưa có ảnh</div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* KHỐI 3: THƯ VIỆN ẢNH GIAO DIỆN BỔ SUNG */}
+        <section className="form-panel editor-card">
+          <div className="chapters-manager-header">
+            <div>
+              <h2 className="editor-section-title">
+                3. Thư Viện Ảnh Giao Diện Bổ Sung ({gallery.length} ảnh)
+              </h2>
+              <p className="muted">
+                Các màn hình phụ hiển thị ở mục Thư viện giao diện (khách bấm vào có thể phóng to xem toàn màn hình).
+              </p>
+            </div>
+
+            <button type="button" className="button button-pro-secondary" onClick={handleAddGalleryItem}>
+              <span>+ Thêm Ảnh Giao Diện</span>
+            </button>
+          </div>
+
+          {gallery.length > 0 && (
+            <div className="admin-gallery-edit-list">
+              {gallery.map((item, idx) => {
+                const captionVal =
+                  language === 'vi'
+                    ? item.caption
+                    : activeTranslation?.gallery?.[idx]?.caption ?? '';
+
+                return (
+                  <div key={idx} className="admin-gallery-row">
+                    <div className="admin-gallery-mini-preview">
+                      {item.url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={item.url} alt={item.caption || `Screen ${idx + 1}`} />
+                      ) : (
+                        <span>Ảnh {idx + 1}</span>
+                      )}
+                    </div>
+
+                    <div className="field">
+                      <label>Đường dẫn ảnh (URL / /projects/...)</label>
+                      <input
+                        type="text"
+                        value={item.url}
+                        placeholder="/projects/ten-anh.png"
+                        onChange={(e) => handleUpdateGalleryUrl(idx, e.target.value)}
+                      />
+                    </div>
+
+                    <div className="field">
+                      <label>Chú thích ảnh ({activeLangMeta.short})</label>
+                      <input
+                        type="text"
+                        value={captionVal}
+                        placeholder={language === 'vi' ? 'Mô tả ngắn màn hình này' : item.caption}
+                        onChange={(e) => handleUpdateGalleryCaption(idx, e.target.value)}
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      className="btn-action-mini delete"
+                      onClick={() => handleRemoveGalleryItem(idx)}
+                      title="Xóa ảnh này"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* KHỐI 4: CÀI ĐẶT CHUNG, LIÊN KẾT & TRẠNG THÁI */}
+        <section className="form-panel editor-card">
+          <h2 className="editor-section-title">4. Liên Kết, Công Nghệ &amp; Chế Độ Hiển Thị</h2>
+          <p className="muted">Áp dụng chung cho cả 3 ngôn ngữ Tiếng Việt, Tiếng Anh và Tiếng Trung.</p>
+
+          <div className="form-grid">
             <div className="field">
               <label htmlFor="slug">Đường dẫn URL Slug *</label>
               <input
@@ -310,74 +701,26 @@ export function ProjectEditor({ project }: ProjectEditorProps) {
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
-                placeholder="VD: ticket-concert-agentic-rag"
+                placeholder="VD: wedding-hien-huy"
                 required
               />
             </div>
 
             <div className="field">
-              <label htmlFor="category">Phân loại Dự án *</label>
-              <input
-                id="category"
-                type="text"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                placeholder="VD: AI & Full-Stack Application"
-                required
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="role">Vai trò của bạn *</label>
-              <input
-                id="role"
-                type="text"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                placeholder="VD: Full-Stack Developer (Team of 3)"
-                required
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="timeline">Thời gian thực hiện</label>
-              <input
-                id="timeline"
-                type="text"
-                value={timeline}
-                onChange={(e) => setTimeline(e.target.value)}
-                placeholder="VD: Tháng 8/2025 – Tháng 4/2026"
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="teamSize">Quy mô đội ngũ (Số lượng thành viên)</label>
-              <input
-                id="teamSize"
-                type="number"
-                min="1"
-                max="100"
-                value={teamSize}
-                onChange={(e) => setTeamSize(e.target.value)}
-                placeholder="VD: 3"
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="status">Trạng thái triển khai</label>
+              <label htmlFor="status">Trạng thái dự án</label>
               <select
                 id="status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as 'Completed' | 'Ongoing')}
                 className="select-field"
               >
-                <option value="Completed">Completed (Đã hoàn thành)</option>
-                <option value="Ongoing">Ongoing (Đang phát triển tiếp)</option>
+                <option value="Completed">Đã hoàn thành (Completed)</option>
+                <option value="Ongoing">Đang phát triển (Ongoing)</option>
               </select>
             </div>
 
             <div className="field">
-              <label htmlFor="year">Năm *</label>
+              <label htmlFor="year">Năm thực hiện *</label>
               <input
                 id="year"
                 type="number"
@@ -390,7 +733,76 @@ export function ProjectEditor({ project }: ProjectEditorProps) {
             </div>
 
             <div className="field">
-              <label htmlFor="themeColor">Màu Chủ Đạo (Theme Color Hex)</label>
+              <label htmlFor="teamSize">Quy mô nhóm (Để trống hoặc 1 = Làm độc lập)</label>
+              <input
+                id="teamSize"
+                type="number"
+                min="1"
+                max="100"
+                value={teamSize}
+                onChange={(e) => setTeamSize(e.target.value)}
+                placeholder="VD: 1"
+              />
+            </div>
+
+            <div className="field span-full">
+              <label htmlFor="technologies">Danh sách Công nghệ sử dụng (Phân cách bằng dấu phẩy) *</label>
+              <input
+                id="technologies"
+                type="text"
+                value={technologies}
+                onChange={(e) => setTechnologies(e.target.value)}
+                placeholder="VD: React 19, Next.js 16, Node.js, PostgreSQL (Neon)"
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="coverUrl">Ảnh bìa chính (Cover Image URL)</label>
+              <input
+                id="coverUrl"
+                type="text"
+                value={coverUrl}
+                onChange={(e) => setCoverUrl(e.target.value)}
+                placeholder="VD: /projects/wedding-hien-huy-hero.png"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="liveUrl">Link Website thực tế (Live URL)</label>
+              <input
+                id="liveUrl"
+                type="text"
+                value={liveUrl}
+                onChange={(e) => setLiveUrl(e.target.value)}
+                placeholder="VD: https://weddinghienhuy.netlify.app"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="sourceUrl">Link GitHub (Để trống nếu chưa công khai)</label>
+              <input
+                id="sourceUrl"
+                type="text"
+                value={sourceUrl}
+                onChange={(e) => setSourceUrl(e.target.value)}
+                placeholder="VD: https://github.com/HuynhNe26/..."
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="reportUrl">Link Tài liệu / Báo cáo (Tùy chọn)</label>
+              <input
+                id="reportUrl"
+                type="text"
+                value={reportUrl}
+                onChange={(e) => setReportUrl(e.target.value)}
+                placeholder="Để trống nếu không hiển thị nút Báo cáo"
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="themeColor">Màu điểm nhấn dự án (Hex)</label>
               <div className="color-input-wrap">
                 <input
                   type="color"
@@ -403,13 +815,13 @@ export function ProjectEditor({ project }: ProjectEditorProps) {
                   type="text"
                   value={themeColor}
                   onChange={(e) => setThemeColor(e.target.value)}
-                  placeholder="#7C3AED"
+                  placeholder="#2563EB"
                 />
               </div>
             </div>
 
             <div className="field">
-              <label htmlFor="themeBg">Màu Nền Nhạt (Theme Soft Background Hex)</label>
+              <label htmlFor="themeBg">Màu nền nhạt (Hex)</label>
               <div className="color-input-wrap">
                 <input
                   type="color"
@@ -422,342 +834,48 @@ export function ProjectEditor({ project }: ProjectEditorProps) {
                   type="text"
                   value={themeBg}
                   onChange={(e) => setThemeBg(e.target.value)}
-                  placeholder="#F5F3FF"
+                  placeholder="#EFF6FF"
                 />
               </div>
             </div>
-
-            <div className="field span-full">
-              <label htmlFor="technologies">Danh sách Công nghệ Lõi (Phân cách bằng dấu phẩy) *</label>
-              <input
-                id="technologies"
-                type="text"
-                value={technologies}
-                onChange={(e) => setTechnologies(e.target.value)}
-                placeholder="VD: React, Node.js, MoMo API, Gemini API, LangChain.js, PostgreSQL (Neon), WebSocket"
-                required
-              />
-            </div>
           </div>
 
-          <div className="field">
-            <label htmlFor="summary">Tóm tắt Điều hành (Executive Summary) *</label>
-            <textarea
-              id="summary"
-              rows={3}
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder="Tóm tắt ngắn gọn 2-3 câu giới thiệu cốt lõi của ứng dụng."
-              required
-            />
-          </div>
-
-          <div className="form-grid">
-            <div className="field">
-              <label htmlFor="coverUrl">Ảnh Bìa Dự án (Cover Image URL)</label>
-              <input
-                id="coverUrl"
-                type="text"
-                value={coverUrl}
-                onChange={(e) => setCoverUrl(e.target.value)}
-                placeholder="VD: /projects/ticket-concert-hero.png hoặc HTTPS URL"
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="liveUrl">Địa chỉ Website Thực tế (Live URL)</label>
-              <input
-                id="liveUrl"
-                type="text"
-                value={liveUrl}
-                onChange={(e) => setLiveUrl(e.target.value)}
-                placeholder="VD: https://ticketconcert.online"
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="sourceUrl">Mã nguồn GitHub (Source URL)</label>
-              <input
-                id="sourceUrl"
-                type="text"
-                value={sourceUrl}
-                onChange={(e) => setSourceUrl(e.target.value)}
-                placeholder="VD: https://github.com/..."
-              />
-            </div>
-
-            <div className="field">
-              <label htmlFor="reportUrl">Link Báo Cáo Dự Án (Google Docs Report URL)</label>
-              <input
-                id="reportUrl"
-                type="text"
-                value={reportUrl}
-                onChange={(e) => setReportUrl(e.target.value)}
-                placeholder="VD: https://docs.google.com/document/d/... (Mở xem trực tiếp)"
-              />
-            </div>
-          </div>
-
-          <div className="checkbox-row">
-            <label className="checkbox-label">
+          <div className="admin-toggles-grid">
+            <label className="admin-toggle-card">
               <input
                 type="checkbox"
                 checked={featured}
                 onChange={(e) => setFeatured(e.target.checked)}
               />
-              <span>Hiển thị trên Trang chủ (Featured Project Card)</span>
+              <div>
+                <strong>Hiển thị nổi bật ngoài Trang chủ</strong>
+                <span>Đưa dự án lên lưới Dự án tiêu biểu ở trang chủ.</span>
+              </div>
             </label>
 
-            <label className="checkbox-label">
+            <label className="admin-toggle-card">
               <input
                 type="checkbox"
                 checked={published}
                 onChange={(e) => setPublished(e.target.checked)}
               />
-              <span>Công khai cho Khách truy cập (Public)</span>
+              <div>
+                <strong>Công khai dự án (Public)</strong>
+                <span>Tắt nếu bạn muốn lưu nháp hoàn toàn trong Admin.</span>
+              </div>
             </label>
-          </div>
-        </section>
 
-        {/* KHỐI 2: CÁC PHẦN MÔ TẢ CHI TIẾT KHÔNG GIỚI HẠN SỐ LƯỢNG (CHAPTERS STORYTELLING) */}
-        <section className="form-panel editor-card chapters-manager-panel">
-          <div className="chapters-manager-header">
-            <div>
-              <div className="section-pill-tag">
-                <span className="pill-dot" style={{ backgroundColor: themeColor }} />
-                <span>MÔ TẢ CHI TIẾT KHÔNG GIỚI HẠN</span>
+            <label className="admin-toggle-card is-wip-toggle">
+              <input
+                type="checkbox"
+                checked={underConstruction}
+                onChange={(e) => setUnderConstruction(e.target.checked)}
+              />
+              <div>
+                <strong>Chế độ &ldquo;Trang đang được hoàn thiện&rdquo;</strong>
+                <span>Khi bật, khách bấm Xem chi tiết sẽ thấy thông báo đang cập nhật thay vì trang chi tiết.</span>
               </div>
-              <h2 className="editor-section-title">
-                2. Các Phần Mô Tả Chi Tiết &amp; Storytelling 3D
-              </h2>
-              <p className="muted">
-                Admin có thể <strong>thêm tùy thích bao nhiêu phần mô tả chi tiết cũng được</strong> (không bị giới hạn số lượng). Mỗi phần sẽ trở thành một chặng kể chuyện 3D trực quan trên trang Case Study, kèm ghi chú kiến trúc và hình ảnh minh họa riêng.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="button button-pro-primary"
-              onClick={handleAddChapter}
-            >
-              <span>+ Thêm Phần Mô Tả Mới</span>
-            </button>
-          </div>
-
-          <div className="chapters-counter-badge">
-            Tổng cộng: <strong>{chapters.length} phần mô tả chi tiết</strong>
-          </div>
-
-          {/* CHỌN PHONG CÁCH STORYTELLING TRONG 10 KIỂU HIỆN ĐẠI */}
-          <div className="storytelling-style-selector-box">
-            <div className="field">
-              <div className="storytelling-style-header">
-                <div>
-                  <label htmlFor="storytellingStyle" className="storytelling-style-label">
-                    ✨ Tùy chọn 1 trong 10 Kiểu Storytelling Hiện Đại cho Dự án *
-                  </label>
-                  <p className="field-hint">
-                    Mỗi dự án sở hữu một phong cách kể chuyện độc bản, tương thích 100% với đặc thù sản phẩm và công nghệ.
-                  </p>
-                </div>
-                <div className="active-mode-badge-pill">
-                  <span className="active-pulse-dot" />
-                  <span>Đang chọn: <strong>{STORYTELLING_MODES_CATALOG.find((m) => m.id === storytellingStyle)?.titleVi || storytellingStyle}</strong></span>
-                </div>
-              </div>
-
-              {/* Quick Dropdown Picker */}
-              <select
-                id="storytellingStyle"
-                value={storytellingStyle}
-                onChange={(e) => setStorytellingStyle(e.target.value)}
-                className="select-field storytelling-style-select"
-              >
-                {STORYTELLING_MODES_CATALOG.map((mode) => (
-                  <option key={mode.id} value={mode.id}>
-                    {mode.icon} {mode.index}. {mode.titleVi} — ({mode.bestForVi})
-                  </option>
-                ))}
-              </select>
-
-              {/* Interactive 10-Mode Visual Grid */}
-              <div className="storytelling-modes-grid">
-                {STORYTELLING_MODES_CATALOG.map((mode) => {
-                  const isSelected = storytellingStyle === mode.id;
-                  return (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      onClick={() => setStorytellingStyle(mode.id)}
-                      className={`storytelling-mode-card ${isSelected ? 'is-selected' : ''}`}
-                    >
-                      <div className="mode-card-top">
-                        <div className="mode-icon-box">{mode.icon}</div>
-                        <span className="mode-num-tag">0{mode.index}</span>
-                        {isSelected && <span className="mode-active-check">✓ Đang kích hoạt</span>}
-                      </div>
-                      <h4 className="mode-title">{mode.titleVi}</h4>
-                      <p className="mode-desc">{mode.descriptionVi}</p>
-                      <div className="mode-best-for">
-                        <span className="best-for-label">Phù hợp nhất:</span>
-                        <span className="best-for-val">{mode.bestForVi}</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* DANH SÁCH CÁC PHẦN MÔ TẢ */}
-          <div className="chapters-editor-list">
-            {chapters.map((chapter, cIdx) => (
-              <div key={chapter.id || cIdx} className="chapter-edit-card">
-                <div className="chapter-card-topbar">
-                  <div className="chapter-card-title-left">
-                    <span className="chapter-num-pill" style={{ backgroundColor: themeColor }}>
-                      Phần 0{cIdx + 1}
-                    </span>
-                    <span className="chapter-phase-id">Phase {chapter.number || String(cIdx + 1).padStart(2, '0')}</span>
-                  </div>
-
-                  <div className="chapter-card-actions">
-                    <button
-                      type="button"
-                      className="btn-action-mini"
-                      onClick={() => handleMoveChapter(cIdx, 'up')}
-                      disabled={cIdx === 0}
-                      title="Di chuyển lên trên"
-                    >
-                      ↑ Lên
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-action-mini"
-                      onClick={() => handleMoveChapter(cIdx, 'down')}
-                      disabled={cIdx === chapters.length - 1}
-                      title="Di chuyển xuống dưới"
-                    >
-                      ↓ Xuống
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-action-mini delete"
-                      onClick={() => handleRemoveChapter(cIdx)}
-                      title="Xóa phần mô tả này"
-                    >
-                      🗑 Xóa
-                    </button>
-                  </div>
-                </div>
-
-                <div className="chapter-card-body">
-                  <div className="form-grid">
-                    <div className="field">
-                      <label>Tiêu đề Phần mô tả *</label>
-                      <input
-                        type="text"
-                        value={chapter.title}
-                        onChange={(e) => handleUpdateChapter(cIdx, 'title', e.target.value)}
-                        placeholder="VD: 01. Giới thiệu & Tổng quan Hệ thống"
-                        required
-                      />
-                    </div>
-
-                    <div className="field">
-                      <label>Mã số hiển thị (Phase Tag)</label>
-                      <input
-                        type="text"
-                        value={chapter.number}
-                        onChange={(e) => handleUpdateChapter(cIdx, 'number', e.target.value)}
-                        placeholder="VD: 01"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="field">
-                    <label>Nội dung Mô tả Chi tiết (Hỗ trợ định dạng văn bản dài) *</label>
-                    <textarea
-                      rows={5}
-                      value={chapter.content}
-                      onChange={(e) => handleUpdateChapter(cIdx, 'content', e.target.value)}
-                      placeholder="Mô tả cụ thể bối cảnh, giải pháp kỹ thuật, phân tích kiến trúc hoặc trải nghiệm người dùng trong phần này..."
-                      required
-                    />
-                  </div>
-
-                  {/* GHI CHÚ KỸ THUẬT / QUYẾT ĐỊNH KIẾN TRÚC */}
-                  <div className="field">
-                    <label>
-                      Ghi chú Kỹ thuật &amp; Quyết định Kiến trúc (Mỗi dòng là một gạch đầu dòng)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={(chapter.technicalNotes || []).join('\n')}
-                      onChange={(e) => handleUpdateTechNotes(cIdx, e.target.value)}
-                      placeholder={"Kiến trúc Full-Stack với React.js frontend và Node.js backend\nAgentic RAG workflow với LangChain.js & Google Gemini API\nWebSocket kết nối thời gian thực"}
-                    />
-                    <p className="field-hint">Mỗi dòng sẽ được hiển thị như một mục bullet point kiến trúc riêng biệt trong khung 3D.</p>
-                  </div>
-
-                  {/* ẢNH MINH HỌA CHO RIÊNG PHẦN MÔ TẢ NÀY */}
-                  <div className="chapter-screenshots-subpanel">
-                    <div className="screenshots-subpanel-header">
-                      <span className="subpanel-title">Ảnh Minh Họa Cho Phần Này (Tùy chọn)</span>
-                      <button
-                        type="button"
-                        className="btn-add-screen"
-                        onClick={() => handleAddScreenshotToChapter(cIdx)}
-                      >
-                        + Thêm Ảnh Minh Họa
-                      </button>
-                    </div>
-
-                    {(chapter.screenshots || []).map((scr, sIdx) => (
-                      <div key={sIdx} className="chapter-screenshot-row">
-                        <div className="screen-field">
-                          <label>Đường dẫn ảnh (URL hoặc /projects/...) *</label>
-                          <input
-                            type="text"
-                            value={scr.url}
-                            onChange={(e) => handleUpdateScreenshot(cIdx, sIdx, 'url', e.target.value)}
-                            placeholder="/projects/ticket-concert-booking.png"
-                            required
-                          />
-                        </div>
-                        <div className="screen-field">
-                          <label>Chú thích ảnh (Caption)</label>
-                          <input
-                            type="text"
-                            value={scr.caption}
-                            onChange={(e) => handleUpdateScreenshot(cIdx, sIdx, 'caption', e.target.value)}
-                            placeholder="Sơ đồ ghế ngồi & Thanh toán MoMo"
-                          />
-                        </div>
-                        <button
-                          type="button"
-                          className="btn-del-screen"
-                          onClick={() => handleRemoveScreenshot(cIdx, sIdx)}
-                          title="Xóa ảnh này"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="chapters-footer-actions">
-            <button
-              type="button"
-              className="button button-pro-secondary"
-              onClick={handleAddChapter}
-            >
-              <span>+ Thêm Phần Mô Tả Khác</span>
-            </button>
+            </label>
           </div>
         </section>
 
@@ -771,7 +889,7 @@ export function ProjectEditor({ project }: ProjectEditorProps) {
             className="button button-pro-primary large"
             disabled={pending}
           >
-            <span>{pending ? 'Đang lưu dự án...' : 'Lưu Dự Án & Các Phần Mô Tả'}</span>
+            <span>{pending ? 'Đang lưu dự án...' : 'Lưu Dự Án (Cả 3 Ngôn Ngữ)'}</span>
             <span aria-hidden="true">✓</span>
           </button>
         </div>

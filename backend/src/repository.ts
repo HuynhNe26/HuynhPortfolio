@@ -1,6 +1,7 @@
-import { isDatabaseConfigured, query } from './database.js';
-import { HttpError } from './errors.js';
-import type { MediaAsset, Project, ProjectInput, SiteSettings, SiteSettingsInput } from './models.js';
+import type { PoolClient } from 'pg';
+import { isDatabaseConfigured, query } from './database.ts';
+import { HttpError } from './errors.ts';
+import type { MediaAsset, Project, ProjectInput, SiteSettings, SiteSettingsInput } from './models.ts';
 
 function parseId(value: string): number {
   const parsed = parseInt(value, 10);
@@ -34,9 +35,13 @@ function mapProjectRow(row: any): Project {
     reportUrl: row.report_url || '',
     featured: Boolean(row.featured),
     published: Boolean(row.published),
+    underConstruction: Boolean(row.under_construction),
     order: row.display_order !== null && row.display_order !== undefined ? Number(row.display_order) : 0,
     storytellingStyle: row.storytelling_style || undefined,
     chapters: Array.isArray(row.chapters) ? row.chapters : [],
+    features: Array.isArray(row.features) ? row.features : undefined,
+    gallery: Array.isArray(row.gallery) ? row.gallery : undefined,
+    translations: row.translations ?? undefined,
     createdAt: new Date(row.created_at),
     updatedAt: new Date(row.updated_at),
   };
@@ -76,11 +81,64 @@ export async function getProjectBySlug(slug: string): Promise<Project> {
   return mapProjectRow(result.rows[0]);
 }
 
+function projectValues(input: ProjectInput) {
+  return [
+    input.title,
+    input.slug,
+    input.summary,
+    input.category,
+    input.role,
+    input.teamSize ?? null,
+    input.timeline ?? null,
+    input.status ?? 'Completed',
+    input.year,
+    JSON.stringify(input.technologies),
+    input.themeColor ?? null,
+    input.themeBg ?? null,
+    input.problem,
+    input.approach,
+    input.outcome,
+    input.coverUrl ?? '',
+    input.liveUrl ?? '',
+    input.sourceUrl ?? '',
+    input.reportUrl ?? '',
+    input.featured,
+    input.published,
+    input.order ?? null,
+    JSON.stringify(input.chapters ?? []),
+    input.storytellingStyle ?? null,
+    input.features === undefined ? null : JSON.stringify(input.features),
+    input.gallery === undefined ? null : JSON.stringify(input.gallery),
+    input.translations === undefined ? null : JSON.stringify(input.translations),
+    Boolean(input.underConstruction),
+    new Date(),
+  ];
+}
+
+const insertProjectSql = `INSERT INTO projects (
+  title, slug, summary, category, role, team_size, timeline, status, year,
+  technologies, theme_color, theme_bg, problem, approach, outcome,
+  cover_url, live_url, source_url, report_url, featured, published, display_order,
+  chapters, storytelling_style, features, gallery, translations, under_construction, created_at, updated_at
+) VALUES (
+  $1, $2, $3, $4, $5, $6, $7, $8, $9,
+  $10::jsonb, $11, $12, $13, $14, $15,
+  $16, $17, $18, $19, $20, $21, COALESCE($22, 0),
+  $23::jsonb, $24, $25::jsonb, $26::jsonb, $27::jsonb, $28, $29, $29
+)`;
+
+export async function insertProjectIfMissing(client: PoolClient, input: ProjectInput): Promise<boolean> {
+  const result = await client.query(
+    `${insertProjectSql} ON CONFLICT (slug) DO NOTHING`,
+    projectValues(input)
+  );
+  return result.rowCount === 1;
+}
+
 export async function saveProject(input: ProjectInput, id?: string): Promise<Project> {
-  const now = new Date();
+  const values = projectValues(input);
 
   if (id) {
-    const numId = parseId(id);
     const result = await query(
       `UPDATE projects SET
         title = $1,
@@ -104,91 +162,59 @@ export async function saveProject(input: ProjectInput, id?: string): Promise<Pro
         report_url = $19,
         featured = $20,
         published = $21,
-        display_order = $22,
+        display_order = COALESCE($22, display_order),
         chapters = $23::jsonb,
         storytelling_style = $24,
-        updated_at = $25
-       WHERE id = $26
-       RETURNING *`,
-      [
-        input.title,
-        input.slug,
-        input.summary,
-        input.category,
-        input.role,
-        input.teamSize ?? null,
-        input.timeline ?? null,
-        input.status ?? 'Completed',
-        input.year,
-        JSON.stringify(input.technologies || []),
-        input.themeColor ?? null,
-        input.themeBg ?? null,
-        input.problem,
-        input.approach,
-        input.outcome,
-        input.coverUrl ?? '',
-        input.liveUrl ?? '',
-        input.sourceUrl ?? '',
-        input.reportUrl ?? '',
-        Boolean(input.featured),
-        Boolean(input.published),
-        input.order ?? 0,
-        JSON.stringify(input.chapters || []),
-        input.storytellingStyle ?? null,
-        now,
-        numId,
-      ]
+        features = COALESCE($25::jsonb, features),
+        gallery = COALESCE($26::jsonb, gallery),
+        translations = COALESCE($27::jsonb, translations),
+        under_construction = $28,
+        updated_at = $29
+      WHERE id = $30
+      RETURNING *`,
+      [...values, parseId(id)]
     );
 
     if (result.rows.length === 0) {
       throw new HttpError(404, 'Project not found.');
     }
-
     return mapProjectRow(result.rows[0]);
   }
 
   const result = await query(
-    `INSERT INTO projects (
-      title, slug, summary, category, role, team_size, timeline, status, year,
-      technologies, theme_color, theme_bg, problem, approach, outcome,
-      cover_url, live_url, source_url, report_url, featured, published, display_order, chapters,
-      storytelling_style, created_at, updated_at
-    ) VALUES (
-      $1, $2, $3, $4, $5, $6, $7, $8, $9,
-      $10::jsonb, $11, $12, $13, $14, $15,
-      $16, $17, $18, $19, $20, $21, $22, $23::jsonb,
-      $24, $25, $26
-    ) RETURNING *`,
-    [
-      input.title,
-      input.slug,
-      input.summary,
-      input.category,
-      input.role,
-      input.teamSize ?? null,
-      input.timeline ?? null,
-      input.status ?? 'Completed',
-      input.year,
-      JSON.stringify(input.technologies || []),
-      input.themeColor ?? null,
-      input.themeBg ?? null,
-      input.problem,
-      input.approach,
-      input.outcome,
-      input.coverUrl ?? '',
-      input.liveUrl ?? '',
-      input.sourceUrl ?? '',
-      input.reportUrl ?? '',
-      Boolean(input.featured),
-      Boolean(input.published),
-      input.order ?? 0,
-      JSON.stringify(input.chapters || []),
-      input.storytellingStyle ?? null,
-      now,
-      now,
-    ]
+    `${insertProjectSql}
+     ON CONFLICT (slug) DO UPDATE SET
+       title = EXCLUDED.title,
+       summary = EXCLUDED.summary,
+       category = EXCLUDED.category,
+       role = EXCLUDED.role,
+       team_size = EXCLUDED.team_size,
+       timeline = EXCLUDED.timeline,
+       status = EXCLUDED.status,
+       year = EXCLUDED.year,
+       technologies = EXCLUDED.technologies,
+       theme_color = EXCLUDED.theme_color,
+       theme_bg = EXCLUDED.theme_bg,
+       problem = EXCLUDED.problem,
+       approach = EXCLUDED.approach,
+       outcome = EXCLUDED.outcome,
+       cover_url = EXCLUDED.cover_url,
+       live_url = EXCLUDED.live_url,
+       source_url = EXCLUDED.source_url,
+       report_url = EXCLUDED.report_url,
+       featured = EXCLUDED.featured,
+       published = EXCLUDED.published,
+       display_order = COALESCE($22, projects.display_order),
+       chapters = EXCLUDED.chapters,
+       storytelling_style = EXCLUDED.storytelling_style,
+       features = COALESCE(EXCLUDED.features, projects.features),
+       gallery = COALESCE(EXCLUDED.gallery, projects.gallery),
+       translations = COALESCE(EXCLUDED.translations, projects.translations),
+       under_construction = EXCLUDED.under_construction,
+       updated_at = EXCLUDED.updated_at
+     RETURNING *`,
+    values
   );
-
   return mapProjectRow(result.rows[0]);
 }
 

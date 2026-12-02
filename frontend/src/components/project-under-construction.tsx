@@ -2,13 +2,13 @@
 
 import React from 'react';
 import Link from 'next/link';
-import type { Project } from '@/lib/types';
+import type { ProjectListItem } from '@/lib/types';
 import { useLanguage } from '@/context/language-context';
 import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
 import { TechIcon } from '@/components/tech-icon';
 
 interface ProjectUnderConstructionProps {
-  project: Project;
+  project: ProjectListItem;
 }
 
 export function ProjectUnderConstruction({ project }: ProjectUnderConstructionProps) {
@@ -133,7 +133,7 @@ export function ProjectUnderConstruction({ project }: ProjectUnderConstructionPr
           <h1 className="hh-wip-title">{localized.title}</h1>
 
           {/* EXPLANATION */}
-          <p className="hh-wip-desc">{copy.subtitle}</p>
+          <p className="hh-wip-desc">{localized.summary || copy.subtitle}</p>
 
           {/* PROGRESS MILESTONES */}
           <div className="hh-wip-steps-grid">

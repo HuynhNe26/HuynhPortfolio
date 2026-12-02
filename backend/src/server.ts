@@ -1,11 +1,11 @@
 import { createServer } from 'node:http';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { IncomingHttpHeaders } from 'node:http';
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { assertOrigin, createSession, deleteSession, digest, hashPassword, rateLimit, requireAdmin, sessionCookie, sessionToken, verifyPassword } from './auth.js';
-import { closeDatabase, DatabaseConfigurationError, isDatabaseConfigured, query } from './database.js';
-import { HttpError } from './errors.js';
+import { assertOrigin, createSession, deleteSession, digest, hashPassword, rateLimit, requireAdmin, sessionCookie, sessionToken, verifyPassword } from './auth.ts';
+import { closeDatabase, DatabaseConfigurationError, isDatabaseConfigured, query } from './database.ts';
+import { HttpError } from './errors.ts';
 import {
   deleteMediaAsset,
   deleteProject,
@@ -17,8 +17,8 @@ import {
   saveMediaAsset,
   saveProject,
   saveSiteSettings,
-} from './repository.js';
-import type { Message, Profile } from './models.js';
+} from './repository.ts';
+import type { Message, Profile } from './models.ts';
 import {
   contactSchema,
   loginSchema,
@@ -26,10 +26,23 @@ import {
   profileSchema,
   projectSchema,
   siteSettingsSchema,
-} from './validation.js';
+} from './validation.ts';
 
 const bodyLimit = 4 * 1024 * 1024; // 4MB to support unlimited chapters & rich media descriptions
 let dummyPasswordHash: Promise<string> | undefined;
+
+export interface BackendRequest extends AsyncIterable<Uint8Array> {
+  readonly headers: IncomingHttpHeaders;
+  readonly method?: string;
+  readonly url?: string;
+}
+
+export interface BackendResponse {
+  readonly headersSent: boolean;
+  setHeader(name: string, value: string): void;
+  writeHead(status: number, headers: Record<string, string>): void;
+  end(body?: string): void;
+}
 
 function mapProfileRow(row: any): Profile {
   return {
@@ -69,7 +82,7 @@ function mapMessageRow(row: any): Message {
   };
 }
 
-async function readBody(request: IncomingMessage): Promise<unknown> {
+async function readBody(request: BackendRequest): Promise<unknown> {
   if (!request.headers['content-type']?.startsWith('application/json')) {
     throw new HttpError(415, 'Send an application/json request.');
   }
@@ -78,7 +91,7 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
 
   for await (const chunk of request) {
-    size += chunk.length;
+    size += chunk.byteLength;
 
     if (size > bodyLimit) {
       throw new HttpError(413, 'The submitted content is too large.');
@@ -94,7 +107,7 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
   }
 }
 
-function json(response: ServerResponse, status: number, body: unknown): void {
+function json(response: BackendResponse, status: number, body: unknown): void {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -102,7 +115,7 @@ function json(response: ServerResponse, status: number, body: unknown): void {
   response.end(JSON.stringify(body));
 }
 
-async function route(request: IncomingMessage, response: ServerResponse): Promise<void> {
+async function route(request: BackendRequest, response: BackendResponse): Promise<void> {
   const method = request.method || 'GET';
   const url = new URL(request.url || '/', 'http://localhost');
   const path = url.pathname;
@@ -128,6 +141,9 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
     await rateLimit(`login:${input.email}`, 8, 15 * 60 * 1000);
 
     if (!isDatabaseConfigured()) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new DatabaseConfigurationError();
+      }
       const adminEmail = (process.env.ADMIN_EMAIL || 'admin@nhhuynh.dev').toLowerCase();
       const isKnownEmail = input.email.toLowerCase() === adminEmail || input.email.toLowerCase() === 'admin@example.com';
       const allowedPassword = process.env.ADMIN_PASSWORD || 'admin123';
@@ -469,54 +485,69 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
   if (path === '/api/contact' && method === 'POST') {
     const input = contactSchema.parse(await readBody(request));
 
-    if (!process.env.RESEND_API_KEY || !process.env.CONTACT_FROM || !process.env.CONTACT_TO) {
-      throw new HttpError(503, 'The contact form is not available yet. Please try again later.');
+    const dbReady = isDatabaseConfigured();
+    const resendKey = process.env.RESEND_API_KEY?.trim();
+    const contactFrom = process.env.CONTACT_FROM?.trim() || 'Portfolio Contact <onboarding@resend.dev>';
+    const contactTo = process.env.CONTACT_TO?.trim() || 'nguyenhoanghuynh.vn@gmail.com';
+
+    if (!dbReady && !resendKey) {
+      throw new HttpError(503, 'Hệ thống nhận tin nhắn chưa kết nối cơ sở dữ liệu hoặc dịch vụ email.');
     }
 
     await rateLimit('contact-global', 30, 60 * 60 * 1000);
-    await rateLimit(`contact:${input.email.toLowerCase()}`, 3, 60 * 60 * 1000);
+    await rateLimit(`contact:${input.email.toLowerCase()}`, 5, 60 * 60 * 1000);
 
-    const now = new Date();
-    const result = await query<{ id: number }>(
-      `INSERT INTO messages (name, email, message, status, delivery, created_at)
-       VALUES ($1, $2, $3, 'unread', 'pending', $4)
-       RETURNING id`,
-      [input.name, input.email, input.message, now]
-    );
-    const messageId = result.rows[0].id;
-
-    try {
-      const { Resend } = await import('resend');
-      const resend = new Resend(process.env.RESEND_API_KEY);
-      const delivery = await resend.emails.send(
-        {
-          from: process.env.CONTACT_FROM,
-          to: process.env.CONTACT_TO,
-          replyTo: input.email,
-          subject: 'New portfolio enquiry',
-          text: `From: ${input.name}\nEmail: ${input.email}\n\n${input.message}`,
-        },
-        {
-          idempotencyKey: `msg-${messageId}`,
-          signal: AbortSignal.timeout(8000),
-        }
+    let messageId: number | null = null;
+    if (dbReady) {
+      const now = new Date();
+      const result = await query<{ id: number }>(
+        `INSERT INTO messages (name, email, message, status, delivery, created_at)
+         VALUES ($1, $2, $3, 'unread', $4, $5)
+         RETURNING id`,
+        [input.name, input.email, input.message, resendKey ? 'pending' : 'saved', now]
       );
+      messageId = result.rows[0]?.id ?? null;
+    }
 
-      if (delivery.error) {
-        throw new Error('Email provider rejected notification.');
+    if (resendKey) {
+      try {
+        const { Resend } = await import('resend');
+        const resend = new Resend(resendKey);
+        const delivery = await resend.emails.send(
+          {
+            from: contactFrom,
+            to: contactTo,
+            replyTo: input.email,
+            subject: `Liên hệ mới từ Portfolio — ${input.name}`,
+            text: `Họ tên: ${input.name}\nEmail: ${input.email}\n\nNội dung:\n${input.message}`,
+          },
+          {
+            ...(messageId ? { idempotencyKey: `msg-${messageId}` } : {}),
+            signal: AbortSignal.timeout(8000),
+          }
+        );
+
+        if (delivery.error) {
+          throw new Error('Email provider rejected notification.');
+        }
+
+        if (dbReady && messageId !== null) {
+          await query("UPDATE messages SET delivery = 'sent' WHERE id = $1", [messageId]);
+        }
+      } catch {
+        if (dbReady && messageId !== null) {
+          await query("UPDATE messages SET delivery = 'failed' WHERE id = $1", [messageId]);
+          json(response, 202, {
+            message: 'Tin nhắn của bạn đã được lưu vào hộp thư hệ thống!',
+          });
+          return;
+        }
+        throw new HttpError(503, 'Không thể gửi email thông báo lúc này. Vui lòng thử lại sau.');
       }
-
-      await query("UPDATE messages SET delivery = 'sent' WHERE id = $1", [messageId]);
-    } catch {
-      await query("UPDATE messages SET delivery = 'failed' WHERE id = $1", [messageId]);
-      json(response, 202, {
-        message: 'Your message was saved to my inbox. The email notification is delayed; you do not need to resend it.',
-      });
-      return;
     }
 
     json(response, 201, {
-      message: 'Thank you. Your message has been received.',
+      message: 'Cảm ơn bạn! Tin nhắn đã được gửi thành công.',
     });
     return;
   }
@@ -524,7 +555,7 @@ async function route(request: IncomingMessage, response: ServerResponse): Promis
   throw new HttpError(404, 'Endpoint not found.');
 }
 
-export async function handleRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
+export async function handleRequest(request: BackendRequest, response: BackendResponse): Promise<void> {
   try {
     await route(request, response);
   } catch (error) {
@@ -576,13 +607,8 @@ export const server = createServer(handleRequest);
 server.requestTimeout = 15000;
 server.headersTimeout = 10000;
 
-const isTestRunner = Boolean(process.env.NODE_TEST_CONTEXT) || process.argv.some((arg) => arg.includes('test'));
 const isMainModule =
-  !isTestRunner &&
-  (!process.argv[1] ||
-    process.argv[1].endsWith('server.ts') ||
-    process.argv[1].endsWith('server.js') ||
-    (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href));
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isMainModule) {
   const port = Number(process.env.PORT || 4000);

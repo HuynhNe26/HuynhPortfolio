@@ -42,11 +42,47 @@ export const featureSchema = z.object({
   screenshotAlt: text(0, 200).optional(),
 });
 
+const projectTranslationSchema = z.object({
+  title: text(0, 200).optional(),
+  tagline: text(0, 300).optional(),
+  summary: text(0, 3000).optional(),
+  role: text(0, 150).optional(),
+  category: text(0, 150).optional(),
+  timeline: text(0, 150).optional(),
+  problem: text(0, 50000).optional(),
+  approach: text(0, 50000).optional(),
+  outcome: text(0, 50000).optional(),
+  features: z.array(z.object({
+    id: text(0, 100).optional(),
+    title: text(0, 200),
+    description: text(0, 10000),
+    category: text(0, 100).optional(),
+    screenshotUrl: safeUrl.optional(),
+    screenshotAlt: text(0, 200).optional(),
+  })).optional(),
+  gallery: z.array(z.object({
+    url: safeUrl,
+    caption: text(0, 300),
+    description: text(0, 1000).optional(),
+    alt: text(0, 200).optional(),
+  })).optional(),
+  chapters: z.record(
+    chapterSchema.shape.id,
+    chapterSchema.pick({ title: true, content: true, technicalNotes: true }).partial().extend({
+      screenshots: z.array(screenshotSchema.pick({
+        caption: true,
+        alt: true,
+        description: true,
+      }).partial().strict()).optional(),
+    }).strict()
+  ).optional(),
+}).strict();
+
 export const projectSchema = z.object({
   title: text(2, 200),
   slug: text(2, 120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens.'),
-  summary: text(10, 2000),
-  category: text(2, 100),
+  summary: text(10, 3000),
+  category: text(2, 150),
   role: text(2, 150),
   teamSize: z.number().int().min(1).max(500).optional(),
   timeline: text(0, 150).optional(),
@@ -55,20 +91,25 @@ export const projectSchema = z.object({
   technologies: z.array(text(1, 100)).min(1).max(100),
   themeColor: text(0, 50).optional(),
   themeBg: text(0, 50).optional(),
-  problem: text(10, 50000),
-  approach: text(10, 50000),
-  outcome: text(10, 50000),
+  problem: text(2, 50000),
+  approach: text(2, 50000),
+  outcome: text(2, 50000),
   coverUrl: safeUrl.optional(),
   liveUrl: safeUrl.optional(),
   sourceUrl: safeUrl.optional(),
   reportUrl: safeUrl.optional(),
   featured: z.boolean(),
   published: z.boolean(),
+  underConstruction: z.boolean().optional(),
   order: z.number().int().optional(),
   storytellingStyle: text(0, 100).optional(),
   chapters: z.array(chapterSchema).optional(),
   features: z.array(featureSchema).optional(),
   gallery: z.array(screenshotSchema).optional(),
+  translations: z.object({
+    en: projectTranslationSchema.optional(),
+    zh: projectTranslationSchema.optional(),
+  }).strict().optional(),
 }).strict();
 
 export const educationItemSchema = z.object({
@@ -126,7 +167,7 @@ export const loginSchema = z.object({
 export const contactSchema = z.object({
   name: text(2, 100),
   email: z.string().email().max(254),
-  message: text(10, 5000),
+  message: text(2, 5000),
   website: z.string().max(0, 'Unable to accept this submission.').optional(),
 }).strict();
 

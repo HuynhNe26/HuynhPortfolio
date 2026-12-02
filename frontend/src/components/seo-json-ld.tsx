@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Project } from '@/lib/types';
+import type { Project, ProjectListItem } from '@/lib/types';
 import { getSiteUrl, siteConfig } from '@/lib/site-config';
 
 interface BreadcrumbItem {
@@ -171,7 +171,7 @@ export function ProjectsCollectionJsonLd({
   projects,
   path = '/projects',
 }: {
-  projects: Project[];
+  projects: ProjectListItem[];
   path?: string;
 }) {
   const siteUrl = getSiteUrl();

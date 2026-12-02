@@ -87,7 +87,7 @@ export default function Contact() {
         <ApiForm endpoint="/api/contact" submitLabel={t('contactPage.fieldSubmit')}>
           <Field label={t('contactPage.fieldName')} name="name" required minLength={2} maxLength={100} autoComplete="name" />
           <Field label={t('contactPage.fieldEmail')} name="email" type="email" required maxLength={254} autoComplete="email" />
-          <Field label={t('contactPage.fieldMsg')} name="message" multiline required minLength={20} maxLength={5000} />
+          <Field label={t('contactPage.fieldMsg')} name="message" multiline required minLength={2} maxLength={5000} />
           <div className="honeypot" aria-hidden="true">
             <label htmlFor="website">
               Leave this field empty

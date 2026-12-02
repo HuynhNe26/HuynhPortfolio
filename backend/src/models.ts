@@ -6,7 +6,7 @@ import type {
   profileSchema,
   projectSchema,
   siteSettingsSchema,
-} from './validation.js';
+} from './validation.ts';
 
 export type ProjectInput = z.infer<typeof projectSchema>;
 export type ProfileInput = z.infer<typeof profileSchema>;

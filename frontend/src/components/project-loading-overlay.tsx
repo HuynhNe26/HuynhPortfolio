@@ -188,46 +188,35 @@ export function ProjectLoadingView({
 export function ProjectLoadingProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const pathname = usePathname();
-  const startTimeRef = useRef<number>(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const safetyTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const startPathRef = useRef(pathname);
+  const showTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const safetyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const showLoading = useCallback(() => {
-    startTimeRef.current = Date.now();
-    setIsLoading(true);
-
-    // Safety timeout: automatically dismiss after 6 seconds in case of network issue
-    if (safetyTimerRef.current) clearTimeout(safetyTimerRef.current);
-    safetyTimerRef.current = setTimeout(() => {
-      setIsLoading(false);
-    }, 6000);
+  const clearTimers = useCallback(() => {
+    clearTimeout(showTimerRef.current);
+    clearTimeout(safetyTimerRef.current);
   }, []);
 
   const hideLoading = useCallback(() => {
-    const elapsed = Date.now() - startTimeRef.current;
-    const minDuration = 360; // Snappy undulating wave transition
-    const remaining = Math.max(0, minDuration - elapsed);
+    clearTimers();
+    setIsLoading(false);
+  }, [clearTimers]);
 
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setIsLoading(false);
-    }, remaining);
-  }, []);
+  const showLoading = useCallback(() => {
+    clearTimers();
+    startPathRef.current = pathname;
+    // Fast route transitions need no overlay.
+    showTimerRef.current = setTimeout(() => setIsLoading(true), 200);
+    safetyTimerRef.current = setTimeout(hideLoading, 6000);
+  }, [clearTimers, hideLoading, pathname]);
 
-  // When pathname changes (navigation completes), smoothly hide loading
   useEffect(() => {
-    if (isLoading) {
+    if (pathname !== startPathRef.current) {
       hideLoading();
     }
-  }, [pathname, hideLoading, isLoading]);
+  }, [pathname, hideLoading]);
 
-  // Clean up timers on unmount
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (safetyTimerRef.current) clearTimeout(safetyTimerRef.current);
-    };
-  }, []);
+  useEffect(() => clearTimers, [clearTimers]);
 
   // Global click interceptor for any project detail link: /projects/[slug]
   useEffect(() => {
@@ -237,8 +226,8 @@ export function ProjectLoadingProvider({ children }: { children: React.ReactNode
         return;
       }
 
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
+      if (!(e.target instanceof Element)) return;
+      const target = e.target;
 
       const anchor = target.closest('a');
       if (!anchor) return;
@@ -263,7 +252,7 @@ export function ProjectLoadingProvider({ children }: { children: React.ReactNode
     // ESC key listener to quickly dismiss if user wishes
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setIsLoading(false);
+        hideLoading();
       }
     };
 
@@ -274,7 +263,7 @@ export function ProjectLoadingProvider({ children }: { children: React.ReactNode
       document.removeEventListener('click', handleClick, { capture: true });
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [showLoading]);
+  }, [showLoading, hideLoading]);
 
   return (
     <ProjectLoadingContext.Provider value={{ isLoading, showLoading, hideLoading }}>
@@ -282,7 +271,7 @@ export function ProjectLoadingProvider({ children }: { children: React.ReactNode
       {isLoading && (
         <ProjectLoadingView
           isFullPage={false}
-          onDismiss={() => setIsLoading(false)}
+          onDismiss={hideLoading}
         />
       )}
     </ProjectLoadingContext.Provider>

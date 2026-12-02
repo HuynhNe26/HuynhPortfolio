@@ -1,7 +1,26 @@
-import { backendUrl } from '@/lib/api';
+import { revalidateTag } from 'next/cache';
+import { PROFILE_CACHE_TAG, PROJECTS_CACHE_TAG } from '@/lib/api';
+import { requestBackend } from '@/lib/backend-transport';
 import { defaultProfile, defaultProjects } from '@/lib/types';
 
 export const runtime = 'nodejs';
+
+function publicFallback(path: string[]) {
+  const headers = { 'Cache-Control': 'no-store' };
+  if (path[0] === 'projects' && path.length === 1) {
+    return Response.json(defaultProjects, { headers });
+  }
+  if (path[0] === 'projects' && path.length === 2) {
+    const found = defaultProjects.find((project) => project.slug === path[1] || project._id === path[1]);
+    if (found) return Response.json(found, { headers });
+  }
+  if (path[0] === 'profile' && path.length === 1) {
+    return Response.json(defaultProfile, { headers });
+  }
+  if (path[0] === 'auth' && path[1] === 'session') {
+    return Response.json({ authenticated: false }, { headers });
+  }
+}
 
 async function proxy(request: Request, context: { params: Promise<{ path: string[]; }>; }) {
   const { path } = await context.params;
@@ -12,17 +31,6 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
       error: 'Endpoint not found.'
     }, {
       status: 404
-    });
-  }
-
-  // Handle /api/health directly
-  if (path[0] === 'health') {
-    return Response.json({
-      status: 'ok',
-      service: 'Netlify Next.js Serverless API',
-      databaseConfigured: Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL),
-      databaseType: 'PostgreSQL (Neon)',
-      timestamp: new Date().toISOString(),
     });
   }
 
@@ -100,7 +108,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   try {
-    const upstream = await fetch(`${backendUrl}/api/${path.join('/')}`, {
+    const upstream = await requestBackend('/api/' + path.join('/'), {
       method: request.method,
       headers,
       body: body as BodyInit | undefined,
@@ -108,6 +116,14 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
       redirect: 'error',
       signal: AbortSignal.timeout(20000),
     });
+    if (upstream.status === 503 && request.method === 'GET') {
+      const fallback = publicFallback(path);
+      if (fallback) return fallback;
+    }
+    if (upstream.ok && request.method !== 'GET' && path[0] === 'admin') {
+      if (path[1] === 'projects') revalidateTag(PROJECTS_CACHE_TAG, { expire: 0 });
+      if (path[1] === 'profile') revalidateTag(PROFILE_CACHE_TAG, { expire: 0 });
+    }
     const responseHeaders = new Headers({
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
@@ -123,29 +139,9 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
       headers: responseHeaders,
     });
   } catch {
-    // Graceful Netlify serverless fallback if standalone backend port is unreachable
-    if (path[0] === 'projects') {
-      if (path.length > 1) {
-        const found = defaultProjects.find((p) => p.slug === path[1] || p._id === path[1]);
-        if (found) return Response.json(found);
-      } else {
-        return Response.json(defaultProjects);
-      }
-    }
-
-    if (path[0] === 'profile') {
-      return Response.json(defaultProfile);
-    }
-
-    if (path[0] === 'contact' && request.method === 'POST') {
-      return Response.json({
-        success: true,
-        message: '✓ Cảm ơn bạn! Thông tin liên hệ đã được ghi nhận thành công.',
-      });
-    }
-
-    if (path[0] === 'auth' && path[1] === 'session') {
-      return Response.json({ authenticated: false });
+    if (request.method === 'GET') {
+      const fallback = publicFallback(path);
+      if (fallback) return fallback;
     }
 
     return Response.json({

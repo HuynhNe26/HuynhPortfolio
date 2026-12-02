@@ -3,13 +3,14 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Project } from '@/lib/types';
+import type { ProjectListItem } from '@/lib/types';
+import { isLocalImage } from '@/lib/is-local-image';
 import { TechIcon } from './tech-icon';
 import { useLanguage } from '@/context/language-context';
 import { isRealWorldProject } from '@/components/featured-projects-grid';
 import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
 
-export function ProjectStackShowcase({ projects }: { projects: Project[] }) {
+export function ProjectStackShowcase({ projects }: { projects: ProjectListItem[] }) {
   const { t, lang } = useLanguage();
 
   if (!projects || projects.length === 0) {
@@ -214,9 +215,9 @@ export function ProjectStackShowcase({ projects }: { projects: Project[] }) {
                         src={project.coverUrl}
                         alt={localized.title}
                         fill
-                        sizes="(max-width: 900px) 100vw, 50vw"
+                        sizes="(max-width: 768px) calc(100vw - 75px), (max-width: 960px) calc(100vw - 90px), (max-width: 1200px) 42vw, 512px"
                         className="horizontal-screenshot-img"
-                        unoptimized
+                        unoptimized={!isLocalImage(project.coverUrl)}
                       />
                     </div>
                   ) : (

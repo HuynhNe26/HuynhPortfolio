@@ -180,13 +180,16 @@ export function SkillsEducationContact({ email = 'nguyenhoanghuynh.vn@gmail.com'
         }),
       });
 
+      const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
         throw new Error(
-          lang === 'vi'
-            ? 'Không thể gửi tin nhắn. Vui lòng thử lại sau.'
-            : lang === 'zh'
-            ? '消息发送失败，请稍后重试。'
-            : 'Unable to send message. Please try again later.'
+          data?.error ||
+            (lang === 'vi'
+              ? 'Không thể gửi tin nhắn. Vui lòng kiểm tra lại thông tin và thử lại.'
+              : lang === 'zh'
+              ? '消息发送失败，请检查填写内容后重试。'
+              : 'Unable to send message. Please check your details and try again.')
         );
       }
 

@@ -1,6 +1,6 @@
 # NH HUYNH Developer Portfolio
 
-A Next.js portfolio with a separate TypeScript backend, MongoDB CMS, secure admin sessions, and Resend contact notifications.
+A Next.js portfolio with a TypeScript API, Neon PostgreSQL CMS, secure admin sessions, and Resend contact notifications.
 
 ## Structure
 
@@ -11,7 +11,7 @@ frontend/
   src/lib/         Server API client and display types
   .env.local       Frontend configuration (ignored by Git)
 backend/
-  src/database.ts  MongoDB connection pool, collections, and indexes
+  src/database.ts  PostgreSQL connection pool, tables, and indexes
   src/server.ts    Node.js HTTP API
   src/auth.ts      Password hashing, sessions, origin checks, rate limits
   src/models.ts    Database document types
@@ -22,7 +22,7 @@ backend/
 docs/              Specification, checklist, progress, and database setup
 ```
 
-The browser calls `/api` on the Next.js origin. Next.js forwards requests to the backend and passes HttpOnly session cookies through. Database credentials and email keys remain exclusively in the backend. Backend authorization applies to every admin endpoint, independent of frontend route guards.
+The browser calls `/api` on the Next.js origin. Next.js runs the API on the server or forwards requests to the configured backend. Database credentials and email keys stay server-side. The API authorizes every admin request.
 
 ## Start locally
 
@@ -42,20 +42,22 @@ npm run dev --workspace frontend
 
 Environment files have been created with empty secret fields. On a new checkout, copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local`.
 
-The public interface renders without MongoDB credentials. Project content displays an honest unavailable state until the database is configured. No client projects, testimonials, or performance metrics are seeded. Edit the profile defaults and add your real work through the CMS.
+The public site can render a default profile and legacy project entries if PostgreSQL is unavailable. The wedding entry requires a published CMS record.
 
-## Connect MongoDB
+## Connect Neon PostgreSQL
 
-Put your connection URI in **backend/.env**, then run:
+Set `DATABASE_URL` in **backend/.env**, then run:
 
 ```sh
 npm run db:setup
+npm run db:migrate:wedding --workspace backend
 npm run admin:create
 ```
 
 Before `admin:create`, set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` with at least 14 characters in `backend/.env`. Remove the password after provisioning. Visit **http://localhost:3000/admin/login**.
 
-See [the database setup guide](docs/DATABASE.md) for Atlas, collections, credentials, and email configuration.
+The wedding migration can be rerun safely. It fills in missing wedding data while preserving existing CMS edits and publication status.
+See [the database setup guide](docs/DATABASE.md) for tables and configuration.
 
 ## CMS
 
@@ -77,11 +79,13 @@ npm test
 npm run build
 ```
 
-`npm test` exercises the actual HTTP handler in memory along with password, cookie, origin, validation, and missing-configuration behavior. It does not fake database writes or email delivery. Live MongoDB/Resend validation requires your credentials; see [progress](docs/progress.md) for actual validation results.
+`npm test` exercises the HTTP handler in memory along with password, cookie, origin, validation, and missing-configuration behavior. Live PostgreSQL and Resend checks require configured services.
 
 ## Production
 
-Set environment variables using your hosting platform. Use a production MongoDB database and verified Resend domain. Set `APP_URL` in both apps, `BACKEND_URL` in the frontend, and **NODE_ENV=production** on the backend to enable Secure cookies.
+On Netlify, set `APP_URL` to the public site origin and `DATABASE_URL` in the server runtime. Leave `BACKEND_URL` unset to use the API bundled with Next.js. Configure the Resend and contact environment variables if the contact form is enabled.
+
+For separate supervised services, set `APP_URL` in both apps, `BACKEND_URL` in the frontend, and `NODE_ENV=production` and `DATABASE_URL` on the backend.
 
 ```sh
 npm ci
