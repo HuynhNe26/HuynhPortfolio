@@ -90,22 +90,34 @@ export function Header() {
           }
 
           // 2. Near the bottom (always highlight contact)
-          if (windowHeight + scrollY >= docHeight - 80) {
+          if (windowHeight + scrollY >= docHeight - 120) {
             setActiveSection('contact');
             ticking = false;
             return;
           }
 
-          // 3. Focal line check (160px from viewport top)
-          const focalPoint = 160;
+          // 3. Viewport-aware focal line (38% from viewport top)
+          // Note: #skills sits inside the same Bento block right above #education and has no separate nav item,
+          // so once the user scrolls past #projects into #skills / #education, highlight 'education' ('Học vấn').
+          const focalPoint = Math.max(200, Math.round(windowHeight * 0.38));
+          const sectionProbes: Array<{ domId: string; navId: string; triggerOffset?: number }> = [
+            { domId: 'home', navId: 'home' },
+            { domId: 'about', navId: 'about' },
+            { domId: 'projects', navId: 'projects' },
+            { domId: 'skills', navId: 'education' },
+            { domId: 'education', navId: 'education', triggerOffset: Math.round(windowHeight * 0.55) },
+            { domId: 'contact', navId: 'contact', triggerOffset: Math.round(windowHeight * 0.48) },
+          ];
+
           let current = 'home';
 
-          for (const id of HOMEPAGE_SECTIONS) {
-            const el = document.getElementById(id);
+          for (const probe of sectionProbes) {
+            const el = document.getElementById(probe.domId);
             if (el) {
               const rect = el.getBoundingClientRect();
-              if (rect.top <= focalPoint) {
-                current = id;
+              const threshold = probe.triggerOffset ?? focalPoint;
+              if (rect.top <= threshold) {
+                current = probe.navId;
               }
             }
           }
@@ -157,9 +169,12 @@ export function Header() {
         }
       }
 
-      setTimeout(() => {
+      const releaseLock = () => {
         isClickScrollingRef.current = false;
-      }, 850);
+        window.removeEventListener('scrollend', releaseLock);
+      };
+      window.addEventListener('scrollend', releaseLock, { once: true });
+      setTimeout(releaseLock, 1250);
     }
   };
 

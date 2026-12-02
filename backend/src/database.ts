@@ -12,6 +12,14 @@ const { Pool: PgPool } = pg;
 let pool: Pool | undefined;
 let initialized: Promise<void> | undefined;
 
+export const projectColumnsMigration = `ALTER TABLE projects
+  ADD COLUMN IF NOT EXISTS storytelling_style VARCHAR(100),
+  ADD COLUMN IF NOT EXISTS report_url TEXT,
+  ADD COLUMN IF NOT EXISTS features JSONB,
+  ADD COLUMN IF NOT EXISTS gallery JSONB,
+  ADD COLUMN IF NOT EXISTS translations JSONB,
+  ADD COLUMN IF NOT EXISTS under_construction BOOLEAN NOT NULL DEFAULT FALSE`;
+
 export class DatabaseConfigurationError extends Error {
   constructor() {
     super('Add DATABASE_URL to backend/.env to enable PostgreSQL (Neon).');
@@ -32,7 +40,7 @@ export function getDatabaseUrl(): string {
   return url.trim();
 }
 
-export async function getPool(): Promise<Pool> {
+function getConnectionPool(): Pool {
   if (!isDatabaseConfigured()) {
     throw new DatabaseConfigurationError();
   }
@@ -54,15 +62,21 @@ export async function getPool(): Promise<Pool> {
     });
   }
 
+  return pool;
+}
+
+export async function getPool(): Promise<Pool> {
+  const activePool = getConnectionPool();
+
   if (!initialized) {
-    initialized = initializeSchema(pool).catch((err) => {
+    initialized = initializeSchema(activePool).catch((err) => {
       initialized = undefined;
       throw err;
     });
   }
 
   await initialized;
-  return pool;
+  return activePool;
 }
 
 export async function query<T extends QueryResultRow = any>(
@@ -74,9 +88,10 @@ export async function query<T extends QueryResultRow = any>(
 }
 
 export async function withTransaction<T>(
-  callback: (client: PoolClient) => Promise<T>
+  callback: (client: PoolClient) => Promise<T>,
+  { initialize = true } = {}
 ): Promise<T> {
-  const currentPool = await getPool();
+  const currentPool = initialize ? await getPool() : getConnectionPool();
   const client = await currentPool.connect();
   try {
     await client.query('BEGIN');
@@ -158,14 +173,17 @@ export async function initializeSchema(activePool: Pool): Promise<void> {
       display_order INT NOT NULL DEFAULT 0,
       storytelling_style VARCHAR(100),
       chapters JSONB NOT NULL DEFAULT '[]'::jsonb,
+      features JSONB,
+      gallery JSONB,
+      translations JSONB,
+      under_construction BOOLEAN NOT NULL DEFAULT false,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE INDEX IF NOT EXISTS idx_projects_slug ON projects(slug);
     CREATE INDEX IF NOT EXISTS idx_projects_published_featured ON projects(published, featured, display_order, created_at DESC);
-    ALTER TABLE projects ADD COLUMN IF NOT EXISTS storytelling_style VARCHAR(100);
-    ALTER TABLE projects ADD COLUMN IF NOT EXISTS report_url TEXT;
+    ${projectColumnsMigration};
 
     CREATE TABLE IF NOT EXISTS rate_limits (
       id VARCHAR(128) PRIMARY KEY,

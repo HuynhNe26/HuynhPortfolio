@@ -135,6 +135,9 @@ export const siteConfig = {
     'vkdigitalhub netlify app',
     'Smart Rental House Management AI OCR',
     'Nhà Trọ Thanh Tâm AI OCR',
+    'Wedding Thu Hiền Đình Huy',
+    'weddinghienhuy netlify app',
+    'Thiệp cưới điện tử tương tác Full-Stack',
     'NH HUYNH Portfolio',
   ],
 };

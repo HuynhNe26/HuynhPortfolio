@@ -56,7 +56,7 @@ export function ProjectCaseStudyHero({ project }: { project: Project }) {
           <div><dt>{c.role}</dt><dd>{localized.role || 'Developer'}</dd></div>
           <div><dt>{c.team}</dt><dd>{project.teamSize && project.teamSize > 1 ? `${project.teamSize} ${c.members}` : c.solo}</dd></div>
           <div><dt>{c.timeline}</dt><dd>{localized.timeline}</dd></div>
-          <div><dt>{c.field}</dt><dd>{project.category}</dd></div>
+          <div><dt>{c.field}</dt><dd>{localized.category}</dd></div>
         </dl>
       </div>
     </header>

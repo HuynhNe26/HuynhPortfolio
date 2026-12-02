@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { publicContent } from '@/lib/api';
+import { Suspense } from 'react';
+import { getPublicProjects, projectListItem } from '@/lib/api';
 import { ProjectStackShowcase } from '@/components/project-stack-showcase';
 import { ProjectsPageIntro } from '@/components/projects-page-intro';
 import { BreadcrumbsJsonLd, ProjectsCollectionJsonLd } from '@/components/seo-json-ld';
@@ -8,7 +9,7 @@ import { siteConfig } from '@/lib/site-config';
 export const metadata: Metadata = {
   title: 'Dự án Kỹ thuật & Sản phẩm Thực tế — Nguyễn Hoàng Huynh',
   description:
-    'Khám phá danh mục dự án Full-Stack Web, hệ thống đặt vé sự kiện AI Agentic RAG, nền tảng điều phối ánh sáng sân khấu COLORBOX, khảo thí thích ứng ExamPlatform AI và quản lý phòng trọ AI OCR do Nguyễn Hoàng Huynh phát triển.',
+    'Khám phá danh mục dự án Full-Stack Web thực tế và hệ thống AI do Nguyễn Hoàng Huynh phát triển.',
   keywords: [
     ...siteConfig.keywords,
     'Dự án Nguyễn Hoàng Huynh',
@@ -50,11 +51,17 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = 'force-dynamic';
+async function ProjectsList() {
+  const projects = (await getPublicProjects()).map(projectListItem);
+  return (
+    <>
+      <ProjectsCollectionJsonLd projects={projects} path="/projects" />
+      <ProjectStackShowcase projects={projects} />
+    </>
+  );
+}
 
-export default async function ProjectsPage() {
-  const { projects } = await publicContent();
-
+export default function ProjectsPage() {
   return (
     <main id="main-content" className="container section">
       <BreadcrumbsJsonLd
@@ -63,9 +70,10 @@ export default async function ProjectsPage() {
           { name: 'Dự án kỹ thuật', url: '/projects' },
         ]}
       />
-      <ProjectsCollectionJsonLd projects={projects} path="/projects" />
       <ProjectsPageIntro />
-      <ProjectStackShowcase projects={projects} />
+      <Suspense>
+        <ProjectsList />
+      </Suspense>
     </main>
   );
 }

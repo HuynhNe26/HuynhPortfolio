@@ -11,6 +11,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "db:setup": "node --import tsx --env-file-if-exists=.env scripts/setup-db.ts",
     "db:seed": "node --import tsx --env-file-if-exists=.env scripts/seed.ts",
+    "db:migrate:wedding": "node --import tsx --env-file-if-exists=.env scripts/migrate-wedding.ts",
     "admin:create": "node --import tsx --env-file-if-exists=.env scripts/create-admin.ts"
   },
   "dependencies": {

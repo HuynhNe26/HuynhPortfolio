@@ -1,9 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-config';
-import { defaultProjects } from '@/lib/types';
-import { EXCLUDED_PROJECT_SLUGS } from '@/lib/api';
-
-export const dynamic = 'force-dynamic';
+import { getPublicProjects } from '@/lib/api';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
@@ -52,9 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Include valid active public projects for deeper search engine indexing
-  const validProjects = defaultProjects.filter(
-    (p) => !EXCLUDED_PROJECT_SLUGS.has(p.slug)
-  );
+  const validProjects = await getPublicProjects();
 
   const projectEntries: MetadataRoute.Sitemap = validProjects.map((p) => ({
     url: `${base}/projects/${p.slug}`,

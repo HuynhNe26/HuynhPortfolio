@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { publicContent } from '@/lib/api';
+import { getPublicProfile } from '@/lib/api';
 import { AboutPageClient } from '@/components/about-page-client';
 import { BreadcrumbsJsonLd, ProfilePageJsonLd } from '@/components/seo-json-ld';
 import { siteConfig } from '@/lib/site-config';
@@ -58,10 +58,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = 'force-dynamic';
-
 export default async function AboutPage() {
-  const { profile } = await publicContent();
+  const profile = await getPublicProfile();
 
   return (
     <>

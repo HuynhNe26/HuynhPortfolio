@@ -72,6 +72,28 @@ export interface ProjectFeature {
   screenshotAlt?: string;
 }
 
+export interface ProjectChapterLocalization {
+  title?: string;
+  content?: string;
+  technicalNotes?: string[];
+  screenshots?: Array<Partial<Pick<ScreenshotItem, 'caption' | 'alt' | 'description'>>>;
+}
+
+export interface ProjectLocalization {
+  title?: string;
+  tagline?: string;
+  summary?: string;
+  role?: string;
+  category?: string;
+  timeline?: string;
+  problem?: string;
+  approach?: string;
+  outcome?: string;
+  features?: Array<Pick<ProjectFeature, 'title' | 'description'> & { screenshotUrl?: string; category?: string }>;
+  gallery?: Array<{ url: string; caption: string; description?: string; alt?: string }>;
+  chapters?: Record<string, ProjectChapterLocalization>;
+}
+
 export interface Project {
   _id: string;
   title: string;
@@ -92,6 +114,7 @@ export interface Project {
   reportUrl?: string;
   featured: boolean;
   published: boolean;
+  underConstruction?: boolean;
   order?: number;
   problem: string;
   approach: string;
@@ -99,10 +122,23 @@ export interface Project {
   gallery?: ScreenshotItem[];
   features?: ProjectFeature[];
   chapters?: ProjectChapter[];
+  translations?: Partial<Record<'en' | 'zh', ProjectLocalization>>;
   storytellingStyle?: StorytellingModeId | 'agentic-radar' | 'luxury-editorial' | 'edtech-terminal' | 'growth-pipeline' | 'apple-keynote' | string;
   createdAt: string;
   updatedAt: string;
 }
+
+type ProjectListTranslation = Pick<
+  ProjectLocalization,
+  'title' | 'summary' | 'category' | 'role' | 'timeline' | 'features'
+>;
+
+export type ProjectListItem = Omit<
+  Project,
+  'chapters' | 'gallery' | 'problem' | 'approach' | 'outcome' | 'translations'
+> & {
+  translations?: Partial<Record<'en' | 'zh', ProjectListTranslation>>;
+};
 
 export type StorytellingModeId =
   | 'sticky-split'

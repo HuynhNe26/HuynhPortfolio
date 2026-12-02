@@ -1,13 +1,15 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import type { IncomingMessage } from 'node:http';
+import type { IncomingHttpHeaders } from 'node:http';
 import bcrypt from 'bcryptjs';
-import { isDatabaseConfigured, query } from './database.js';
-import { HttpError } from './errors.js';
+import { isDatabaseConfigured, query } from './database.ts';
+import { HttpError } from './errors.ts';
 
 const deriveKey = promisify(scrypt);
 const sessionLifetime = 8 * 60 * 60;
 export const cookieName = 'nh_admin_session';
+
+type CookieRequest = { headers: Pick<IncomingHttpHeaders, 'cookie'> };
 
 // In-memory sessions store for development/preview when PostgreSQL (Neon) is not linked yet
 const inMemorySessions = new Set<string>();
@@ -40,7 +42,7 @@ export function digest(value: string): string {
   return createHash('sha256').update(value).digest('hex');
 }
 
-export function sessionToken(request: IncomingMessage): string | undefined {
+export function sessionToken(request: CookieRequest): string | undefined {
   const cookie = request.headers.cookie?.split(';').map((item) => item.trim());
   const value = cookie?.find((item) => item.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
   return value && /^[a-f0-9]{64}$/.test(value) ? value : undefined;
@@ -51,7 +53,7 @@ export function sessionCookie(token: string, clear = false): string {
   return `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${clear ? 0 : sessionLifetime}${secure}`;
 }
 
-export async function createSession(request: IncomingMessage, adminId = 'owner'): Promise<string> {
+export async function createSession(request: CookieRequest, adminId = 'owner'): Promise<string> {
   const previous = sessionToken(request);
 
   if (previous) {
@@ -84,7 +86,7 @@ export function deleteSession(token: string): void {
   inMemorySessions.delete(digest(token));
 }
 
-export async function requireAdmin(request: IncomingMessage): Promise<void> {
+export async function requireAdmin(request: CookieRequest): Promise<void> {
   const token = sessionToken(request);
 
   if (!token) {
@@ -92,7 +94,7 @@ export async function requireAdmin(request: IncomingMessage): Promise<void> {
   }
 
   if (!isDatabaseConfigured()) {
-    if (!inMemorySessions.has(digest(token))) {
+    if (process.env.NODE_ENV === 'production' || !inMemorySessions.has(digest(token))) {
       throw new HttpError(401, 'Your session has expired. Please sign in again.');
     }
     return;
@@ -145,8 +147,19 @@ export function assertOrigin(origin: string | undefined, referer?: string): void
     }
   }
 
-  // Parse allowed origins from configured APP_URL (supports comma-separated list)
-  const configuredRaw = process.env.APP_URL || (isDev ? 'http://localhost:3000' : '');
+  // Parse allowed origins from configured env vars & Netlify runtime URLs
+  const configuredRaw = [
+    process.env.APP_URL,
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.URL,
+    process.env.DEPLOY_PRIME_URL,
+    process.env.DEPLOY_URL,
+    'https://huynhportfolio.netlify.app',
+    isDev ? 'http://localhost:3000' : '',
+  ]
+    .filter(Boolean)
+    .join(',');
+
   const allowedOrigins = configuredRaw
     .split(',')
     .map((item) => item.trim())

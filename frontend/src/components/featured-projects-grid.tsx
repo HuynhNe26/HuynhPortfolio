@@ -4,22 +4,24 @@ import React, { useState, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Project } from '@/lib/types';
+import type { ProjectListItem } from '@/lib/types';
+import { isLocalImage } from '@/lib/is-local-image';
 import { TechIcon } from '@/components/tech-icon';
 import { useLanguage, type Language } from '@/context/language-context';
 import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
 import { useProjectLoading } from '@/components/project-loading-overlay';
 
 interface FeaturedProjectsGridProps {
-  projects: Project[];
+  projects: ProjectListItem[];
 }
 
 interface ProjectTiltCardProps {
-  project: Project;
+  project: ProjectListItem;
   categoryTag: string;
 }
 
 export const REAL_WORLD_PROJECT_SLUGS = [
+  'wedding-hien-huy',
   'fashion-nail-morley',
   'vk-digital-hub',
   'examplatform-ai',
@@ -196,9 +198,11 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
     }
   };
 
+  const coverUrl = project.coverUrl || '/projects/ticket-concert-hero.png';
   const glowColor = project.themeColor || '#2563EB';
   const localized = getLocalizedProject(project, lang);
-  const formattedTimeline = formatTimelineMonthYear(project.timeline, lang);
+  const savedTimeline = lang === 'vi' ? undefined : project.translations?.[lang]?.timeline;
+  const formattedTimeline = savedTimeline || formatTimelineMonthYear(project.timeline, lang);
   const displayTechs = project.technologies?.slice(0, 4) || [];
   const remainingCount = (project.technologies?.length || 0) - displayTechs.length;
 
@@ -233,14 +237,15 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
         className="hh-card-image-box"
       >
         <Image
-          src={project.coverUrl || '/projects/ticket-concert-hero.png'}
+          src={coverUrl}
           alt={localized.title}
           width={720}
           height={460}
+          sizes="(max-width: 640px) calc(100vw - 64px), (max-width: 820px) calc(100vw - 80px), (max-width: 1200px) 45vw, 550px"
           className="hh-card-img"
           loading="lazy"
           decoding="async"
-          unoptimized
+          unoptimized={!isLocalImage(coverUrl)}
         />
         {/* CATEGORY / REAL-WORLD PILL ON IMAGE */}
         {isRealWorld ? (
@@ -395,7 +400,7 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
 
   const tabs = [
     { id: 'All', label: t('filter.all') },
-    { id: 'RealWorld', label: `★ ${t('filter.realWorld')} (3)` },
+    { id: 'RealWorld', label: `★ ${t('filter.realWorld')} (${realWorldProjects.length})` },
     { id: 'Academic', label: t('filter.academic') },
     { id: 'Web Application', label: t('filter.webApp') },
     { id: 'Landing Page', label: t('filter.landing') },
@@ -415,6 +420,7 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
         p.category.toLowerCase().includes('application') ||
         p.category.toLowerCase().includes('ai') ||
         p.category.toLowerCase().includes('cms') ||
+        p.slug.includes('wedding') ||
         p.slug.includes('ticket-concert') ||
         p.slug.includes('examplatform') ||
         p.slug.includes('rent-house') ||
@@ -426,6 +432,7 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
         p.category.toLowerCase().includes('landing') ||
         p.category.toLowerCase().includes('solution') ||
         p.category.toLowerCase().includes('marketing') ||
+        p.slug.includes('wedding') ||
         p.slug.includes('fashion-nail') ||
         p.slug.includes('vk-digital')
       );
@@ -477,7 +484,7 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
                 <div className="hh-block-tag real-world">
                   <span className="tag-star">★</span>
                   <span>{t('featured.realWorld.eyebrow')}</span>
-                  <span className="hh-count-chip">3 {lang === 'vi' ? 'dự án' : (lang === 'zh' ? '个项目' : 'projects')}</span>
+                  <span className="hh-count-chip">{realWorldProjects.length} {lang === 'vi' ? 'dự án' : (lang === 'zh' ? '个项目' : 'projects')}</span>
                 </div>
                 <h3 className="hh-block-title">{t('featured.realWorld.title')}</h3>
                 <p className="hh-block-desc">{t('featured.realWorld.desc')}</p>

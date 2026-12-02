@@ -2841,11 +2841,17 @@ html.dark .site-layout-root[data-footer-reveal="active"] .site-content-layer {
 }
 
 .channel-val {
-  font-size: 15.5px;
+  font-size: clamp(13.5px, 1.15vw, 15.5px);
   font-weight: 700;
   color: #0F172A;
-  word-break: break-all;
+  white-space: nowrap;
   transition: color 0.2s ease;
+}
+
+@media (max-width: 380px) {
+  .channel-val {
+    font-size: 12.75px;
+  }
 }
 
 .contact-channel-card:hover .channel-val {
@@ -4462,18 +4468,19 @@ fieldset {
 }
 
 .profile-quick-facts {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 20px;
-  padding: 28px 26px;
-  margin-top: 24px;
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  background: transparent;
+  border: none;
+  border-top: 1px solid #E2E8F0;
+  border-radius: 0;
+  padding: 22px 0 0;
+  margin-top: 20px;
+  box-shadow: none;
 }
 
 .profile-quick-facts h3 {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
-  margin-bottom: 20px;
+  margin: 0 0 14px;
   color: #0F172A;
   letter-spacing: -0.02em;
 }
@@ -4488,18 +4495,18 @@ fieldset {
 
 .fact-list li {
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 98px minmax(0, 1fr);
   align-items: baseline;
-  gap: 16px;
-  padding: 12px 0;
+  gap: 12px;
+  padding: 11px 0;
   border-bottom: 1px solid #F1F5F9;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
 .fact-label {
   color: #64748B;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   letter-spacing: -0.01em;
@@ -4509,20 +4516,20 @@ fieldset {
   font-weight: 600;
   color: #0F172A;
   text-align: left;
-  font-size: 14.5px;
+  font-size: clamp(13px, 1.05vw, 13.75px);
   line-height: 1.5;
-  word-break: break-word;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .fact-value.fact-link {
   color: var(--accent);
   text-decoration: none;
   transition: color 0.15s ease, opacity 0.15s ease;
-  word-break: break-all;
-  font-size: 14px;
-  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.05vw, 13.75px);
+  font-family: var(--font-sans);
   font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .fact-value.fact-link:hover {
@@ -4534,7 +4541,7 @@ fieldset {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 22px;
 }
 
 .profile-actions .button {
@@ -7958,31 +7965,31 @@ fieldset {
 .about-profile-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
 }
 
 .fact-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 24px;
+  margin: 0;
 }
 
 .fact-list li {
   display: grid;
-  grid-template-columns: 100px 1fr;
+  grid-template-columns: 98px minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
-  padding: 10px 0;
+  padding: 11px 0;
   border-bottom: 1px solid #F1F5F9;
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: 13.75px;
+  line-height: 1.5;
 }
 
 .fact-label {
   color: #64748B;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -7991,10 +7998,16 @@ fieldset {
   color: #0F172A;
   font-weight: 600;
   text-align: left;
-  font-size: 13px;
-  line-height: 1.45;
-  word-break: break-word;
-  overflow-wrap: anywhere;
+  font-size: clamp(13px, 1.05vw, 13.75px);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .fact-list li {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
 }
 
 .timeline-card,
@@ -10496,34 +10509,31 @@ body {
   width: 66px;
   height: 34px;
   padding: 3px;
-  background: rgba(255, 255, 255, 0.55);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(241, 245, 249, 0.45) 50%, rgba(255, 255, 255, 0.6) 100%);
-  backdrop-filter: blur(20px) saturate(190%) contrast(105%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%) contrast(105%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1.5px solid rgba(100, 116, 139, 0.45);
   border-radius: 9999px;
   cursor: pointer;
   user-select: none;
   box-shadow:
-    0 4px 16px -2px rgba(15, 23, 42, 0.07),
-    0 1px 3px 0 rgba(15, 23, 42, 0.04),
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px 0 rgba(15, 23, 42, 0.05);
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition:
-    background 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
 }
 
 .hh-theme-toggle:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.65) 100%);
-  border-color: rgba(255, 255, 255, 0.95);
+  background: #FFFFFF;
+  border-color: #2563EB;
   box-shadow:
-    0 6px 20px -2px rgba(37, 99, 235, 0.14),
-    0 2px 6px 0 rgba(15, 23, 42, 0.06),
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 1);
+    0 4px 14px -2px rgba(37, 99, 235, 0.18),
+    0 2px 4px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
 }
 
 .hh-theme-toggle:active {
@@ -10547,7 +10557,7 @@ body {
   justify-content: center;
   width: 18px;
   height: 18px;
-  color: #94A3B8;
+  color: #64748B;
   transition: color 0.25s ease, transform 0.25s ease;
   pointer-events: none;
   z-index: 1;
@@ -10625,20 +10635,18 @@ body {
   align-items: center;
   gap: 7px;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 13px;
   color: #0F172A;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 250, 252, 0.5) 100%);
-  backdrop-filter: blur(16px) saturate(190%) contrast(105%);
-  -webkit-backdrop-filter: blur(16px) saturate(190%) contrast(105%);
-  border: 1px solid rgba(226, 232, 240, 0.95);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  border: 1.5px solid rgba(100, 116, 139, 0.45);
   border-radius: 9999px;
   cursor: pointer;
   user-select: none;
   box-shadow:
-    0 2px 8px -1px rgba(15, 23, 42, 0.06),
-    0 1px 3px 0 rgba(15, 23, 42, 0.03),
-    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px 0 rgba(15, 23, 42, 0.04);
+    0 2px 6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition:
     background 0.25s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
@@ -10647,12 +10655,11 @@ body {
 }
 
 .hh-lang-dropdown-trigger:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.75) 100%);
-  border-color: rgba(37, 99, 235, 0.45);
+  background: #FFFFFF;
+  border-color: #2563EB;
   box-shadow:
-    0 6px 20px -2px rgba(37, 99, 235, 0.14),
-    0 2px 6px 0 rgba(15, 23, 42, 0.05),
-    inset 0 1.5px 2px 0 rgba(255, 255, 255, 1);
+    0 4px 14px -2px rgba(37, 99, 235, 0.18),
+    0 2px 4px rgba(15, 23, 42, 0.06);
   transform: translateY(-1px);
 }
 
@@ -10883,15 +10890,15 @@ body {
   gap: 5px;
   width: 36px;
   height: 36px;
-  background: rgba(255, 255, 255, 0.7);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  border: 1.5px solid rgba(100, 116, 139, 0.45);
   border-radius: 10px;
   cursor: pointer;
   padding: 0;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
   flex-shrink: 0;
 }
 
@@ -17242,24 +17249,31 @@ html.dark .hh-nav-link.active::after {
 
 [data-theme='dark'] .hh-theme-toggle,
 html.dark .hh-theme-toggle {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.65) 100%);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.92) 100%);
+  border-color: rgba(148, 163, 184, 0.38);
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='dark'] .hh-theme-toggle:hover,
+html.dark .hh-theme-toggle:hover {
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.98) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border-color: #38BDF8;
+  box-shadow: 0 6px 20px -2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.22);
 }
 
 [data-theme='dark'] .hh-lang-dropdown-trigger,
 html.dark .hh-lang-dropdown-trigger {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.65) 100%);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.92) 100%);
+  border-color: rgba(148, 163, 184, 0.38);
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #F8FAFC;
 }
 
 [data-theme='dark'] .hh-lang-dropdown-trigger:hover,
 html.dark .hh-lang-dropdown-trigger:hover {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.85) 100%);
-  border-color: rgba(56, 189, 248, 0.4);
-  box-shadow: 0 6px 20px -2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.2);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.98) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border-color: #38BDF8;
+  box-shadow: 0 6px 20px -2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(56, 189, 248, 0.22);
 }
 
 [data-theme='dark'] .hh-lang-dropdown-wrapper.is-open .hh-lang-dropdown-trigger,
@@ -18494,7 +18508,7 @@ html.dark .portrait-badge {
 [data-theme='dark'] .profile-quick-facts,
 html.dark .profile-quick-facts {
   background: transparent;
-  border-color: rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.08);
   box-shadow: none;
 }
 
@@ -22192,4 +22206,4 @@ html.dark .hh-wip-contact-btn:hover {
 }
 
 
-
+
