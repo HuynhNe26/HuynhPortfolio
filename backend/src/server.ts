@@ -123,7 +123,13 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     const rawOrigin = typeof request.headers.origin === 'string' ? request.headers.origin : undefined;
     const rawReferer = typeof request.headers.referer === 'string' ? request.headers.referer : undefined;
-    assertOrigin(rawOrigin, rawReferer);
+    const rawHost =
+      typeof request.headers['x-forwarded-host'] === 'string'
+        ? request.headers['x-forwarded-host']
+        : typeof request.headers.host === 'string'
+        ? request.headers.host
+        : undefined;
+    assertOrigin(rawOrigin, rawReferer, rawHost);
   }
 
   if (path === '/api/health' && method === 'GET') {
