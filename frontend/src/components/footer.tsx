@@ -48,10 +48,6 @@ export function Footer() {
             <a href="https://github.com/HuynhNe26" target="_blank" rel="noopener noreferrer">
               <span>GitHub ↗</span>
             </a>
-            <Link href="/admin">
-              <span className="hh-lang-text">{t('footer.admin')}</span>
-              <span aria-hidden="true"> ↗</span>
-            </Link>
           </div>
         </div>
 
