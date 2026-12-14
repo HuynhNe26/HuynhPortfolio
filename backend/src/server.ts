@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 import { assertOrigin, createSession, deleteSession, digest, hashPassword, rateLimit, requireAdmin, sessionCookie, sessionToken, verifyPassword } from './auth.ts';
-import { closeDatabase, DatabaseConfigurationError, isDatabaseConfigured, query } from './database.ts';
+import { closeDatabase, DatabaseConfigurationError, fastQuery, isDatabaseConfigured, query } from './database.ts';
 import { HttpError } from './errors.ts';
 import {
   deleteMediaAsset,
@@ -121,15 +121,27 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
   const path = url.pathname;
 
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-    const rawOrigin = typeof request.headers.origin === 'string' ? request.headers.origin : undefined;
-    const rawReferer = typeof request.headers.referer === 'string' ? request.headers.referer : undefined;
-    const rawHost =
-      typeof request.headers['x-forwarded-host'] === 'string'
-        ? request.headers['x-forwarded-host']
-        : typeof request.headers.host === 'string'
-        ? request.headers.host
+    const rawSecFetchSite =
+      typeof request.headers['sec-fetch-site'] === 'string'
+        ? request.headers['sec-fetch-site']
         : undefined;
-    assertOrigin(rawOrigin, rawReferer, rawHost);
+
+    if (path === '/api/contact' && method === 'POST') {
+      // Public cookie-less contact endpoint: only block explicit cross-site browser CSRF requests
+      if (rawSecFetchSite === 'cross-site') {
+        throw new HttpError(403, 'Yêu cầu gửi liên hệ từ nguồn bên ngoài không hợp lệ.');
+      }
+    } else {
+      const rawOrigin = typeof request.headers.origin === 'string' ? request.headers.origin : undefined;
+      const rawReferer = typeof request.headers.referer === 'string' ? request.headers.referer : undefined;
+      const rawHost =
+        typeof request.headers['x-forwarded-host'] === 'string'
+          ? request.headers['x-forwarded-host']
+          : typeof request.headers.host === 'string'
+          ? request.headers.host
+          : undefined;
+      assertOrigin(rawOrigin, rawReferer, rawHost, rawSecFetchSite);
+    }
   }
 
   if (path === '/api/health' && method === 'GET') {
@@ -491,6 +503,14 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
   if (path === '/api/contact' && method === 'POST') {
     const input = contactSchema.parse(await readBody(request));
 
+    // Silent honeypot drop for automated spam bots without breaking Chrome Autofill
+    if (input._gotcha_fax && input._gotcha_fax.trim().length > 0) {
+      json(response, 200, {
+        message: 'Cảm ơn bạn! Tin nhắn đã được gửi thành công.',
+      });
+      return;
+    }
+
     const dbReady = isDatabaseConfigured();
     const resendKey = process.env.RESEND_API_KEY?.trim();
     const contactFrom = process.env.CONTACT_FROM?.trim() || 'Portfolio Contact <onboarding@resend.dev>';
@@ -500,19 +520,34 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
       throw new HttpError(503, 'Hệ thống nhận tin nhắn chưa kết nối cơ sở dữ liệu hoặc dịch vụ email.');
     }
 
-    await rateLimit('contact-global', 30, 60 * 60 * 1000);
-    await rateLimit(`contact:${input.email.toLowerCase()}`, 5, 60 * 60 * 1000);
+    try {
+      await rateLimit('contact-global', 60, 60 * 60 * 1000);
+      await rateLimit(`contact:${input.email.toLowerCase()}`, 20, 60 * 60 * 1000);
+    } catch (rlErr) {
+      if (rlErr instanceof HttpError && rlErr.status === 429) {
+        throw new HttpError(429, 'Bạn đã gửi quá nhiều tin nhắn liên tiếp. Vui lòng thử lại sau ít phút.');
+      }
+    }
 
     let messageId: number | null = null;
+    let savedToDb = false;
     if (dbReady) {
-      const now = new Date();
-      const result = await query<{ id: number }>(
-        `INSERT INTO messages (name, email, message, status, delivery, created_at)
-         VALUES ($1, $2, $3, 'unread', $4, $5)
-         RETURNING id`,
-        [input.name, input.email, input.message, resendKey ? 'pending' : 'saved', now]
-      );
-      messageId = result.rows[0]?.id ?? null;
+      try {
+        const now = new Date();
+        const result = await fastQuery<{ id: number }>(
+          `INSERT INTO messages (name, email, message, status, delivery, created_at)
+           VALUES ($1, $2, $3, 'unread', $4, $5)
+           RETURNING id`,
+          [input.name, input.email, input.message, resendKey ? 'pending' : 'saved', now]
+        );
+        messageId = result.rows[0]?.id ?? null;
+        savedToDb = true;
+      } catch (dbErr) {
+        console.error('Contact DB insert warning:', dbErr instanceof Error ? dbErr.message : dbErr);
+        if (!resendKey) {
+          throw new HttpError(503, 'Không thể lưu tin nhắn lúc này. Vui lòng bấm gửi lại sau giây lát.');
+        }
+      }
     }
 
     if (resendKey) {
@@ -537,14 +572,14 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
           throw new Error('Email provider rejected notification.');
         }
 
-        if (dbReady && messageId !== null) {
-          await query("UPDATE messages SET delivery = 'sent' WHERE id = $1", [messageId]);
+        if (savedToDb && messageId !== null) {
+          await query("UPDATE messages SET delivery = 'sent' WHERE id = $1", [messageId]).catch(() => {});
         }
       } catch {
-        if (dbReady && messageId !== null) {
-          await query("UPDATE messages SET delivery = 'failed' WHERE id = $1", [messageId]);
-          json(response, 202, {
-            message: 'Tin nhắn của bạn đã được lưu vào hộp thư hệ thống!',
+        if (savedToDb && messageId !== null) {
+          await query("UPDATE messages SET delivery = 'failed' WHERE id = $1", [messageId]).catch(() => {});
+          json(response, 201, {
+            message: 'Cảm ơn bạn! Tin nhắn đã được ghi nhận vào hộp thư hệ thống.',
           });
           return;
         }

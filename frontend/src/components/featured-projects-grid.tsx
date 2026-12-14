@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ProjectListItem } from '@/lib/types';
 import { isLocalImage } from '@/lib/is-local-image';
+import { useProjectLoading } from '@/components/project-loading-overlay';
 import { TechIcon } from '@/components/tech-icon';
 import { useLanguage, type Language } from '@/context/language-context';
 import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
-import { useProjectLoading } from '@/components/project-loading-overlay';
 
 interface FeaturedProjectsGridProps {
   projects: ProjectListItem[];
@@ -91,7 +91,7 @@ export function formatTimelineMonthYear(rawTimeline?: string, lang: Language = '
 
 function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
   const { t, lang } = useLanguage();
-  const { showLoading } = useProjectLoading();
+  const showProjectLoading = useProjectLoading();
   const router = useRouter();
   const isRealWorld = isRealWorldProject(project.slug);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -218,7 +218,7 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
         // Allow clicking card background to navigate, but let all anchors and buttons handle their own clicks
         const target = e.target as HTMLElement;
         if (target.closest('a') || target.closest('button')) return;
-        showLoading(project.slug);
+        showProjectLoading();
         router.push(`/projects/${project.slug}`);
       }}
     >

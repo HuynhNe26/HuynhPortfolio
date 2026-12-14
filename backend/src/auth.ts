@@ -2,7 +2,7 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import type { IncomingHttpHeaders } from 'node:http';
 import bcrypt from 'bcryptjs';
-import { isDatabaseConfigured, query } from './database.ts';
+import { fastQuery, isDatabaseConfigured, query } from './database.ts';
 import { HttpError } from './errors.ts';
 
 const deriveKey = promisify(scrypt);
@@ -116,8 +116,14 @@ export async function requireAdmin(request: CookieRequest): Promise<void> {
 export function assertOrigin(
   origin: string | undefined,
   referer?: string,
-  requestHost?: string
+  requestHost?: string,
+  secFetchSite?: string
 ): void {
+  // Browsers set Sec-Fetch-Site (a forbidden header that cross-site scripts cannot spoof)
+  if (secFetchSite === 'same-origin') {
+    return;
+  }
+
   // Extract candidate origin from origin header or fallback to referer
   let candidate = origin;
   if (!candidate && referer) {
@@ -217,7 +223,7 @@ export async function rateLimit(scope: string, maximum: number, windowMs: number
   const id = digest(`${scope}:${window}`);
   const expiresAt = new Date((window + 2) * windowMs);
 
-  const result = await query<{ count: number }>(
+  const result = await fastQuery<{ count: number }>(
     `INSERT INTO rate_limits (id, count, expires_at)
      VALUES ($1, 1, $2)
      ON CONFLICT (id) DO UPDATE SET count = rate_limits.count + 1

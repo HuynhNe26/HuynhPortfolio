@@ -85,14 +85,14 @@ export default function Contact() {
         <h2>{t('contactPage.formTitle')}</h2>
         <p className="muted">{t('contactPage.formSubtitle')}</p>
         <ApiForm endpoint="/api/contact" submitLabel={t('contactPage.fieldSubmit')}>
-          <Field label={t('contactPage.fieldName')} name="name" required minLength={2} maxLength={100} autoComplete="name" />
+          <Field label={t('contactPage.fieldName')} name="name" required minLength={1} maxLength={100} autoComplete="name" />
           <Field label={t('contactPage.fieldEmail')} name="email" type="email" required maxLength={254} autoComplete="email" />
-          <Field label={t('contactPage.fieldMsg')} name="message" multiline required minLength={2} maxLength={5000} />
+          <Field label={t('contactPage.fieldMsg')} name="message" multiline required minLength={1} maxLength={5000} />
           <div className="honeypot" aria-hidden="true">
-            <label htmlFor="website">
+            <label htmlFor="_gotcha_fax">
               Leave this field empty
             </label>
-            <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+            <input id="_gotcha_fax" name="_gotcha_fax" tabIndex={-1} autoComplete="new-password" />
           </div>
           <p className="privacy-note">
             {lang === 'vi'

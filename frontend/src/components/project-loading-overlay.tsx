@@ -1,278 +1,172 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useLanguage, type Language } from '@/context/language-context';
-import { useTheme, type Theme } from '@/context/theme-context';
+import { useLanguage } from '@/context/language-context';
 
-interface ProjectLoadingContextType {
-  isLoading: boolean;
-  showLoading: (targetSlug?: string) => void;
-  hideLoading: () => void;
-}
+type LoadingScope = 'site' | 'project';
 
-const ProjectLoadingContext = createContext<ProjectLoadingContextType | undefined>(undefined);
+const loadingCopy = {
+  vi: {
+    tagSite: 'HỒ SƠ NĂNG LỰC',
+    tagProject: 'HỒ SƠ DỰ ÁN',
+    name: 'Nguyễn Hoàng Huynh',
+    site: 'Đang đồng bộ giao diện',
+    project: 'Đang mở thông tin chi tiết dự án',
+  },
+  en: {
+    tagSite: 'PORTFOLIO',
+    tagProject: 'PROJECT SHOWCASE',
+    name: 'Nguyen Hoang Huynh',
+    site: 'Preparing interface',
+    project: 'Loading project overview',
+  },
+  zh: {
+    tagSite: '个人作品集',
+    tagProject: '项目详情',
+    name: '阮黄兄',
+    site: '正在准备页面',
+    project: '正在载入项目概览',
+  },
+} as const;
 
-export function useProjectLoading() {
-  const context = useContext(ProjectLoadingContext);
-  if (!context) {
-    return {
-      isLoading: false,
-      showLoading: () => {},
-      hideLoading: () => {},
-    };
-  }
-  return context;
-}
-
-interface ProjectLoadingViewProps {
-  lang?: Language;
-  theme?: Theme;
-  isFullPage?: boolean;
-  onDismiss?: () => void;
-}
-
-/**
- * 3 Undulating Dots + Name Loading Component
- * Supports:
- * - Light and Dark modes
- * - 3 languages (vi, en, zh)
- * - English name without diacritics: "Nguyen Hoang Huynh"
- * - Vietnamese name: "Hoàng Huynh"
- * - Chinese name: "阮黄兄"
- */
 export function ProjectLoadingView({
-  lang: propLang,
-  theme: propTheme,
-  isFullPage = false,
-  onDismiss,
-}: ProjectLoadingViewProps) {
-  const langContext = useLanguage();
-  const themeContext = useTheme();
-
-  const activeLang: Language = propLang || langContext?.lang || 'vi';
-  const activeTheme: Theme = propTheme || themeContext?.theme || 'light';
-
-  // Localized Name:
-  // - vi: "Hoàng Huynh" (as requested: "trên hình 3 chấm đó có tên Hoàng Huynh")
-  // - en: "Nguyen Hoang Huynh" (without diacritics as requested: "Sửa lại ngôn ngữ tiếng anh thì tên tôi viết không dấu. nó sẽ thành Nguyen Hoang Huynh.")
-  // - zh: "阮黄兄"
-  const displayName =
-    activeLang === 'en'
-      ? 'Nguyen Hoang Huynh'
-      : activeLang === 'zh'
-      ? '阮黄兄'
-      : 'Hoàng Huynh';
-
-  // Localized Subtitle / Status Text:
-  const statusMessage =
-    activeLang === 'en'
-      ? 'Opening project details...'
-      : activeLang === 'zh'
-      ? '正在打开项目详情...'
-      : 'Đang mở chi tiết dự án...';
-
-  const accessibleLabel =
-    activeLang === 'en'
-      ? `Loading project details for ${displayName}...`
-      : activeLang === 'zh'
-      ? `正在载入 ${displayName} 的项目详情...`
-      : `Đang tải chi tiết dự án của ${displayName}...`;
+  scope,
+  transition = false,
+}: {
+  scope: LoadingScope;
+  transition?: boolean;
+}) {
+  const { lang } = useLanguage();
+  const copy = loadingCopy[lang];
+  const Container = transition ? 'div' : 'main';
 
   return (
-    <div
-      className={`hh-project-loading-wrapper ${isFullPage ? 'is-fullpage' : 'is-overlay'} theme-${activeTheme}`}
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-      aria-label={accessibleLabel}
+    <Container
+      id={transition ? undefined : 'main-content'}
+      className="hh-route-loading"
+      data-loading-scope={scope}
+      data-loading-variant={transition ? 'transition' : 'page'}
+      lang={lang === 'zh' ? 'zh-CN' : lang}
     >
-      {/* AMBIENT LIGHT / GLOW SPHERES IN BACKDROP */}
-      <div className="hh-loading-ambient-orb orb-primary" aria-hidden="true" />
-      <div className="hh-loading-ambient-orb orb-secondary" aria-hidden="true" />
+      {/* Top viewport precision progress line */}
+      <div className="hh-route-topbar" aria-hidden="true">
+        <span className="hh-route-topbar-bar" />
+      </div>
 
-      {/* CENTRAL FLOATING HUD CARD */}
-      <div className="hh-loading-card">
-        {/* HH MONOGRAM BADGE WITH BREATHING HALO */}
-        <div className="hh-loading-brand-badge" aria-hidden="true">
-          <div className="hh-loading-brand-ring" />
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 32 32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="hh-loading-logo-svg"
-          >
-            <path d="M6 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M6 16H16" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M16 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M16 16H26" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-            <path d="M26 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-          </svg>
-        </div>
-
-        {/* 1. TÊN NẰM TRÊN HÌNH 3 CHẤM (HOÀNG HUYNH / NGUYEN HOANG HUYNH / 阮黄兄) */}
-        <div className="hh-loading-name-block">
-          <h2 className="hh-loading-name" data-lang={activeLang}>
-            {displayName}
-          </h2>
-          {activeLang === 'zh' && (
-            <span className="hh-loading-sub-latin" aria-hidden="true">
-              Nguyen Hoang Huynh
+      <div className="hh-route-loading-panel">
+        <div className="hh-route-loading-header">
+          <span className="hh-route-loading-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M6 16H16" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M16 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M16 16H26" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M26 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+            </svg>
+          </span>
+          <div className="hh-route-loading-meta">
+            <span className="hh-route-loading-tag">
+              {scope === 'project' ? copy.tagProject : copy.tagSite}
             </span>
-          )}
+            <p className="hh-route-loading-name" data-script={lang}>
+              {copy.name}
+            </p>
+          </div>
+          <span className="hh-route-loading-spinner" aria-hidden="true" />
         </div>
 
-        {/* SUBTITLE STATUS */}
-        <p className="hh-loading-status-text">
-          {statusMessage}
-        </p>
-
-        {/* 2. HIỆU ỨNG LOADING HÌNH 3 CHẤM UỐN LƯỢN (3 UNDULATING SINE-WAVE DOTS) */}
-        <div className="hh-undulate-dots-wrapper" aria-hidden="true">
-          {/* SINE-WAVE ILLUMINATED TRACK UNDER THE 3 DOTS */}
-          <svg
-            className="hh-undulate-track-svg"
-            viewBox="0 0 160 36"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <linearGradient id="hhWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="var(--hh-wave-stop1, #2563EB)" stopOpacity="0.2" />
-                <stop offset="30%" stopColor="var(--hh-wave-stop2, #38BDF8)" stopOpacity="0.9" />
-                <stop offset="50%" stopColor="var(--hh-wave-stop3, #818CF8)" stopOpacity="1" />
-                <stop offset="70%" stopColor="var(--hh-wave-stop4, #EC4899)" stopOpacity="0.9" />
-                <stop offset="100%" stopColor="var(--hh-wave-stop5, #2563EB)" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 12 18 C 36 2, 54 34, 80 18 C 106 2, 124 34, 148 18"
-              stroke="url(#hhWaveGrad)"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              className="hh-undulate-path"
-            />
-          </svg>
-
-          {/* THE 3 UNDULATING DOTS IN HARMONIC WAVE MOTION */}
-          <div className="hh-undulate-dots-row">
-            <span className="hh-undulate-dot dot-1" />
-            <span className="hh-undulate-dot dot-2" />
-            <span className="hh-undulate-dot dot-3" />
+        <div className="hh-route-loading-footer">
+          <p role="status" aria-live="polite" className="hh-route-loading-message">
+            {copy[scope]}
+          </p>
+          <div className="hh-route-loading-progress" aria-hidden="true">
+            <span />
           </div>
         </div>
-
-        {/* OPTIONAL DISMISS BUTTON (ONLY IF TAKES UNUSUALLY LONG) */}
-        {onDismiss && (
-          <button
-            type="button"
-            className="hh-loading-close-btn"
-            onClick={onDismiss}
-            aria-label="Close loading overlay"
-            title="Đóng hiệu ứng loading"
-          >
-            ✕
-          </button>
-        )}
       </div>
-    </div>
+    </Container>
   );
 }
 
-/**
- * Global Project Loading Overlay Provider
- * Intercepts clicks on project detail links and displays the 3 undulating dots + name effect.
- */
-export function ProjectLoadingProvider({ children }: { children: React.ReactNode }) {
-  const [isLoading, setIsLoading] = useState(false);
-  const pathname = usePathname();
-  const startPathRef = useRef(pathname);
-  const showTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const safetyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+const ProjectLoadingContext = createContext(() => {});
 
-  const clearTimers = useCallback(() => {
-    clearTimeout(showTimerRef.current);
-    clearTimeout(safetyTimerRef.current);
+export function useProjectLoading() {
+  return useContext(ProjectLoadingContext);
+}
+
+export function ProjectLoadingProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [pendingState, setPendingState] = useState<{ from: string; scope: LoadingScope } | null>(null);
+  const safetyTimer = useRef<number | undefined>(undefined);
+
+  const hide = useCallback(() => {
+    window.clearTimeout(safetyTimer.current);
+    setPendingState(null);
   }, []);
 
-  const hideLoading = useCallback(() => {
-    clearTimers();
-    setIsLoading(false);
-  }, [clearTimers]);
+  const show = useCallback(
+    (scope: LoadingScope = 'project') => {
+      window.clearTimeout(safetyTimer.current);
+      setPendingState({ from: pathname, scope });
+      safetyTimer.current = window.setTimeout(hide, 6000);
+    },
+    [hide, pathname]
+  );
 
-  const showLoading = useCallback(() => {
-    clearTimers();
-    startPathRef.current = pathname;
-    // Fast route transitions need no overlay.
-    showTimerRef.current = setTimeout(() => setIsLoading(true), 200);
-    safetyTimerRef.current = setTimeout(hideLoading, 6000);
-  }, [clearTimers, hideLoading, pathname]);
+  const showProject = useCallback(() => {
+    show('project');
+  }, [show]);
 
   useEffect(() => {
-    if (pathname !== startPathRef.current) {
-      hideLoading();
+    if (pendingState !== null && pendingState.from !== pathname) {
+      hide();
     }
-  }, [pathname, hideLoading]);
+  }, [hide, pathname, pendingState]);
 
-  useEffect(() => clearTimers, [clearTimers]);
-
-  // Global click interceptor for any project detail link: /projects/[slug]
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      // Don't intercept if modifier keys were pressed (open in new tab)
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+    const handleClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
         return;
       }
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        (link.target && link.target !== '_self') ||
+        link.hasAttribute('download')
+      ) {
+        return;
+      }
+      if (link.origin !== window.location.origin) return;
+      // Ignore same-page hash jumps
+      if (link.pathname === pathname) return;
 
-      if (!(e.target instanceof Element)) return;
-      const target = e.target;
-
-      const anchor = target.closest('a');
-      if (!anchor) return;
-
-      // Ignore links with target="_blank"
-      if (anchor.target === '_blank') return;
-
-      const href = anchor.getAttribute('href');
-      if (!href) return;
-
-      // Match /projects/[slug] where slug is non-empty and not "all"
-      const match = href.match(/^\/projects\/([^/?#]+)/);
-      if (match && match[1]) {
-        // If clicking link to the current page we are already on, skip
-        if (typeof window !== 'undefined' && window.location.pathname === href) {
-          return;
-        }
-        showLoading();
+      if (/^\/projects\/[^/]+\/?$/.test(link.pathname)) {
+        show('project');
+      } else if (/^\/(about|projects|contact)?\/?$/.test(link.pathname)) {
+        show('site');
       }
     };
 
-    // ESC key listener to quickly dismiss if user wishes
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        hideLoading();
-      }
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') hide();
     };
 
-    document.addEventListener('click', handleClick, { capture: true });
-    window.addEventListener('keydown', handleKeyDown);
-
+    document.addEventListener('click', handleClick, true);
+    document.addEventListener('keydown', handleEscape);
     return () => {
-      document.removeEventListener('click', handleClick, { capture: true });
-      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('click', handleClick, true);
+      document.removeEventListener('keydown', handleEscape);
     };
-  }, [showLoading, hideLoading]);
+  }, [hide, pathname, show]);
+
+  useEffect(() => () => window.clearTimeout(safetyTimer.current), []);
 
   return (
-    <ProjectLoadingContext.Provider value={{ isLoading, showLoading, hideLoading }}>
+    <ProjectLoadingContext.Provider value={showProject}>
       {children}
-      {isLoading && (
-        <ProjectLoadingView
-          isFullPage={false}
-          onDismiss={hideLoading}
-        />
+      {pendingState !== null && pendingState.from === pathname && (
+        <ProjectLoadingView scope={pendingState.scope} transition />
       )}
     </ProjectLoadingContext.Provider>
   );

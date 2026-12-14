@@ -36,7 +36,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
 
   const headers = new Headers();
 
-  for (const key of ['content-type', 'cookie', 'host', 'x-forwarded-host', 'x-forwarded-proto', 'referer']) {
+  for (const key of ['content-type', 'cookie', 'host', 'x-forwarded-host', 'x-forwarded-proto', 'referer', 'sec-fetch-site']) {
     const value = request.headers.get(key);
 
     if (value) {
@@ -45,7 +45,8 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   // Derive and forward client origin to backend for CSRF validation
-  let origin = request.headers.get('origin');
+  const rawOriginHeader = request.headers.get('origin');
+  let origin = rawOriginHeader && rawOriginHeader !== 'null' ? rawOriginHeader : null;
   if (!origin) {
     const referer = request.headers.get('referer');
     if (referer) {

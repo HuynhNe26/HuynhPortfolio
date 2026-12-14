@@ -58,9 +58,10 @@ function getConnectionPool(): Pool {
     pool = new PgPool({
       connectionString,
       ssl: isLocal ? false : { rejectUnauthorized: false },
-      max: 10,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000,
+      max: 5,
+      idleTimeoutMillis: 20000,
+      connectionTimeoutMillis: 15000,
+      keepAlive: true,
     });
 
     pool.on('error', (err) => {
@@ -85,12 +86,65 @@ export async function getPool(): Promise<Pool> {
   return activePool;
 }
 
+function isTransientConnectionError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const msg = String((err as { message?: string }).message || '').toLowerCase();
+  const code = String((err as { code?: string }).code || '');
+  return (
+    msg.includes('timeout') ||
+    msg.includes('terminated') ||
+    msg.includes('connection') ||
+    msg.includes('econnreset') ||
+    code === '57P01' ||
+    code === '08006' ||
+    code === '08003'
+  );
+}
+
 export async function query<T extends QueryResultRow = any>(
   text: string,
   params?: unknown[]
 ): Promise<QueryResult<T>> {
-  const currentPool = await getPool();
-  return currentPool.query<T>(text, params);
+  try {
+    const currentPool = await getPool();
+    return await currentPool.query<T>(text, params);
+  } catch (err) {
+    if (isTransientConnectionError(err)) {
+      // Reset stale serverless pool on Neon scale-to-zero wake-up and retry once
+      pool = undefined;
+      initialized = undefined;
+      const freshPool = await getPool();
+      return await freshPool.query<T>(text, params);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Fast-path query that skips full 10-table DDL/seed initialization on serverless cold starts
+ * unless the target table does not exist yet (42P01). Ideal for latency-sensitive endpoints like POST /api/contact.
+ */
+export async function fastQuery<T extends QueryResultRow = any>(
+  text: string,
+  params?: unknown[]
+): Promise<QueryResult<T>> {
+  const rawPool = getConnectionPool();
+  try {
+    return await rawPool.query<T>(text, params);
+  } catch (err) {
+    const pgCode = (err as { code?: string })?.code;
+    if (pgCode === '42P01') {
+      const fullPool = await getPool();
+      return await fullPool.query<T>(text, params);
+    }
+    if (isTransientConnectionError(err)) {
+      pool = undefined;
+      initialized = undefined;
+      const retryPool = getConnectionPool();
+      return await retryPool.query<T>(text, params);
+    }
+    throw err;
+  }
 }
 
 export async function withTransaction<T>(

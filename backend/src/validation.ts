@@ -165,11 +165,12 @@ export const loginSchema = z.object({
 }).strict();
 
 export const contactSchema = z.object({
-  name: text(2, 100),
-  email: z.string().email().max(254),
-  message: text(2, 5000),
-  website: z.string().max(0, 'Unable to accept this submission.').optional(),
-}).strict();
+  name: text(1, 100),
+  email: z.string().trim().email('Địa chỉ email chưa đúng định dạng.').max(254),
+  message: text(1, 5000),
+  website: z.string().max(500).optional(),
+  _gotcha_fax: z.string().max(500).optional(),
+});
 
 export const messageStatusSchema = z.object({
   status: z.enum(['unread', 'read', 'archived']),

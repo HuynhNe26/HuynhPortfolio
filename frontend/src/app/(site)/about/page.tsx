@@ -4,10 +4,13 @@ import { AboutPageClient } from '@/components/about-page-client';
 import { BreadcrumbsJsonLd, ProfilePageJsonLd } from '@/components/seo-json-ld';
 import { siteConfig } from '@/lib/site-config';
 
+const aboutTitle = `Giới thiệu ${siteConfig.name} | Lập trình viên Full-Stack`;
+const aboutDescription =
+  'Tìm hiểu về Nguyễn Hoàng Huynh, lập trình viên Full-Stack, cùng quá trình học CNTT tại Học viện Hàng không Việt Nam, kỹ năng và kinh nghiệm phát triển web.';
+
 export const metadata: Metadata = {
-  title: 'Về tôi & Hồ sơ Kỹ thuật — Nguyễn Hoàng Huynh | Full-Stack Web Developer',
-  description:
-    'Hồ sơ kỹ thuật của Nguyễn Hoàng Huynh: Sinh viên ngành Công nghệ thông tin Học viện Hàng không Việt Nam (GPA 3.1/4.0), chứng chỉ TOEIC 550, năng lực Full-Stack Next.js 16, Node.js, AI Agentic RAG và cơ sở dữ liệu cloud.',
+  title: { absolute: aboutTitle },
+  description: aboutDescription,
   keywords: [
     ...siteConfig.keywords,
     'Về tôi Nguyễn Hoàng Huynh',
@@ -29,9 +32,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'profile',
-    title: 'Về tôi & Hồ sơ Kỹ thuật — Nguyễn Hoàng Huynh',
-    description:
-      'Hồ sơ năng lực kỹ thuật, quá trình đào tạo tại Học viện Hàng không Việt Nam (GPA 3.1/4.0), chứng chỉ TOEIC 550 và chuyên môn Full-Stack Web Developer của Nguyễn Hoàng Huynh.',
+    siteName: siteConfig.name,
+    title: aboutTitle,
+    description: aboutDescription,
     url: '/about',
     images: [
       {
@@ -41,18 +44,17 @@ export const metadata: Metadata = {
         alt: 'Nguyễn Hoàng Huynh — Full-Stack Developer',
       },
       {
-        url: '/avatar.jpg',
-        width: 800,
-        height: 800,
+        url: siteConfig.author.avatar,
+        width: 828,
+        height: 1224,
         alt: 'Chân dung Nguyễn Hoàng Huynh — Full-Stack Developer',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Về tôi & Hồ sơ Kỹ thuật — Nguyễn Hoàng Huynh',
-    description:
-      'Sinh viên CNTT Học viện Hàng không Việt Nam (GPA 3.1/4.0), TOEIC 550, chuyên sâu Next.js 16, TypeScript, Node.js & AI Agentic RAG.',
+    title: aboutTitle,
+    description: aboutDescription,
     creator: '@HuynhNe26',
     images: ['/og-image.png'],
   },
@@ -63,7 +65,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <ProfilePageJsonLd path="/about" />
+      <ProfilePageJsonLd path="/about" name={aboutTitle} description={aboutDescription} />
       <BreadcrumbsJsonLd
         items={[
           { name: 'Trang chủ', url: '/' },

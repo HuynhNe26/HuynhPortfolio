@@ -9,7 +9,7 @@ import { ProfilePageJsonLd, ProjectsCollectionJsonLd } from '@/components/seo-js
 import { siteConfig } from '@/lib/site-config';
 
 export const metadata: Metadata = {
-  title: `${siteConfig.name} — Full-Stack Web Developer & Software Engineer | Portfolio`,
+  title: { absolute: siteConfig.title },
   description: siteConfig.description,
   alternates: {
     canonical: '/',
@@ -21,7 +21,8 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    type: 'website',
+    type: 'profile',
+    siteName: siteConfig.name,
     title: siteConfig.title,
     description: siteConfig.description,
     url: '/',

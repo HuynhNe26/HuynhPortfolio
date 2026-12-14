@@ -170,23 +170,37 @@ export function SkillsEducationContact({ email = 'nguyenhoanghuynh.vn@gmail.com'
     setFormSuccess(false);
 
     try {
-      const res = await fetch('/api/contact', {
+      const payload = JSON.stringify({
+        name: formName.trim(),
+        email: formEmail.trim(),
+        message: formMessage.trim(),
+      });
+      let res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formName,
-          email: formEmail,
-          message: formMessage,
-        }),
+        body: payload,
       });
+      if (res.status >= 502 && res.status <= 504) {
+        await new Promise((r) => setTimeout(r, 700));
+        res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        });
+      }
 
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
+        const firstFieldErr =
+          data?.fields && typeof data.fields === 'object'
+            ? Object.values(data.fields as Record<string, string[]>).flat()[0]
+            : undefined;
         throw new Error(
-          data?.error ||
+          firstFieldErr ||
+            (data?.error && data.error !== 'Please check the highlighted fields.' ? data.error : '') ||
             (lang === 'vi'
-              ? 'Không thể gửi tin nhắn. Vui lòng kiểm tra lại thông tin và thử lại.'
+              ? 'Không thể gửi tin nhắn. Vui lòng kiểm tra lại họ tên, email và nội dung.'
               : lang === 'zh'
               ? '消息发送失败，请检查填写内容后重试。'
               : 'Unable to send message. Please check your details and try again.')
@@ -449,7 +463,10 @@ export function SkillsEducationContact({ email = 'nguyenhoanghuynh.vn@gmail.com'
 
             <button type="submit" className="hh-btn-send-message" disabled={formPending}>
               <span>{formPending ? t('bento.contact.sending') : t('bento.contact.sendBtn')}</span>
-              <span className="send-icon" aria-hidden="true">🚀</span>
+              <svg className="send-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
             </button>
           </form>
         </div>

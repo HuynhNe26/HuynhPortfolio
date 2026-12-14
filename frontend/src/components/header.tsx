@@ -218,7 +218,7 @@ export function Header() {
       if (e.key === 'Escape') setOpen(false);
     };
     const handleResize = () => {
-      if (window.innerWidth > 860) setOpen(false);
+      if (window.innerWidth > 960) setOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);

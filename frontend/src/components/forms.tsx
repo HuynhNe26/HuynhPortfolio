@@ -89,24 +89,40 @@ export function ApiForm({ endpoint, method = 'POST', children, submitLabel, redi
     setFailed(false);
 
     try {
-      const response = await fetch(endpoint, {
+      const serialized = JSON.stringify(values);
+      let response = await fetch(endpoint, {
         method,
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(values),
+        body: serialized,
       });
-      const data = await response.json();
+      if (endpoint === '/api/contact' && response.status >= 502 && response.status <= 504) {
+        await new Promise((r) => setTimeout(r, 700));
+        response = await fetch(endpoint, {
+          method,
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: serialized,
+        });
+      }
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         setErrors(data.fields || {});
+        const firstFieldErr =
+          data.fields && typeof data.fields === 'object'
+            ? Object.values(data.fields as Record<string, string[]>).flat()[0]
+            : undefined;
         throw new Error(
-          data.error ||
+          firstFieldErr ||
+            (data.error && data.error !== 'Please check the highlighted fields.' ? data.error : '') ||
             (lang === 'vi'
-              ? 'Không thể gửi lúc này. Vui lòng thử lại.'
+              ? 'Vui lòng kiểm tra lại thông tin đã nhập và thử lại.'
               : lang === 'zh'
-              ? '无法提交，请稍后重试。'
-              : 'Unable to save. Please try again.')
+              ? '请检查填写的信息后重试。'
+              : 'Please check the highlighted fields and try again.')
         );
       }
 
