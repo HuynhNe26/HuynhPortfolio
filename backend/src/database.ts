@@ -357,6 +357,10 @@ export async function initializeSchema(activePool: Pool): Promise<void> {
         false,
       ]
     );
+    // Repair any legacy empty cover_url for VK Digital Hub in already-provisioned databases
+    await activePool.query(
+      "UPDATE projects SET cover_url = '/projects/vk-digital-hero.png' WHERE slug = 'vk-digital-hub' AND (cover_url IS NULL OR cover_url = '')"
+    );
   } catch (seedErr) {
     console.error('Auto-seed check notice:', seedErr instanceof Error ? seedErr.message : seedErr);
   }

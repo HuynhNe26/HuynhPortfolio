@@ -31,6 +31,17 @@ export function isRealWorldProject(slug: string): boolean {
   return REAL_WORLD_PROJECT_SLUGS.includes(slug);
 }
 
+const FALLBACK_COVERS_BY_SLUG: Record<string, string> = {
+  'ticket-concert-agentic-rag': '/projects/ticket-concert-hero.png',
+  'colorbox-event-lighting': '/projects/colorbox-hero.png',
+  'fashion-nail-morley': '/projects/fashion-nail-hero-storefront.png',
+  'wedding-hien-huy': '/projects/wedding-hien-huy-hero.png',
+  'examplatform-ai': '/projects/exam-platform-hero-landing.png',
+  'vk-digital-hub': '/projects/vk-digital-hero.png',
+  'nh-huynh-portfolio': '/projects/portfolio-hero.png',
+  'rent-house-smart-management': '/projects/rent-house-hero.png',
+};
+
 /**
  * Format any timeline string into standard Month/Year (MM/YYYY) format
  * Examples:
@@ -198,7 +209,10 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
     }
   };
 
-  const coverUrl = project.coverUrl || '/projects/ticket-concert-hero.png';
+  const coverUrl =
+    project.coverUrl?.trim() ||
+    FALLBACK_COVERS_BY_SLUG[project.slug] ||
+    '/projects/portfolio-hero.png';
   const glowColor = project.themeColor || '#2563EB';
   const localized = getLocalizedProject(project, lang);
   const savedTimeline = lang === 'vi' ? undefined : project.translations?.[lang]?.timeline;

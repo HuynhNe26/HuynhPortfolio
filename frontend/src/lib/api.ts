@@ -9,7 +9,7 @@ import type { Profile, Project, ProjectListItem, ProjectLocalization } from './t
 import { defaultProfile, defaultProjects } from './types';
 
 export const PROFILE_CACHE_TAG = 'portfolio-public-profile';
-export const PROJECTS_CACHE_TAG = 'portfolio-public-projects-v2';
+export const PROJECTS_CACHE_TAG = 'portfolio-public-projects-v3';
 const CACHE_SECONDS = 60;
 
 export class ApiError extends Error {
@@ -98,7 +98,11 @@ export const getPublicProjects = cache(async (): Promise<Project[]> => {
     .filter((project) => !EXCLUDED_PROJECT_SLUGS.has(project.slug))
     .map((project) => {
       const fallback = defaultProjects.find((item) => item.slug === project.slug);
-      return { ...project, liveUrl: resolveLiveUrl(project.liveUrl, fallback?.liveUrl) };
+      return {
+        ...project,
+        coverUrl: project.coverUrl?.trim() || fallback?.coverUrl || '',
+        liveUrl: resolveLiveUrl(project.liveUrl, fallback?.liveUrl),
+      };
     })
     .sort((first, second) => {
       const orderDifference = (first.order ?? 99) - (second.order ?? 99);
@@ -141,6 +145,7 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
     return {
       ...fallback,
       ...project,
+      coverUrl: project.coverUrl?.trim() || fallback?.coverUrl || '',
       liveUrl: resolveLiveUrl(project.liveUrl, fallback?.liveUrl),
       gallery: project.gallery?.length ? project.gallery : fallback?.gallery,
       features: project.features?.length ? project.features : fallback?.features,

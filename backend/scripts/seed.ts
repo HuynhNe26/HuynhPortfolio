@@ -1340,7 +1340,7 @@ async function seed() {
       technologies: ['React', 'Node.js', 'Make API / Make Automation'],
       themeColor: '#059669',
       themeBg: '#ECFDF5',
-      coverUrl: '',
+      coverUrl: '/projects/vk-digital-hero.png',
       liveUrl: 'https://vkdigitalhub.netlify.app',
       sourceUrl: '',
       featured: true,
