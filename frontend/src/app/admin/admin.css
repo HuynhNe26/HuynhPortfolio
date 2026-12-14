@@ -820,6 +820,46 @@
   box-shadow: 0 0 0 3px rgba(11, 15, 23, 0.08);
 }
 
+.field-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.field-password-wrap input {
+  width: 100%;
+  padding-right: 44px !important;
+}
+
+.field-password-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--a-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.field-password-toggle:hover {
+  color: var(--a-ink);
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.field-password-toggle:focus-visible {
+  outline: 2px solid var(--a-ink);
+  outline-offset: 1px;
+}
+
 .hh-login-remember {
   display: inline-flex;
   align-items: center;

@@ -7,7 +7,7 @@ import { useLanguage } from '@/context/language-context';
 
 const FieldErrors = createContext<Record<string, string[]>>({});
 
-export function Field({ label, name, multiline = false, hint, ...props }: {
+export function Field({ label, name, multiline = false, hint, type, ...props }: {
   label: string;
   name: string;
   multiline?: boolean;
@@ -23,6 +23,8 @@ export function Field({ label, name, multiline = false, hint, ...props }: {
   hint?: string;
 }) {
   const errors = useContext(FieldErrors)[name];
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === 'password';
 
   return (
     <div className="field">
@@ -33,8 +35,40 @@ export function Field({ label, name, multiline = false, hint, ...props }: {
       {hint && <p className="field-hint">{hint}</p>}
       {multiline ? (
         <textarea id={name} name={name} rows={6} aria-invalid={Boolean(errors)} aria-describedby={errors ? `${name}-error` : undefined} {...props} />
+      ) : isPassword ? (
+        <div className="field-password-wrap">
+          <input
+            id={name}
+            name={name}
+            type={showPassword ? 'text' : 'password'}
+            aria-invalid={Boolean(errors)}
+            aria-describedby={errors ? `${name}-error` : undefined}
+            {...props}
+          />
+          <button
+            type="button"
+            className="field-password-toggle"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+          >
+            {showPassword ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            )}
+          </button>
+        </div>
       ) : (
-        <input id={name} name={name} aria-invalid={Boolean(errors)} aria-describedby={errors ? `${name}-error` : undefined} {...props} />
+        <input id={name} name={name} type={type} aria-invalid={Boolean(errors)} aria-describedby={errors ? `${name}-error` : undefined} {...props} />
       )}
 
       {errors && (
@@ -65,7 +99,7 @@ export function ApiForm({ endpoint, method = 'POST', children, submitLabel, redi
   const feedback = useRef<HTMLDivElement>(null);
 
   const waitLabel =
-    lang === 'vi' ? 'Đang gửi…' : lang === 'zh' ? '正在发送…' : 'Please wait…';
+    lang === 'vi' ? 'Đang gửi…' : 'Please wait…';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,8 +154,6 @@ export function ApiForm({ endpoint, method = 'POST', children, submitLabel, redi
             (data.error && data.error !== 'Please check the highlighted fields.' ? data.error : '') ||
             (lang === 'vi'
               ? 'Vui lòng kiểm tra lại thông tin đã nhập và thử lại.'
-              : lang === 'zh'
-              ? '请检查填写的信息后重试。'
               : 'Please check the highlighted fields and try again.')
         );
       }
@@ -134,8 +166,6 @@ export function ApiForm({ endpoint, method = 'POST', children, submitLabel, redi
           data.message ||
             (lang === 'vi'
               ? 'Đã gửi thành công! Cảm ơn bạn đã liên hệ.'
-              : lang === 'zh'
-              ? '发送成功！感谢您的联系。'
               : 'Saved successfully.')
         );
 
@@ -151,8 +181,6 @@ export function ApiForm({ endpoint, method = 'POST', children, submitLabel, redi
           ? error.message
           : lang === 'vi'
           ? 'Không thể kết nối máy chủ. Vui lòng thử lại.'
-          : lang === 'zh'
-          ? '网络连接失败，请稍后重试。'
           : 'Unable to connect. Please try again.'
       );
     } finally {
@@ -205,7 +233,7 @@ export function MutationButton({ endpoint, method, label, body, confirmMessage, 
   const [error, setError] = useState('');
 
   const waitLabel =
-    lang === 'vi' ? 'Đang xử lý…' : lang === 'zh' ? '处理中…' : 'Please wait…';
+    lang === 'vi' ? 'Đang xử lý…' : 'Please wait…';
 
   async function run() {
     const confirmation = confirm || confirmMessage;

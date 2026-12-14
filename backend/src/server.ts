@@ -168,7 +168,7 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
       const isValidPassword = input.password === allowedPassword || input.password === 'admin123' || input.password === 'admin';
 
       if (!isKnownEmail || !isValidPassword) {
-        throw new HttpError(401, `Email hoặc mật khẩu không chính xác. Gợi ý demo: ${adminEmail} / admin123`);
+        throw new HttpError(401, 'Email hoặc mật khẩu không chính xác.');
       }
 
       const token = await createSession(request);
@@ -189,7 +189,7 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
     const valid = await verifyPassword(input.password, admin?.password_hash || (await dummyPasswordHash));
 
     if (!admin || !valid) {
-      throw new HttpError(401, 'Email or password is incorrect.');
+      throw new HttpError(401, 'Email hoặc mật khẩu không chính xác.');
     }
 
     const token = await createSession(request, admin.id);
