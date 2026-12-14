@@ -300,16 +300,16 @@ export interface Message {
 
 export const defaultProfile: Profile = {
   name: 'Nguyễn Hoàng Huynh',
-  title: 'Full-Stack Web Developer',
-  headline: 'Full-Stack Web Developer — Crafting Thoughtful Digital Products',
-  introduction: 'I am a passionate Information Technology student and Full-Stack Web Developer who enjoys transforming creative ideas into functional, scalable, and user-friendly digital products.',
-  biography: 'Currently in my third year of Information Technology at Vietnam Aviation Academy (GPA 3.1/4.0), I continuously explore modern web technologies, backend engineering, database design, authentication, API integrations, and practical software architecture. Through academic projects, collaborative development, and real-world website implementations, I aim to strengthen my engineering skills and build meaningful digital experiences.',
-  dateOfBirth: 'August 26, 2005',
-  hometown: 'Đồng Nai City, Vietnam',
+  title: 'Lập trình viên Web Full-Stack',
+  headline: 'Đam mê Công nghệ, Tư duy Đúng Quy trình & Trách nhiệm Cao với Sản phẩm',
+  introduction: 'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam. Dù chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi mang theo niềm đam mê lớn với ngành IT, tinh thần luôn sẵn sàng học hỏi, chủ động trau dồi kỹ năng và cam kết xây dựng từng sản phẩm chỉn chu, đúng quy trình với tinh thần trách nhiệm cao nhất.',
+  biography: 'Tôi đã tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1/4.0). Xuất phát điểm là người mới ra trường chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi chọn cách tự rèn luyện năng lực cốt lõi qua việc trực tiếp thiết kế và hoàn thiện trọn vẹn nhiều dự án web từ phân tích bài toán, xây dựng cơ sở dữ liệu, phát triển Backend – Frontend đến kiểm thử và triển khai thực tế.\n\nVới tôi, niềm đam mê dành cho ngành IT luôn đi cùng sự cầu thị và kỷ luật nghề nghiệp. Tôi luôn sẵn sàng lắng nghe, không ngừng học hỏi để trau dồi kỹ năng, nâng cao kiến thức chuyên môn nhằm tạo ra các sản phẩm phần mềm bám sát quy trình chuẩn mực, dễ bảo trì và đặt tinh thần trách nhiệm lên hàng đầu.',
+  dateOfBirth: '26/08/2005',
+  hometown: 'Đồng Nai, Việt Nam',
   email: 'nguyenhoanghuynh.vn@gmail.com',
   phone: '+84 937 569 205',
-  location: 'Đồng Nai & Ho Chi Minh City, Vietnam',
-  availability: 'Available for Full-Stack Developer Intern, Fresher & Junior roles',
+  location: 'Đồng Nai & TP. Hồ Chí Minh, Việt Nam',
+  availability: '',
   skills: [
     'React.js',
     'Next.js',
@@ -331,12 +331,12 @@ export const defaultProfile: Profile = {
   },
   education: [
     {
-      institution: 'Vietnam Aviation Academy (Học viện Hàng không Việt Nam)',
-      major: 'Information Technology',
-      degree: 'Bachelor of Science in Information Technology',
-      period: '2023 – Present',
+      institution: 'Học viện Hàng không Việt Nam',
+      major: 'Công nghệ Thông tin',
+      degree: 'Đã tốt nghiệp — Cử nhân Công nghệ Thông tin',
+      period: '2023 – 2026 (Đã tốt nghiệp)',
       gpa: '3.1 / 4.0',
-      note: 'Third-year university student (as of October 2026)',
+      note: 'Đã tốt nghiệp ngành Công nghệ Thông tin • Rèn luyện nền tảng vững chắc về quy trình phát triển phần mềm, thiết kế cơ sở dữ liệu, kiến trúc Web Full-Stack và phát triển sản phẩm thực tế.',
     },
   ],
   certificates: [

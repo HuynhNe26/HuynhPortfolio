@@ -39,18 +39,18 @@ export function AboutPageClient({ profile }: AboutPageClientProps) {
           </p>
           <h1>
             {lang === 'vi'
-              ? 'Kỹ thuật Chính xác, Hiệu năng & Đam mê Sáng tạo'
+              ? 'Đam mê Công nghệ, Tư duy Đúng Quy trình & Trách nhiệm Cao'
               : lang === 'zh'
-              ? '严谨工程，极致性能与创新探索'
-              : 'Precision Engineering, Performance & Curiosity'}
+              ? '热爱技术、严守工程规范与高度责任感'
+              : 'Passion for Craft, Disciplined Process & High Ownership'}
             <span className="brand-dot">.</span>
           </h1>
           <p className="lead-text">
             {lang === 'vi'
-              ? 'Tôi là sinh viên năm 3 ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1 / 4.0), đam mê phát triển web Full-Stack và tâm huyết xây dựng các sản phẩm số giải quyết vấn đề thực tế với độ hoàn thiện cao.'
+              ? 'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1 / 4.0). Dù chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi mang theo niềm đam mê lớn với ngành IT, tinh thần luôn sẵn sàng học hỏi, chủ động trau dồi kỹ năng và cam kết xây dựng từng sản phẩm chỉn chu, đúng quy trình với tinh thần trách nhiệm cao nhất.'
               : lang === 'zh'
-              ? '现为越南航空学院计算机科学与技术专业三年级本科在读（累计 GPA 3.1 / 4.0），专注于现代 Web 全栈开发、高可用后端架构以及结合 AI 智能体的工作流落地。'
-              : 'Third-year Information Technology student at Vietnam Aviation Academy (Cumulative GPA 3.1 / 4.0). Specializing in high-performance web applications, resilient backend architectures, and AI Agentic workflows using TypeScript, Next.js 16, and PostgreSQL Neon.'}
+              ? '毕业于越南航空学院信息技术专业（GPA 3.1 / 4.0）。虽然初入行业尚无企业工作经验，但我怀揣对 IT 的深厚热情，始终保持谦逊好学、不断精进专业技能，致力于以规范的软件开发流程和高度责任心打造优质产品。'
+              : 'Information Technology graduate from Vietnam Aviation Academy (GPA 3.1 / 4.0). Starting out without prior corporate tenure, I bring a deep passion for software engineering, an eagerness to learn and sharpen my craft every day, and high accountability to deliver clean, process-driven digital products.'}
           </p>
         </div>
 
@@ -80,7 +80,7 @@ export function AboutPageClient({ profile }: AboutPageClientProps) {
                   {lang === 'vi' ? 'Học viện Hàng không VN' : lang === 'zh' ? '越南航空学院' : 'Vietnam Aviation Academy'}
                 </span>
                 <span className="metric-sub">
-                  {lang === 'vi' ? 'CNTT Khóa 2023 – Nay' : lang === 'zh' ? '信息技术专业 (2023-至今)' : 'B.S. Information Tech'}
+                  {lang === 'vi' ? 'Đã tốt nghiệp CNTT (2023–2026)' : lang === 'zh' ? '信息技术学士（已毕业）' : 'B.S. IT Graduate (2023–2026)'}
                 </span>
               </div>
             </div>
@@ -119,19 +119,6 @@ export function AboutPageClient({ profile }: AboutPageClientProps) {
                 </span>
               </div>
             </div>
-          </div>
-
-          <div className="snapshot-footer">
-            <span className="snapshot-status-pill">
-              <span className="status-dot live" />
-              <span className="hh-lang-text">
-                {lang === 'vi'
-                  ? 'Sẵn sàng nhận cơ hội Thực tập & Dự án Web'
-                  : lang === 'zh'
-                  ? '开放实习与 Web 全栈项目合作'
-                  : 'Available for Internship & Full-Stack Projects'}
-              </span>
-            </span>
           </div>
         </aside>
       </div>
@@ -256,17 +243,17 @@ export function AboutPageClient({ profile }: AboutPageClientProps) {
             <div className="prose-text">
               <p>
                 {lang === 'vi'
-                  ? 'Hiện là sinh viên năm thứ ba chuyên ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1/4.0), tôi liên tục đào sâu nghiên cứu các công nghệ web hiện đại, kỹ thuật xây dựng backend, thiết kế cơ sở dữ liệu, xác thực bảo mật, tích hợp API và kiến trúc phần mềm thực tiễn.'
+                  ? 'Tôi đã tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1/4.0). Xuất phát điểm là người mới ra trường chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi chọn cách tự rèn luyện năng lực cốt lõi qua việc trực tiếp thiết kế và hoàn thiện trọn vẹn nhiều dự án web từ phân tích bài toán, xây dựng cơ sở dữ liệu, phát triển Backend – Frontend đến kiểm thử và triển khai thực tế.'
                   : lang === 'zh'
-                  ? '现为越南航空学院计算机科学与技术专业三年级在读本科生（累计 GPA 3.1/4.0），持续深入专研现代 Web 前沿技术、高性能后端构建、数据库架构设计、安全身份认证、API 体系以及实用软件工程架构。'
-                  : 'Currently a third-year Information Technology undergraduate at Vietnam Aviation Academy (GPA 3.1 / 4.0), I continuously explore modern full-stack web technologies, resilient backend architecture, robust database design, secure auth workflows, API integrations, and practical software engineering.'}
+                  ? '我已毕业于越南航空学院信息技术专业（GPA 3.1/4.0）。作为初出茅庐、尚无企业任职经历的新人，我通过深入钻研与独立完成多个全栈 Web 项目（从需求分析、数据库建模、前后端开发到测试与上线部署）来锤炼扎实的工程基本功。'
+                  : 'I am an Information Technology graduate from Vietnam Aviation Academy (GPA 3.1 / 4.0). Starting out without prior corporate tenure, I built my engineering foundation by researching deeply and shipping end-to-end web applications — from requirements analysis and database modeling through backend/frontend development, testing, and cloud deployment.'}
               </p>
               <p>
                 {lang === 'vi'
-                  ? 'Mục tiêu trọng tâm của tôi là phát triển các ứng dụng đáng tin cậy, chuẩn SEO, tối ưu hiệu năng và dễ mở rộng. Tôi đam mê tìm hiểu toàn diện kiến trúc hệ thống từ tầng cơ sở dữ liệu phân tán, thiết kế API chuẩn mực đến từng chi tiết giao diện trên thiết bị di động và máy tính.'
+                  ? 'Với tôi, niềm đam mê dành cho ngành IT luôn đi cùng sự cầu thị và kỷ luật nghề nghiệp. Tôi luôn sẵn sàng lắng nghe, không ngừng học hỏi để trau dồi kỹ năng, nâng cao kiến thức chuyên môn nhằm tạo ra các sản phẩm phần mềm bám sát quy trình chuẩn mực, dễ bảo trì và đặt tinh thần trách nhiệm lên hàng đầu.'
                   : lang === 'zh'
-                  ? '我的核心方向是构建高可用、高扩展、SEO 友好且极致性能的现代化应用。我热衷于全面理解从分布式数据库层、规范化 API 交互协议到移动端与桌面端像素级视觉层级的整体工程体系。'
-                  : 'My primary focus centers on building reliable, SEO-optimized, highly scalable web solutions. I love mastering full-stack architecture end-to-end: from cloud databases and type-safe API contracts to pixel-perfect micro-animations across devices.'}
+                  ? '对我而言，对 IT 的热爱必须与谦逊好学和职业纪律同行。我随时准备倾听反馈、快速学习新知、持续打磨专业技能，严格遵循规范的软件开发流程，以高度的责任感交付稳定、易维护的优质产品。'
+                  : 'To me, passion for IT goes hand in hand with humility and engineering discipline. I am always ready to listen, learn fast, and sharpen my technical knowledge to build maintainable software that follows rigorous development processes with high personal accountability.'}
               </p>
             </div>
           </section>
@@ -292,7 +279,7 @@ export function AboutPageClient({ profile }: AboutPageClientProps) {
                 <div className="timeline-header">
                   <div>
                     <span className="timeline-period">
-                      {lang === 'vi' ? '2023 – Hiện tại' : lang === 'zh' ? '2023 – 至今' : '2023 – Present'}
+                      {lang === 'vi' ? '2023 – 2026 (Đã tốt nghiệp)' : lang === 'zh' ? '2023 – 2026（已毕业）' : '2023 – 2026 (Graduated)'}
                     </span>
                     <h3>
                       {lang === 'vi'
@@ -313,10 +300,10 @@ export function AboutPageClient({ profile }: AboutPageClientProps) {
                 </p>
                 <p className="timeline-note">
                   {lang === 'vi'
-                    ? 'Sinh viên năm thứ ba (Khóa 2023 – 2027) • Các môn chuyên ngành tiêu biểu: Phát triển Ứng dụng Web, Cấu trúc Dữ liệu & Giải thuật, Hệ quản trị Cơ sở Dữ liệu (PostgreSQL/SQL), Phân tích Thiết kế Hệ thống Thông tin.'
+                    ? 'Đã tốt nghiệp ngành Công nghệ Thông tin • Rèn luyện nền tảng vững chắc về quy trình phát triển phần mềm, thiết kế cơ sở dữ liệu (PostgreSQL/SQL), cấu trúc dữ liệu & giải thuật và phát triển ứng dụng Web Full-Stack.'
                     : lang === 'zh'
-                    ? '大三在读本科生 (2023 – 2027) • 重点专业课程：Web 应用工程开发、数据结构与算法、数据库管理系统 (PostgreSQL/SQL)、系统分析与设计。'
-                    : 'Third-year undergraduate (Class of 2023 – 2027) • Key Coursework: Web Application Development, Data Structures & Algorithms, Database Systems (PostgreSQL/SQL), Software Engineering & Systems Analysis.'}
+                    ? '信息技术专业毕业 • 扎实掌握规范软件开发流程、数据库系统设计 (PostgreSQL/SQL)、数据结构与算法以及全栈 Web 应用工程开发。'
+                    : 'Graduated in Information Technology • Built a solid foundation in structured software engineering lifecycles, database design (PostgreSQL/SQL), data structures & algorithms, and full-stack web development.'}
                 </p>
                 <div className="cert-bottom-actions" style={{ marginTop: '14px' }}>
                   <span className="cert-badge cert-badge-verified">

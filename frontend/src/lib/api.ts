@@ -8,7 +8,7 @@ import { requestBackend } from './backend-transport';
 import type { Profile, Project, ProjectListItem, ProjectLocalization } from './types';
 import { defaultProfile, defaultProjects } from './types';
 
-export const PROFILE_CACHE_TAG = 'portfolio-public-profile';
+export const PROFILE_CACHE_TAG = 'portfolio-public-profile-v3';
 export const PROJECTS_CACHE_TAG = 'portfolio-public-projects-v3';
 const CACHE_SECONDS = 60;
 

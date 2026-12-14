@@ -6,7 +6,7 @@ import { siteConfig } from '@/lib/site-config';
 
 const aboutTitle = `Giới thiệu ${siteConfig.name} | Lập trình viên Full-Stack`;
 const aboutDescription =
-  'Tìm hiểu về Nguyễn Hoàng Huynh, lập trình viên Full-Stack, cùng quá trình học CNTT tại Học viện Hàng không Việt Nam, kỹ năng và kinh nghiệm phát triển web.';
+  'Tìm hiểu về Nguyễn Hoàng Huynh — Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam, Lập trình viên Web Full-Stack đam mê ngành IT, cầu tiến học hỏi và làm việc đúng quy trình với trách nhiệm cao.';
 
 export const metadata: Metadata = {
   title: { absolute: aboutTitle },

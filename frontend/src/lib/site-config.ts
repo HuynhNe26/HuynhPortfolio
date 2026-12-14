@@ -41,9 +41,9 @@ export const siteConfig = {
   shortTitle: 'NH HUYNH | Full-Stack Web Developer',
   headline: 'Full-Stack Web Developer & AI Agentic RAG Engineer',
   description:
-    'Nguyễn Hoàng Huynh là lập trình viên Full-Stack, học Công nghệ thông tin tại Học viện Hàng không Việt Nam. Tìm hiểu các dự án web, AI và cách liên hệ với Huynh.',
+    'Nguyễn Hoàng Huynh — Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam, Lập trình viên Web Full-Stack đam mê công nghệ, cầu tiến học hỏi và xây dựng sản phẩm phần mềm đúng quy trình với trách nhiệm cao.',
   descriptionEn:
-    'Nguyen Hoang Huynh is a full-stack developer who studied Information Technology at Vietnam Aviation Academy. Explore his web and AI projects, skills, and contact details.',
+    'Nguyen Hoang Huynh — Information Technology graduate from Vietnam Aviation Academy and Full-Stack Web Developer driven by continuous learning, disciplined engineering processes, and high product ownership.',
   url: getSiteUrl(),
   ogImage: '/og-image.png',
   locale: 'vi_VN',
