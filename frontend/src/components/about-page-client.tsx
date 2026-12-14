@@ -151,16 +151,6 @@ export function AboutPageClient({ profile }: AboutPageClientProps) {
                 priority
               />
             </div>
-            <div className="portrait-badge">
-              <span className="status-dot live" />
-              <span>
-                {lang === 'vi'
-                  ? 'Sẵn sàng nhận việc'
-                  : lang === 'zh'
-                  ? '可随时到岗'
-                  : 'Available for Roles'}
-              </span>
-            </div>
           </div>
 
           <div className="profile-quick-facts">
