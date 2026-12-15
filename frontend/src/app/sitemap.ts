@@ -1,9 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/site-config';
-import { getPublicProjects } from '@/lib/api';
+import { getPublicProjects, getPublicSettings } from '@/lib/api';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = getSiteUrl();
+  const settings = await getPublicSettings();
+  if (settings?.publicVisibility === false) return [];
+  const base = settings?.canonicalUrl?.replace(/\/$/, '') || getSiteUrl();
   const now = new Date();
 
   const buildAlternates = (routePath: string) => {
@@ -12,7 +14,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       languages: {
         'vi-VN': fullUrl,
         'en-US': fullUrl,
-        'zh-CN': fullUrl,
       },
     };
   };
@@ -49,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Include valid active public projects for deeper search engine indexing
-  const validProjects = await getPublicProjects();
+  const validProjects = (await getPublicProjects()).filter(project => !project.underConstruction);
 
   const projectEntries: MetadataRoute.Sitemap = validProjects.map((p) => ({
     url: `${base}/projects/${p.slug}`,

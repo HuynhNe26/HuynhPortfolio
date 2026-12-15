@@ -35,7 +35,6 @@ export const siteConfig = {
     'NH HUYNH',
     'Hoàng Huynh',
     'Huynh Nguyễn',
-    '阮黄兄',
   ],
   title: 'Nguyễn Hoàng Huynh | Lập trình viên Full-Stack',
   shortTitle: 'NH HUYNH | Full-Stack Web Developer',
@@ -47,7 +46,7 @@ export const siteConfig = {
   url: getSiteUrl(),
   ogImage: '/og-image.png',
   locale: 'vi_VN',
-  alternateLocales: ['en_US', 'zh_CN'],
+  alternateLocales: ['en_US'],
   author: {
     name: 'Nguyễn Hoàng Huynh',
     asciiName: 'Nguyen Hoang Huynh',

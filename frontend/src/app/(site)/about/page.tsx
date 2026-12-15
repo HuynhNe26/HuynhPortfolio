@@ -26,7 +26,6 @@ export const metadata: Metadata = {
     languages: {
       'vi-VN': '/about',
       'en-US': '/about',
-      'zh-CN': '/about',
       'x-default': '/about',
     },
   },

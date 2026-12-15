@@ -5,23 +5,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/context/language-context';
 import { isLocalImage } from '@/lib/is-local-image';
+import type { Profile } from '@/lib/types';
+import { profileName, profileText } from '@/lib/profile-copy';
 
-interface HeroShowcaseProps {
-  name?: string;
-  avatarUrl?: string;
-  email?: string;
-  githubUrl?: string;
-  linkedinUrl?: string;
-}
-
-export function HeroShowcase({
-  name = 'Nguyễn Hoàng Huynh',
-  avatarUrl = '/avatar.jpg',
-  email = 'nguyenhoanghuynh.vn@gmail.com',
-  githubUrl = 'https://github.com/HuynhNe26',
-  linkedinUrl = '',
-}: HeroShowcaseProps) {
+export function HeroShowcase({ profile }: { profile: Profile }) {
   const { t, lang } = useLanguage();
+  const { email, githubUrl, linkedinUrl } = profile;
+  const name = profileName(profile.name, lang);
+  const [first, ...rest] = name.split(/\s+/);
+  const avatarUrl = profile.avatarUrl || '/avatar.jpg';
+  const gpa = profile.education?.find((item) => item.gpa)?.gpa;
   const [isSettled, setIsSettled] = useState(false);
 
   useEffect(() => {
@@ -50,36 +43,19 @@ export function HeroShowcase({
           {/* LEFT COLUMN: HEADLINE, BIO, BUTTONS, SOCIALS */}
           <div className="hh-hero-left">
             <div className="hh-role-pill">
-              <span className="hh-role-pill-text">{t('hero.role')}</span>
+              <span className="hh-role-pill-text">{profileText(profile, 'title') || t('hero.role')}</span>
             </div>
 
             <div className="hh-hero-name-wrap">
               <div className="hh-name-glow-aura" aria-hidden="true" />
-              <h1 className="hh-hero-name">
-                <span className="hh-name-first">{lang === 'zh' ? '阮' : lang === 'en' ? 'Nguyen' : 'Nguyễn'}</span>
-                <br />
-                <span className="hh-name-highlight">{lang === 'zh' ? '黄兄' : lang === 'en' ? 'Hoang Huynh' : 'Hoàng Huynh'}</span>
-                {lang === 'zh' && (
-                  <span
-                    className="hh-name-sub-latin"
-                    style={{
-                      display: 'block',
-                      fontSize: '0.36em',
-                      fontWeight: 600,
-                      letterSpacing: '0.04em',
-                      color: 'var(--text-muted, #64748B)',
-                      marginTop: '6px',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    Nguyen Hoang Huynh
-                  </span>
-                )}
+              <h1 className="hh-hero-name" aria-label={name}>
+                {rest.length > 0 && <><span className="hh-name-first">{first}</span><br /></>}
+                <span className="hh-name-highlight">{rest.length ? rest.join(' ') : first}</span>
               </h1>
             </div>
 
             <p className="hh-hero-bio">
-              {t('hero.bio')}
+              {profileText(profile, 'introduction') || t('hero.bio')}
             </p>
 
             <div className="hh-hero-actions">
@@ -162,10 +138,12 @@ export function HeroShowcase({
         {/* HERO BOTTOM: STATS BAR & SCROLL HINT */}
         <div className="hh-hero-bottom-bar">
           <div className="hh-metrics-group">
-            <div className="hh-metric-item">
-              <strong className="hh-metric-number">3.1/4.0</strong>
-              <span className="hh-metric-name">{t('hero.stats.gpa')}</span>
-            </div>
+            {gpa && (
+              <div className="hh-metric-item">
+                <strong className="hh-metric-number">{gpa.replace(/\s+/g, '')}</strong>
+                <span className="hh-metric-name">{t('hero.stats.gpa')}</span>
+              </div>
+            )}
             <div className="hh-metric-item">
               <strong className="hh-metric-number">3+</strong>
               <span className="hh-metric-name">{t('hero.stats.projects')}</span>

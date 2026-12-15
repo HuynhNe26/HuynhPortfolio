@@ -7,8 +7,7 @@ import type { ProjectListItem } from '@/lib/types';
 import { isLocalImage } from '@/lib/is-local-image';
 import { TechIcon } from './tech-icon';
 import { useLanguage } from '@/context/language-context';
-import { isRealWorldProject } from '@/components/featured-projects-grid';
-import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
+import { getLocalizedProject, isPublicLiveUrl, getCaseStudyReportUrl, isRealWorldProject } from '@/lib/project-translations';
 
 export function ProjectStackShowcase({ projects }: { projects: ProjectListItem[] }) {
   const { t, lang } = useLanguage();
@@ -27,16 +26,11 @@ export function ProjectStackShowcase({ projects }: { projects: ProjectListItem[]
     <div className="project-stack-deck">
       {projects.map((project, index) => {
         const localized = getLocalizedProject(project, lang);
-        const hasPublicLive = isPublicLiveUrl(project.liveUrl) && project.slug !== 'nh-huynh-portfolio';
+        const reportUrl = getCaseStudyReportUrl(project.reportUrl);
+        const hasPublicLive = isPublicLiveUrl(project.liveUrl);
 
-        let domain = `${project.slug}.app`;
-        if (hasPublicLive && project.liveUrl) {
-          try {
-            domain = new URL(project.liveUrl).hostname.replace('www.', '');
-          } catch {
-            domain = `${project.slug}.app`;
-          }
-        }
+        const domain = hasPublicLive && project.liveUrl.startsWith('https://')
+          ? new URL(project.liveUrl).hostname.replace(/^www\./, '') : localized.title;
 
         // Up to 3 localized key features to showcase on horizontal card
         const keyFeatures = localized.features.slice(0, 3);
@@ -56,7 +50,7 @@ export function ProjectStackShowcase({ projects }: { projects: ProjectListItem[]
             {/* LEFT COLUMN: METADATA & CONTENT */}
             <div className="horizontal-card-content">
               <div className="card-pills-row">
-                {isRealWorldProject(project.slug) && (
+                {isRealWorldProject(project.slug, project.projectType) && (
                   <span className="card-real-world-pill">
                     <span aria-hidden="true">★ </span>
                     <span className="hh-lang-text">{t('card.realWorldBadge')}</span>
@@ -123,18 +117,16 @@ export function ProjectStackShowcase({ projects }: { projects: ProjectListItem[]
                   <span aria-hidden="true">→</span>
                 </Link>
 
-                {(project.reportUrl || true) && (
+                {reportUrl && (
                   <a
-                    href={project.reportUrl || `https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing`}
+                    href={reportUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="button button-pro-report"
                     title={
                       lang === 'vi'
-                        ? 'Xem báo cáo đồ án trên Google Docs'
-                        : lang === 'zh'
-                        ? '在 Google Docs 上查看项目报告'
-                        : 'View project report on Google Docs'
+                        ? 'Xem báo cáo dự án'
+                        : 'View project report'
                     }
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -187,13 +179,11 @@ export function ProjectStackShowcase({ projects }: { projects: ProjectListItem[]
                       title={
                         lang === 'vi'
                           ? 'Mở sản phẩm thực tế trong tab mới'
-                          : lang === 'zh'
-                          ? '在新标签页中打开线上产品'
                           : 'Open live website in new tab'
                       }
                     >
                       <span className="hh-lang-text">
-                        {lang === 'vi' ? 'Trực tiếp' : lang === 'zh' ? '在线' : 'Live'}
+                        {lang === 'vi' ? 'Trực tiếp' : 'Live'}
                       </span>
                       <span aria-hidden="true">↗</span>
                     </a>

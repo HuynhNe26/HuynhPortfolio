@@ -10615,7 +10615,7 @@ fieldset {
 }
 
 /* ==========================================================================
-   LANGUAGE DROPDOWN SELECTOR (Apple Glassmorphism with VI, EN, ZH)
+   LANGUAGE DROPDOWN SELECTOR (Apple Glassmorphism with VI, EN)
    ========================================================================== */
 .hh-lang-dropdown-wrapper {
   position: relative;
@@ -12036,6 +12036,25 @@ html:not([data-lang-shred]) .hh-hero-section.hh-hero-settled .hh-name-glow-aura 
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.hh-card-cover-text {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 12% 8%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--card-glow) 20%, transparent), transparent);
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 800;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.hh-projects-index-link {
+  margin-top: 36px;
+  text-align: center;
+}
+
 .hh-card-img {
   width: 100%;
   height: 100%;
@@ -12050,6 +12069,10 @@ html:not([data-lang-shred]) .hh-hero-section.hh-hero-settled .hh-name-glow-aura 
 
 .hh-card-cat-badge {
   position: absolute;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   bottom: 12px;
   left: 12px;
   background: rgba(255, 255, 255, 0.95);
@@ -19790,10 +19813,6 @@ html.dark .hh-route-loading[data-loading-variant='transition'] {
   text-overflow: ellipsis;
 }
 
-.hh-route-loading-name[data-script='zh'] {
-  letter-spacing: 0.03em;
-}
-
 .hh-route-loading-spinner {
   width: 16px;
   height: 16px;
@@ -20137,7 +20156,6 @@ html[data-lang-shred="tearing"] :is(
   .hh-role-pill-text,
   .hh-name-first,
   .hh-name-highlight,
-  .hh-name-sub-latin,
   .hh-hero-bio,
   .hh-metric-name,
   .hh-scroll-text,
@@ -20224,7 +20242,6 @@ html[data-lang-shred="assembling"] :is(
   .hh-role-pill-text,
   .hh-name-first,
   .hh-name-highlight,
-  .hh-name-sub-latin,
   .hh-hero-bio,
   .hh-metric-name,
   .hh-scroll-text,
@@ -22342,9 +22359,83 @@ main.container.section {
   .hh-metrics-group {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 20px;
+    gap: 18px 12px;
     width: 100%;
-    max-width: 340px;
+    max-width: 360px;
+    margin-inline: auto;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    justify-items: center;
+  }
+
+  .hh-metric-item {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hh-about-right {
+    display: none !important;
+  }
+
+  .hh-hero-section {
+    padding-top: 72px;
+  }
+
+  .hh-hero-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hh-hero-left {
+    display: contents;
+  }
+
+  .hh-role-pill {
+    order: 1;
+    margin-bottom: 2px;
+  }
+
+  .hh-hero-name-wrap {
+    order: 2;
+    margin-bottom: 2px;
+  }
+
+  .hh-hero-right {
+    order: 3;
+    width: 100%;
+  }
+
+  .hh-hero-actions {
+    order: 4;
+    width: 100%;
+    max-width: 320px;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .hh-hero-actions .hh-btn-primary,
+  .hh-hero-actions .hh-btn-secondary {
+    flex: none;
+    width: 100%;
+    height: 46px;
+    padding: 0 20px;
+    justify-content: center;
+  }
+
+  .hh-hero-bio,
+  .hh-hero-socials {
+    display: none !important;
+  }
+
+  .hh-hero-bottom-bar {
+    flex-direction: column-reverse;
+    margin-top: 14px;
+    padding-top: 12px;
+    gap: 12px;
   }
 
   .hh-about-section,

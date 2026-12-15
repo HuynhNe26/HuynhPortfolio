@@ -1,0 +1,125 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 96px 20px min(7vh, 64px);
+  overflow: clip;
+  background: var(--background);
+}
+
+.content {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  isolation: isolate;
+}
+
+.artwork {
+  position: relative;
+  max-width: 840px;
+  width: min(100%, 86svh);
+  margin: 0 auto 12px;
+}
+
+.artwork::before,
+.artwork::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -46% -32%;
+  pointer-events: none;
+}
+
+.artwork::before {
+  background: radial-gradient(ellipse, rgba(56, 189, 248, 0.16), rgba(37, 99, 235, 0.06) 40%, transparent 70%);
+}
+
+.artwork::after {
+  background: radial-gradient(var(--accent) 1px, transparent 1.25px) center / 22px 22px;
+  mask-image: radial-gradient(ellipse, #000 12%, transparent 68%);
+  opacity: 0.22;
+}
+
+.artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin: 0 auto;
+  font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 87%, var(--ink));
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.actions a {
+  gap: 10px;
+}
+
+@media (max-width: 540px) {
+  .artwork {
+    margin-bottom: 22px;
+  }
+
+  .title {
+    margin-bottom: 12px;
+    font-size: clamp(1.625rem, 7.6vw, 2.125rem);
+  }
+
+  .actions {
+    margin-top: 26px;
+    gap: 10px;
+  }
+
+  .actions a {
+    gap: 7px;
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 374px) {
+  .actions {
+    flex-direction: column;
+    max-width: 240px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .page {
+    padding-block: 80px 12px;
+  }
+
+  .artwork {
+    width: min(100%, 66svh);
+    margin-bottom: 4px;
+  }
+
+  .title {
+    margin-bottom: 8px;
+    font-size: clamp(1.625rem, 7svh, 2rem);
+  }
+
+  .actions {
+    margin-top: 16px;
+  }
+}

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import './case-study.css';
-import { getProjectBySlug, projectListItem, publicContent } from '@/lib/api';
+import { getProjectBySlug, getPublicSettings, projectListItem, publicContent } from '@/lib/api';
 import { ProjectShowcaseDetail } from '@/components/project-showcase-detail';
 import { ProjectUnderConstruction } from '@/components/project-under-construction';
 import { BreadcrumbsJsonLd, ProjectJsonLd } from '@/components/seo-json-ld';
@@ -17,8 +17,10 @@ const fetchProject = cache(async (slug: string) => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  if (settings?.publicVisibility === false) return { robots: { index: false, follow: false } };
   const project = await fetchProject((await params).slug);
-  const siteUrl = getSiteUrl();
+  const siteUrl = settings?.canonicalUrl?.replace(/\/$/, '') || getSiteUrl();
   const canonicalUrl = `/projects/${project.slug}`;
   const fullCover = project.coverUrl
     ? project.coverUrl.startsWith('http')
@@ -41,7 +43,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       languages: {
         'vi-VN': canonicalUrl,
         'en-US': canonicalUrl,
-        'zh-CN': canonicalUrl,
         'x-default': canonicalUrl,
       },
     },

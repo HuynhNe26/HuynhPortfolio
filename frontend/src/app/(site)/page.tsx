@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { getPublicProfile, getPublicProjects, projectListItem } from '@/lib/api';
+import { getPublicProfile, getPublicProjects, getPublicSettings, projectListItem } from '@/lib/api';
 import { defaultProfile, type Profile } from '@/lib/types';
 import { HeroShowcase } from '@/components/hero-showcase';
 import { AboutMeSection, SkillsEducationContact } from '@/components/about-me-bento';
@@ -8,52 +8,48 @@ import { FeaturedProjectsGrid } from '@/components/featured-projects-grid';
 import { ProfilePageJsonLd, ProjectsCollectionJsonLd } from '@/components/seo-json-ld';
 import { siteConfig } from '@/lib/site-config';
 
-export const metadata: Metadata = {
-  title: { absolute: siteConfig.title },
-  description: siteConfig.description,
-  alternates: {
-    canonical: '/',
-    languages: {
-      'vi-VN': '/',
-      'en-US': '/',
-      'zh-CN': '/',
-      'x-default': '/',
-    },
-  },
-  openGraph: {
-    type: 'profile',
-    siteName: siteConfig.name,
-    title: siteConfig.title,
-    description: siteConfig.description,
-    url: '/',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: siteConfig.title,
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  const title = settings?.siteTitle || siteConfig.title;
+  const description = settings?.seoDescription || siteConfig.description;
+  return {
+    title: { absolute: title },
+    description,
+    alternates: {
+      canonical: '/',
+      languages: {
+        'vi-VN': '/',
+        'en-US': '/',
+        'x-default': '/',
       },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: siteConfig.title,
-    description: siteConfig.description,
-    creator: '@HuynhNe26',
-    images: ['/og-image.png'],
-  },
-};
+    },
+    openGraph: {
+      type: 'profile',
+      siteName: siteConfig.name,
+      title,
+      description,
+      url: '/',
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      creator: '@HuynhNe26',
+      images: ['/og-image.png'],
+    },
+  };
+}
 
 function HomeHero({ profile }: { profile: Profile }) {
-  return (
-    <HeroShowcase
-      name={profile.name}
-      avatarUrl={profile.avatarUrl || '/avatar.jpg'}
-      email={profile.email}
-      githubUrl={profile.githubUrl || 'https://github.com/HuynhNe26'}
-      linkedinUrl={profile.linkedinUrl || ''}
-    />
-  );
+  return <HeroShowcase profile={profile} />;
 }
 
 async function HomeProfile() {
@@ -61,13 +57,13 @@ async function HomeProfile() {
   return (
     <>
       <HomeHero profile={profile} />
-      <AboutMeSection email={profile.email} resumeUrl={profile.resumeUrl} />
+      <AboutMeSection profile={profile} />
     </>
   );
 }
 
 async function HomeProjects() {
-  const projects = (await getPublicProjects()).map(projectListItem);
+  const projects = (await getPublicProjects()).filter((project) => project.featured).map(projectListItem);
   const cards = projects.map(({ features, ...project }) => project);
   return (
     <>
@@ -79,7 +75,7 @@ async function HomeProjects() {
 
 async function HomeSkills() {
   const profile = await getPublicProfile();
-  return <SkillsEducationContact email={profile.email} />;
+  return <SkillsEducationContact profile={profile} />;
 }
 
 export default function Home() {

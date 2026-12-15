@@ -51,7 +51,7 @@ export interface Message {
   email: string;
   message: string;
   status: 'unread' | 'read' | 'archived';
-  delivery: 'pending' | 'sent' | 'failed';
+  delivery: 'saved' | 'pending' | 'sent' | 'failed';
   createdAt: Date;
 }
 

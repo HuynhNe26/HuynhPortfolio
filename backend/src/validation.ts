@@ -4,9 +4,9 @@ const text = (minimum: number, maximum: number) => {
   return z.string().trim().min(minimum).max(maximum);
 };
 
-const safeUrl = z.union([
+export const safeUrl = z.union([
   z.literal(''),
-  z.string().regex(/^\/[a-zA-Z0-9_\-\./]+$/, 'Root-relative path starting with /'),
+  z.string().max(2048).regex(/^\/(?!\/)(?!.*\.\.)(?:[a-zA-Z0-9_./%-])+$/, 'Đường dẫn nội bộ không hợp lệ.'),
   z.string().url().max(2048).refine((value) => {
     try {
       const url = new URL(value);
@@ -19,7 +19,7 @@ const safeUrl = z.union([
 
 export const screenshotSchema = z.object({
   url: safeUrl,
-  caption: text(1, 200),
+  caption: text(0, 300),
   description: text(0, 1000).optional(),
   alt: text(0, 200).optional(),
 });
@@ -27,19 +27,20 @@ export const screenshotSchema = z.object({
 export const chapterSchema = z.object({
   id: text(1, 100),
   number: text(1, 20),
-  title: text(1, 200),
-  content: text(1, 100000),
+  title: text(0, 200),
+  content: text(0, 100000),
   screenshots: z.array(screenshotSchema).optional(),
   technicalNotes: z.array(text(1, 1000)).optional(),
 });
 
 export const featureSchema = z.object({
   id: text(1, 100).optional(),
-  title: text(1, 200),
-  description: text(1, 10000),
+  title: text(0, 200),
+  description: text(0, 10000),
   category: text(0, 100).optional(),
   screenshotUrl: safeUrl.optional(),
   screenshotAlt: text(0, 200).optional(),
+  screenshotCaption: text(0, 300).optional(),
 });
 
 const projectTranslationSchema = z.object({
@@ -59,6 +60,7 @@ const projectTranslationSchema = z.object({
     category: text(0, 100).optional(),
     screenshotUrl: safeUrl.optional(),
     screenshotAlt: text(0, 200).optional(),
+    screenshotCaption: text(0, 300).optional(),
   })).optional(),
   gallery: z.array(z.object({
     url: safeUrl,
@@ -80,20 +82,22 @@ const projectTranslationSchema = z.object({
 
 export const projectSchema = z.object({
   title: text(2, 200),
+  tagline: text(0, 300).optional(),
   slug: text(2, 120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens.'),
-  summary: text(10, 3000),
-  category: text(2, 150),
-  role: text(2, 150),
+  summary: text(0, 3000).default(''),
+  category: text(0, 150).default(''),
+  projectType: z.enum(['real', 'academic']).optional(),
+  role: text(0, 150).default(''),
   teamSize: z.number().int().min(1).max(500).optional(),
   timeline: text(0, 150).optional(),
   status: z.enum(['Completed', 'Ongoing']).optional(),
   year: z.number().int().min(1990).max(2100),
-  technologies: z.array(text(1, 100)).min(1).max(100),
+  technologies: z.array(text(1, 100)).max(100).default([]),
   themeColor: text(0, 50).optional(),
   themeBg: text(0, 50).optional(),
-  problem: text(2, 50000),
-  approach: text(2, 50000),
-  outcome: text(2, 50000),
+  problem: text(0, 50000).default(''),
+  approach: text(0, 50000).default(''),
+  outcome: text(0, 50000).default(''),
   coverUrl: safeUrl.optional(),
   liveUrl: safeUrl.optional(),
   sourceUrl: safeUrl.optional(),
@@ -108,24 +112,41 @@ export const projectSchema = z.object({
   gallery: z.array(screenshotSchema).optional(),
   translations: z.object({
     en: projectTranslationSchema.optional(),
-    zh: projectTranslationSchema.optional(),
   }).strict().optional(),
-}).strict();
+}).strict().superRefine((project, ctx) => {
+  if (!project.published) return;
+  for (const [key, min] of [['summary', 10], ['category', 2], ['role', 2], ['technologies', 1]] as const) {
+    if (project[key].length < min) ctx.addIssue({
+      code: 'custom', path: [key], message: key === 'technologies' ? 'Chọn ít nhất một công nghệ.' : 'Vui lòng điền đủ thông tin trước khi đăng.',
+    });
+  }
+  project.features?.forEach((item, i) => {
+    if (!item.title || !item.description) ctx.addIssue({ code: 'custom', path: ['features', i], message: 'Thiếu tên hoặc mô tả chức năng.' });
+  });
+  project.chapters?.forEach((item, i) => {
+    if (!item.title || !item.content) ctx.addIssue({ code: 'custom', path: ['chapters', i], message: 'Thiếu tiêu đề hoặc nội dung chương.' });
+  });
+});
 
 export const educationItemSchema = z.object({
   institution: text(2, 150),
-  major: text(2, 100),
-  degree: text(2, 150),
-  period: text(2, 50),
-  gpa: text(1, 20),
+  major: text(0, 100),
+  degree: text(0, 150),
+  period: text(0, 50),
+  gpa: text(0, 20),
   note: text(0, 300).optional(),
+  verificationUrl: safeUrl.optional(),
+  imageUrl: safeUrl.optional(),
+  pdfUrl: safeUrl.optional(),
 });
 
 export const certificateItemSchema = z.object({
   name: text(2, 150),
-  issuer: text(2, 100),
-  score: text(1, 50),
-  issueDate: text(2, 50),
+  issuer: text(0, 100),
+  score: text(0, 50),
+  issueDate: text(0, 50),
+  imageUrl: safeUrl.optional(),
+  pdfUrl: safeUrl.optional(),
   verificationUrl: safeUrl.optional(),
 });
 
@@ -145,11 +166,12 @@ export const profileSchema = z.object({
   biography: text(20, 6000),
   dateOfBirth: text(0, 50).optional(),
   hometown: text(0, 100).optional(),
-  email: z.string().email().max(254).optional(),
+  email: z.string().email().max(254).or(z.literal('')).optional(),
   phone: text(0, 50).optional(),
   location: text(0, 100).optional(),
   availability: text(0, 150).optional(),
-  skills: z.array(text(1, 50)).max(50),
+  skills: z.array(text(1, 50)).max(300),
+  hiddenSkills: z.array(text(1, 50)).max(300).optional(),
   skillsCategorized: categorizedSkillsSchema.optional(),
   education: z.array(educationItemSchema).optional(),
   certificates: z.array(certificateItemSchema).optional(),
@@ -168,7 +190,7 @@ export const contactSchema = z.object({
   name: text(1, 100),
   email: z.string().trim().email('Địa chỉ email chưa đúng định dạng.').max(254),
   message: text(1, 5000),
-  website: z.string().max(500).optional(),
+  website: z.string().trim().max(0).optional(),
   _gotcha_fax: z.string().max(500).optional(),
 });
 
@@ -179,7 +201,7 @@ export const messageStatusSchema = z.object({
 export const siteSettingsSchema = z.object({
   siteTitle: text(2, 150),
   seoDescription: text(10, 300),
-  canonicalUrl: safeUrl.optional(),
-  contactEmail: z.string().email().optional(),
+  canonicalUrl: safeUrl.refine(value => !value || value.startsWith('https://'), 'Dùng URL có https://').optional(),
+  contactEmail: z.string().email().or(z.literal('')).optional(),
   publicVisibility: z.boolean(),
 });

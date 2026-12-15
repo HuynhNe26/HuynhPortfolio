@@ -88,7 +88,7 @@ export function ProjectStoryBody({ project, prevProject, nextProject }: ProjectS
             <span>{String(index + 1).padStart(2, '0')}</span>{section.label}
           </a>)}
         </div>
-        <a href="#top" className="cs-back-top" aria-label={lang === 'vi' ? 'Về đầu trang' : lang === 'zh' ? '返回顶部' : 'Back to top'}><CaseArrow direction="left" /></a>
+        <a href="#top" className="cs-back-top" aria-label={lang === 'vi' ? 'Về đầu trang' : 'Back to top'}><CaseArrow direction="left" /></a>
       </div>
     </nav>
 
@@ -156,8 +156,8 @@ export function ProjectStoryBody({ project, prevProject, nextProject }: ProjectS
             <span className="cs-gallery-caption"><span>{String(index + 1).padStart(2, '0')}</span><span>{screen.caption || screen.alt}</span></span>
           </button>)}</div>
         {gallery.length > 6 && <button className="cs-button cs-gallery-more" type="button" aria-expanded={expandedGallery} aria-controls="cs-gallery-grid" onClick={() => setExpandedGallery(!expandedGallery)}>
-          {expandedGallery ? (lang === 'vi' ? 'Thu gọn thư viện' : lang === 'zh' ? '收起图集' : 'Show fewer images')
-            : lang === 'vi' ? `Xem thêm ${gallery.length - 6} ảnh` : lang === 'zh' ? `查看其余 ${gallery.length - 6} 张图片` : `View ${gallery.length - 6} more images`}<span aria-hidden="true">{expandedGallery ? '−' : '+'}</span>
+          {expandedGallery ? (lang === 'vi' ? 'Thu gọn thư viện' : 'Show fewer images')
+            : lang === 'vi' ? `Xem thêm ${gallery.length - 6} ảnh` : `View ${gallery.length - 6} more images`}<span aria-hidden="true">{expandedGallery ? '−' : '+'}</span>
         </button>}
       </section>}
 

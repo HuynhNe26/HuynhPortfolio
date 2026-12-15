@@ -43,7 +43,6 @@ export const metadata: Metadata = {
     languages: {
       'vi-VN': '/',
       'en-US': '/',
-      'zh-CN': '/',
       'x-default': '/',
     },
   },

@@ -21,13 +21,6 @@ const loadingCopy = {
     site: 'Preparing interface',
     project: 'Loading project overview',
   },
-  zh: {
-    tagSite: '个人作品集',
-    tagProject: '项目详情',
-    name: '阮黄兄',
-    site: '正在准备页面',
-    project: '正在载入项目概览',
-  },
 } as const;
 
 export function ProjectLoadingView({
@@ -47,7 +40,7 @@ export function ProjectLoadingView({
       className="hh-route-loading"
       data-loading-scope={scope}
       data-loading-variant={transition ? 'transition' : 'page'}
-      lang={lang === 'zh' ? 'zh-CN' : lang}
+      lang={lang}
     >
       {/* Top viewport precision progress line */}
       <div className="hh-route-topbar" aria-hidden="true">
@@ -69,7 +62,7 @@ export function ProjectLoadingView({
             <span className="hh-route-loading-tag">
               {scope === 'project' ? copy.tagProject : copy.tagSite}
             </span>
-            <p className="hh-route-loading-name" data-script={lang}>
+            <p className="hh-route-loading-name">
               {copy.name}
             </p>
           </div>

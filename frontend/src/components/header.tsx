@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/language-context';
+import { profileName } from '@/lib/profile-copy';
 import { useTheme } from '@/context/theme-context';
 import { smoothScrollToTop } from '@/lib/smooth-scroll';
 import { LanguageDropdown } from '@/components/language-dropdown';
@@ -32,13 +33,14 @@ const HOMEPAGE_SECTIONS = [
   'contact',
 ];
 
-export function Header() {
+export function Header({ name = '' }: { name?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
   const isClickScrollingRef = useRef(false);
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const displayName = profileName(name, lang);
   const { theme, toggleTheme } = useTheme();
 
   // 1. Global scroll listener: update isScrolled on ANY page
@@ -236,13 +238,7 @@ export function Header() {
           <Link
             className="hh-brand-logo"
             href="/"
-            aria-label={
-              lang === 'zh'
-                ? '阮黄兄 (Nguyen Hoang Huynh), 首页'
-                : lang === 'en'
-                ? 'Nguyen Hoang Huynh, Home'
-                : 'Nguyễn Hoàng Huynh, Trang chủ'
-            }
+            aria-label={displayName + ', ' + t('nav.home')}
             onClick={(e) => {
               setOpen(false);
               if (pathname === '/') {
@@ -263,7 +259,7 @@ export function Header() {
               <path d="M26 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"/>
             </svg>
             <span className="hh-brand-name">
-              {lang === 'zh' ? '阮黄兄 (NH HUYNH)' : lang === 'en' ? 'NGUYEN HOANG HUYNH' : 'NGUYỄN HOÀNG HUYNH'}
+              {displayName.toUpperCase()}
             </span>
           </Link>
 
@@ -325,15 +321,11 @@ export function Header() {
               aria-label={
                 lang === 'vi'
                   ? `Chuyển sang giao diện ${theme === 'dark' ? 'sáng' : 'tối'}`
-                  : lang === 'zh'
-                  ? `切换到${theme === 'dark' ? '浅色' : '深色'}模式`
                   : `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`
               }
               title={
                 lang === 'vi'
                   ? theme === 'dark' ? 'Bật giao diện Sáng' : 'Bật giao diện Tối'
-                  : lang === 'zh'
-                  ? theme === 'dark' ? '切换浅色模式' : '切换深色模式'
                   : theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
               }
             >
@@ -374,7 +366,7 @@ export function Header() {
               </span>
             </button>
 
-            {/* Language Dropdown (VI, EN, ZH) */}
+            {/* Language Dropdown (VI, EN) */}
             <LanguageDropdown />
 
             {/* Desktop Let's Talk CTA */}

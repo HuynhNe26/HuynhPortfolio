@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Project } from '@/lib/types';
 import { useLanguage } from '@/context/language-context';
-import { getLocalizedProject } from '@/lib/project-translations';
+import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
 import { getCaseStudyCopy, getCaseStudyPresentation, getCaseStudyReportUrl } from '@/lib/case-study-content';
 
 export function CaseArrow({ direction = 'up', className = '' }: { direction?: 'up' | 'right' | 'left'; className?: string }) {
@@ -36,10 +36,10 @@ export function ProjectCaseStudyHero({ project }: { project: Project }) {
             {presentation.subtitle && <p className="cs-hero-subtitle">{presentation.subtitle}</p>}
             <p className="cs-hero-description">{presentation.description}</p>
             <div className="cs-actions">
-              {project.liveUrl && project.slug !== 'nh-huynh-portfolio' ?
+              {isPublicLiveUrl(project.liveUrl) ?
                 <a className="cs-button cs-button-primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">{c.live}<CaseArrow /></a> :
                 <a className="cs-button cs-button-primary" href="#overview">{c.explore}<CaseArrow direction="right" /></a>}
-              {project.sourceUrl && <a className="cs-text-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer">{c.source}<CaseArrow /></a>}
+              {isPublicLiveUrl(project.sourceUrl) && <a className="cs-text-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer">{c.source}<CaseArrow /></a>}
               {reportUrl && <a className="cs-text-link" href={reportUrl} target="_blank" rel="noopener noreferrer">{c.report}<CaseArrow /></a>}
             </div>
           </div>

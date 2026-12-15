@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 336" width="840" height="336" fill="none">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .needle { animation: findNorth 5s ease-in-out infinite; }
+      .plane { animation: drift 4.5s ease-in-out infinite alternate; }
+      .route { animation: trace 1.8s linear infinite; }
+    }
+    @keyframes findNorth {
+      0%, 100% { transform: rotate(40deg); }
+      35% { transform: rotate(56deg); }
+      60% { transform: rotate(35deg); }
+    }
+    @keyframes drift { to { transform: translate(5px, -7px); } }
+    @keyframes trace { to { stroke-dashoffset: -32; } }
+  </style>
+  <defs>
+    <linearGradient id="blue" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#7DD3FC"/>
+      <stop offset=".36" stop-color="#4096FF"/>
+      <stop offset=".72" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#1E40AF"/>
+      <stop offset=".45" stop-color="#367BFF"/>
+      <stop offset="1" stop-color="#1E40AF"/>
+    </linearGradient>
+    <linearGradient id="dial" x1=".15" x2=".7" y2="1">
+      <stop stop-color="#BFDBFE"/>
+      <stop offset=".45" stop-color="#F8FCFF"/>
+      <stop offset="1" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="wing" x2="1" y2=".75">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <filter id="shadow" x="-45%" y="-45%" width="190%" height="210%">
+      <feDropShadow dx="0" dy="13" stdDeviation="11" flood-color="#1D4ED8" flood-opacity=".21"/>
+    </filter>
+    <filter id="lift" x="-50%" y="-50%" width="200%" height="220%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#1E3A8A" flood-opacity=".28"/>
+    </filter>
+    <path id="four" fill-rule="evenodd" d="M96 5Q99 0 105 0H141Q148 0 148 7V129H170Q177 129 177 136V162Q177 169 170 169H148V201Q148 208 141 208H110Q103 208 103 201V169H7Q0 169 0 162V137Q0 133 3 129L96 5ZM103 63 54 129H103Z"/>
+    <g id="digit">
+      <use href="#four" y="6" fill="url(#edge)"/>
+      <use href="#four" fill="url(#blue)"/>
+    </g>
+    <path id="glint" d="M0-14Q1-1 12 0Q1 1 0 14Q-1 1-12 0Q-1-1 0-14Z"/>
+    <path id="ticks" d="M0-75V-61M0 75V61M-75 0H-61M75 0H61" stroke-linecap="round"/>
+  </defs>
+
+  <g fill="#60A5FA">
+    <use href="#glint" transform="translate(118 79) scale(1.12)"/>
+    <use href="#glint" transform="translate(313 42) scale(.63)"/>
+    <use href="#glint" transform="translate(543 285) scale(.75)"/>
+    <use href="#glint" transform="translate(774 260) scale(1.18)"/>
+    <circle cx="63" cy="119" r="3"/>
+    <circle cx="309" cy="269" r="3.5"/>
+    <circle cx="577" cy="48" r="4"/>
+    <circle cx="812" cy="203" r="3"/>
+  </g>
+  <g stroke="#589AF9" stroke-width="2.5">
+    <circle cx="26" cy="242" r="6"/>
+    <path class="route" d="M33 241C139 220 84 137 51 166S84 277 134 293C250 330 332 216 419 197S561 241 672 212Q746 192 764 88" stroke-dasharray="6 10" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <use href="#digit" x="104" y="62"/>
+    <use href="#digit" x="559" y="62"/>
+    <circle cx="420" cy="171" r="112" fill="url(#edge)"/>
+    <circle cx="420" cy="165" r="112" fill="url(#blue)"/>
+  </g>
+
+  <g transform="translate(420 165)">
+    <circle r="89" fill="#1E40AF" opacity=".55"/>
+    <circle r="85" fill="url(#dial)" stroke="#93C5FD" stroke-width="2"/>
+    <circle r="72" stroke="#7AA9E9" stroke-width="6" stroke-dasharray="1.5 7.925"/>
+    <use href="#ticks" stroke="#2563EB" stroke-width="4"/>
+    <use href="#ticks" stroke="#609AF4" stroke-width="3" transform="rotate(45)"/>
+    <circle r="51" stroke="#B7D7FF" stroke-width="1.5"/>
+    <g filter="url(#lift)">
+      <g class="needle" transform="rotate(40)">
+        <path d="M0-64 18 0 0 64-18 0Z" fill="#102D69"/>
+        <path d="M0-64 18 0H-18Z" fill="#38BDF8"/>
+        <path d="M0-64 18 0H0Z" fill="#2563EB"/>
+        <path d="M0 64-18 0H0Z" fill="#1E40AF"/>
+      </g>
+      <circle r="10" fill="white"/>
+      <circle r="5" fill="#1E3A8A"/>
+    </g>
+  </g>
+
+  <g class="plane">
+    <g filter="url(#lift)">
+      <path d="M703 44 821 17 779 105 754 75 735 64Z" fill="url(#wing)"/>
+      <path d="M735 64 821 17 751 73 749 93Z" fill="#1E40AF"/>
+      <path d="M749 93 751 73 765 88Z" fill="#60A5FA"/>
+      <path d="M703 44 821 17 735 64Z" fill="#7DD3FC"/>
+      <path d="M751 73 821 17 779 105Z" fill="url(#blue)"/>
+    </g>
+  </g>
+</svg>

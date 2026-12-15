@@ -453,7 +453,7 @@ html.dark .hh-sc-eyebrow {
 /* ---------- 2. 3-COLUMN VALUE CARDS ---------- */
 .hh-sc-value-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 24px;
 }
 
@@ -725,6 +725,33 @@ html.dark .hh-sc-feature-tab.is-active {
   line-height: 1.75;
   color: var(--sc-muted);
   margin: 0;
+}
+
+.hh-sc-chapter {
+  border-block-start: 1px solid var(--sc-border);
+  color: var(--sc-ink);
+  overflow-wrap: anywhere;
+}
+
+.hh-sc-chapter summary {
+  padding: 20px 0;
+  font-weight: 700;
+}
+
+.hh-sc-chapter[open] {
+  padding-bottom: 24px;
+}
+
+.hh-sc-chapter[open] summary {
+  color: var(--accent);
+}
+
+.hh-sc-chapter .hh-sc-gallery-grid {
+  margin-top: 20px;
+}
+
+.hh-sc-browser-viewport:disabled {
+  cursor: default;
 }
 
 /* ---------- 4. GALLERY GRID ---------- */

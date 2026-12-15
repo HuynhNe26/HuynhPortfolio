@@ -27,7 +27,7 @@ export function PersonJsonLd() {
     email: `mailto:${siteConfig.author.email}`,
     telephone: siteConfig.author.phone,
     gender: 'Male',
-    knowsLanguage: ['vi', 'en', 'zh'],
+    knowsLanguage: ['vi', 'en'],
     nationality: {
       '@type': 'Country',
       name: 'Vietnam',
@@ -110,7 +110,7 @@ export function WebSiteJsonLd() {
     name: siteConfig.name,
     alternateName: [siteConfig.author.asciiName, 'Hoàng Huynh'],
     description: siteConfig.description,
-    inLanguage: ['vi-VN', 'en-US', 'zh-CN'],
+    inLanguage: ['vi-VN', 'en-US'],
     author: {
       '@id': `${siteUrl}/#person`,
     },
@@ -256,7 +256,7 @@ export function ContactPageJsonLd() {
         contactType: 'Hiring & Project Inquiries',
         email: siteConfig.author.email,
         telephone: siteConfig.author.phone,
-        availableLanguage: ['Vietnamese', 'English', 'Chinese'],
+        availableLanguage: ['Vietnamese', 'English'],
       },
     },
   };

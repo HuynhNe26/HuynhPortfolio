@@ -59,7 +59,7 @@ async function embeddedRequest(path: string, init?: RequestInit): Promise<Respon
   };
 
   let status = 200;
-  let body: string | undefined;
+  let body: BodyInit | undefined;
   let headersSent = false;
   const headers = new Headers();
   const outgoing: BackendResponse = {
@@ -77,7 +77,7 @@ async function embeddedRequest(path: string, init?: RequestInit): Promise<Respon
       headersSent = true;
     },
     end(content) {
-      body = content;
+      body = content instanceof Uint8Array ? new Uint8Array(content) : content;
     },
   };
 

@@ -1,11 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import type { Profile } from '@/lib/types';
+import { profileName } from '@/lib/profile-copy';
 import { useLanguage } from '@/context/language-context';
 import { smoothScrollToTop } from '@/lib/smooth-scroll';
 
-export function Footer() {
+export function Footer({ profile }: { profile: Pick<Profile, 'name' | 'phone' | 'email' | 'githubUrl' | 'linkedinUrl'> }) {
   const { t, lang } = useLanguage();
+  const displayName = profileName(profile.name, lang);
 
   return (
     <footer className="site-footer">
@@ -16,7 +19,7 @@ export function Footer() {
             <Link className="footer-brand" href="/">
               <div className="footer-brand-badge">HH</div>
               <span className="footer-brand-name">
-                {lang === 'en' ? 'Nguyen Hoang Huynh' : 'Nguyễn Hoàng Huynh'}
+                {displayName}
               </span>
             </Link>
             <p className="footer-tagline">
@@ -35,24 +38,17 @@ export function Footer() {
 
           <div className="footer-links-col">
             <span className="footer-col-title">{lang === 'vi' ? 'Kết nối & Trực tiếp' : 'Connect & Direct'}</span>
-            <a href="tel:+84937569205">
-              <span>📞 +84 937 569 205</span>
-            </a>
-            <a href="mailto:nguyenhoanghuynh.vn@gmail.com">
-              <span>Email ↗</span>
-            </a>
-            <a href="https://github.com/HuynhNe26" target="_blank" rel="noopener noreferrer">
-              <span>GitHub ↗</span>
-            </a>
+            {profile.phone && <a href={'tel:' + profile.phone.replace(/\s+/g, '')}>{profile.phone}</a>}
+            {profile.email && <a href={'mailto:' + profile.email}>Email ↗</a>}
+            {profile.githubUrl && <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+            {profile.linkedinUrl && <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>}
           </div>
         </div>
 
         <div className="footer-bottom-bar">
           <div className="footer-copyright">
             © {new Date().getFullYear()}{' '}
-            {lang === 'en'
-              ? 'Nguyen Hoang Huynh'
-              : 'Nguyễn Hoàng Huynh'}
+            {displayName}
             . {t('footer.rights')}
           </div>
           <a
