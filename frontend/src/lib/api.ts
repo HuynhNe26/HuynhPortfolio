@@ -85,7 +85,7 @@ export function resolveProject(project: Project): Project {
     features: project.features ?? original?.features ?? [],
     chapters: project.chapters ?? original?.chapters ?? [],
     liveUrl: project.liveUrl ?? '',
-    coverUrl: project.coverUrl ?? '',
+    coverUrl: project.coverUrl || original?.coverUrl || '',
   };
 }
 
