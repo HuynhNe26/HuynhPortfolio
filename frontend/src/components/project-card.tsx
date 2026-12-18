@@ -5,21 +5,16 @@ import Link from 'next/link';
 import type { Project } from '@/lib/types';
 import { TechIcon } from './tech-icon';
 import { useLanguage } from '@/context/language-context';
-import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
+import { getCaseStudyReportUrl, getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
 
 export function ProjectCard({ project }: { project: Project; index?: number }) {
   const { lang, t } = useLanguage();
   const localized = getLocalizedProject(project, lang);
-  const hasPublicLive = isPublicLiveUrl(project.liveUrl) && project.slug !== 'nh-huynh-portfolio';
+  const hasPublicLive = isPublicLiveUrl(project.liveUrl);
+  const reportUrl = getCaseStudyReportUrl(project.reportUrl);
 
-  let domain = `${project.slug}.app`;
-  if (hasPublicLive && project.liveUrl) {
-    try {
-      domain = new URL(project.liveUrl).hostname.replace('www.', '');
-    } catch {
-      domain = `${project.slug}.app`;
-    }
-  }
+  const domain = hasPublicLive && project.liveUrl.startsWith('https://')
+    ? new URL(project.liveUrl).hostname.replace(/^www\./, '') : localized.title;
 
   return (
     <article
@@ -51,7 +46,7 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
               title="Visit live production website"
             >
               <span className="hh-lang-text">
-                {lang === 'vi' ? 'Trực tiếp' : lang === 'zh' ? '在线' : 'Live'}
+                {lang === 'vi' ? 'Trực tiếp' : 'Live'}
               </span>
               <span aria-hidden="true">↗</span>
             </a>
@@ -119,13 +114,13 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
         <div className="pro-specs-snippet">
           <div className="snippet-item">
             <span className="snippet-label hh-lang-text">
-              {lang === 'zh' ? '担任角色:' : lang === 'vi' ? 'Vai trò:' : 'Role:'}
+              {lang === 'vi' ? 'Vai trò:' : 'Role:'}
             </span>
             <span className="snippet-val hh-lang-text">{localized.role}</span>
           </div>
           <div className="snippet-item">
             <span className="snippet-label hh-lang-text">
-              {lang === 'zh' ? '项目周期:' : lang === 'vi' ? 'Thời gian:' : 'Timeline:'}
+              {lang === 'vi' ? 'Thời gian:' : 'Timeline:'}
             </span>
             <span className="snippet-val hh-lang-text">{localized.timeline}</span>
           </div>
@@ -156,6 +151,13 @@ export function ProjectCard({ project }: { project: Project; index?: number }) {
           </Link>
 
           <div className="pro-secondary-actions">
+            {reportUrl && (
+              <a href={reportUrl} target="_blank" rel="noopener noreferrer" className="button button-pro-report">
+                <span className="hh-lang-text">{lang === 'vi' ? 'Xem báo cáo' : 'View report'}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+
             {hasPublicLive && (
               <a
                 href={project.liveUrl}

@@ -5,6 +5,9 @@ export interface EducationItem {
   period: string;
   gpa: string;
   note?: string;
+  verificationUrl?: string;
+  imageUrl?: string;
+  pdfUrl?: string;
 }
 
 export interface CertificateItem {
@@ -38,6 +41,7 @@ export interface Profile {
   location: string;
   availability: string;
   skills: string[];
+  hiddenSkills?: string[];
   skillsCategorized: CategorizedSkills;
   education: EducationItem[];
   certificates: CertificateItem[];
@@ -70,6 +74,7 @@ export interface ProjectFeature {
   category?: string;
   screenshotUrl?: string;
   screenshotAlt?: string;
+  screenshotCaption?: string;
 }
 
 export interface ProjectChapterLocalization {
@@ -89,7 +94,7 @@ export interface ProjectLocalization {
   problem?: string;
   approach?: string;
   outcome?: string;
-  features?: Array<Pick<ProjectFeature, 'title' | 'description'> & { screenshotUrl?: string; category?: string }>;
+  features?: Array<Omit<ProjectFeature, 'id'> & { id?: string }>;
   gallery?: Array<{ url: string; caption: string; description?: string; alt?: string }>;
   chapters?: Record<string, ProjectChapterLocalization>;
 }
@@ -97,9 +102,11 @@ export interface ProjectLocalization {
 export interface Project {
   _id: string;
   title: string;
+  tagline?: string;
   slug: string;
   summary: string;
   category: string;
+  projectType?: 'real' | 'academic';
   role: string;
   teamSize?: number;
   timeline: string;
@@ -122,7 +129,7 @@ export interface Project {
   gallery?: ScreenshotItem[];
   features?: ProjectFeature[];
   chapters?: ProjectChapter[];
-  translations?: Partial<Record<'en' | 'zh', ProjectLocalization>>;
+  translations?: { en?: ProjectLocalization };
   storytellingStyle?: StorytellingModeId | 'agentic-radar' | 'luxury-editorial' | 'edtech-terminal' | 'growth-pipeline' | 'apple-keynote' | string;
   createdAt: string;
   updatedAt: string;
@@ -137,7 +144,7 @@ export type ProjectListItem = Omit<
   Project,
   'chapters' | 'gallery' | 'problem' | 'approach' | 'outcome' | 'translations'
 > & {
-  translations?: Partial<Record<'en' | 'zh', ProjectListTranslation>>;
+  translations?: { en?: ProjectListTranslation };
 };
 
 export type StorytellingModeId =
@@ -294,22 +301,24 @@ export interface Message {
   email: string;
   message: string;
   status: 'unread' | 'read' | 'archived';
-  delivery: 'pending' | 'sent' | 'failed';
+  delivery: 'saved' | 'pending' | 'sent' | 'failed';
   createdAt: string;
 }
 
 export const defaultProfile: Profile = {
   name: 'Nguyễn Hoàng Huynh',
-  title: 'Full-Stack Web Developer',
-  headline: 'Full-Stack Web Developer — Crafting Thoughtful Digital Products',
-  introduction: 'I am a passionate Information Technology student and Full-Stack Web Developer who enjoys transforming creative ideas into functional, scalable, and user-friendly digital products.',
-  biography: 'Currently in my third year of Information Technology at Vietnam Aviation Academy (GPA 3.1/4.0), I continuously explore modern web technologies, backend engineering, database design, authentication, API integrations, and practical software architecture. Through academic projects, collaborative development, and real-world website implementations, I aim to strengthen my engineering skills and build meaningful digital experiences.',
-  dateOfBirth: 'August 26, 2005',
-  hometown: 'Đồng Nai City, Vietnam',
+  title: 'Lập trình viên Web Full-Stack',
+  headline: 'Đam mê Công nghệ, Tư duy Đúng Quy trình & Trách nhiệm Cao với Sản phẩm',
+  introduction:
+    'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam. Dù chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi mang theo niềm đam mê lớn với ngành IT, tinh thần luôn sẵn sàng học hỏi, chủ động trau dồi kỹ năng và cam kết xây dựng từng sản phẩm chỉn chu, đúng quy trình với tinh thần trách nhiệm cao nhất.',
+  biography:
+    'Tôi đã tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1/4.0). Xuất phát điểm là người mới ra trường chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi chọn cách tự rèn luyện năng lực cốt lõi qua việc trực tiếp thiết kế và hoàn thiện trọn vẹn nhiều dự án web từ phân tích bài toán, xây dựng cơ sở dữ liệu, phát triển Backend – Frontend đến kiểm thử và triển khai thực tế.\n\nVới tôi, niềm đam mê dành cho ngành IT luôn đi cùng sự cầu thị và kỷ luật nghề nghiệp. Tôi luôn sẵn sàng lắng nghe, không ngừng học hỏi để trau dồi kỹ năng, nâng cao kiến thức chuyên môn nhằm tạo ra các sản phẩm phần mềm bám sát quy trình chuẩn mực, dễ bảo trì và đặt tinh thần trách nhiệm lên hàng đầu.',
+  dateOfBirth: '26/08/2005',
+  hometown: 'Đồng Nai, Việt Nam',
   email: 'nguyenhoanghuynh.vn@gmail.com',
   phone: '+84 937 569 205',
-  location: 'Đồng Nai & Ho Chi Minh City, Vietnam',
-  availability: 'Available for Full-Stack Developer Intern, Fresher & Junior roles',
+  location: 'Đồng Nai & TP. Hồ Chí Minh, Việt Nam',
+  availability: '',
   skills: [
     'React.js',
     'Next.js',
@@ -331,12 +340,13 @@ export const defaultProfile: Profile = {
   },
   education: [
     {
-      institution: 'Vietnam Aviation Academy (Học viện Hàng không Việt Nam)',
-      major: 'Information Technology',
-      degree: 'Bachelor of Science in Information Technology',
-      period: '2023 – Present',
+      institution: 'Học viện Hàng không Việt Nam',
+      major: 'Công nghệ Thông tin',
+      degree: 'Đã tốt nghiệp — Cử nhân Công nghệ Thông tin',
+      period: '2023 – 2026 (Đã tốt nghiệp)',
       gpa: '3.1 / 4.0',
-      note: 'Third-year university student (as of October 2026)',
+      note: 'Đã tốt nghiệp ngành Công nghệ Thông tin • Rèn luyện nền tảng vững chắc về quy trình phát triển phần mềm, thiết kế cơ sở dữ liệu, kiến trúc Web Full-Stack và phát triển sản phẩm thực tế.',
+      verificationUrl: 'https://dichvusinhvien.vau.edu.vn/d205bdff-89c4-4a95-b28b-26f017839116',
     },
   ],
   certificates: [
@@ -391,7 +401,6 @@ export const defaultProjects: Project[] = [
     coverUrl: '/projects/ticket-concert-hero.png',
     liveUrl: 'https://www.ticketconcert.online',
     sourceUrl: '',
-    reportUrl: 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
     featured: true,
     published: true,
     order: 1,
@@ -1074,7 +1083,6 @@ export const defaultProjects: Project[] = [
     coverUrl: '/projects/fashion-nail-hero-storefront.png',
     liveUrl: 'https://fashionnailmorley.com.au',
     sourceUrl: '',
-    reportUrl: 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
     featured: true,
     published: true,
     order: 3,
@@ -1376,7 +1384,6 @@ export const defaultProjects: Project[] = [
     coverUrl: '/projects/exam-platform-hero-landing.png',
     liveUrl: 'https://exam-platform.online',
     sourceUrl: '',
-    reportUrl: 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
     featured: true,
     published: true,
     order: 4,
@@ -1679,7 +1686,6 @@ export const defaultProjects: Project[] = [
     coverUrl: '/projects/vk-digital-hero.png',
     liveUrl: 'https://vkdigitalhub.netlify.app',
     sourceUrl: '',
-    reportUrl: 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
     featured: true,
     published: true,
     order: 5,
@@ -1823,7 +1829,6 @@ export const defaultProjects: Project[] = [
     coverUrl: '/projects/portfolio-hero.png',
     liveUrl: '',
     sourceUrl: 'https://github.com/HuynhNe26/HuynhPortfolio',
-    reportUrl: 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
     featured: true,
     published: true,
     order: 6,
@@ -2048,7 +2053,6 @@ export const defaultProjects: Project[] = [
     coverUrl: '/projects/rent-house-hero.png',
     liveUrl: 'https://nhatrothanhtam.netlify.app',
     sourceUrl: 'https://github.com/HuynhNe26/rent_house',
-    reportUrl: 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
     featured: true,
     published: true,
     order: 7,
@@ -2383,7 +2387,6 @@ export const defaultProjects: Project[] = [
     coverUrl: '/projects/wedding-hien-huy-hero.png',
     liveUrl: 'https://weddinghienhuy.netlify.app',
     sourceUrl: '',
-    reportUrl: 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing',
     featured: true,
     published: true,
     underConstruction: false,
@@ -2485,27 +2488,6 @@ export const defaultProjects: Project[] = [
       },
     ],
     translations: {
-      zh: {
-        title: 'Thu Hiền & Đình Huy — 高定交互式数字婚礼请柬、双端 CMS 与智能回执系统',
-        summary:
-          '专为婚礼打造的全栈数字请柬与双端管理平台。融合 3D 浮雕银杏花瓣信封与欧根纱丝带拆解动效、285 首副歌卡点（6.00s）音轨流式播放、女方/男方双路线与三语（越/英/中）自适应、Netlify Edge 动态社交分享预览（Zalo/Messenger），以及基于 Neon PostgreSQL 与 Make.com 的二维码请柬验证与自动回执（RSVP）中枢。',
-        role: '全栈开发工程师',
-        category: '商业定制平台与管理中枢',
-        features: [
-          {
-            title: '3D 浮雕火漆信封、欧根纱解系动效与 285 首卡点音轨',
-            description: '逼真还原丝带解开与浮雕玫瑰卡片展开体验，支持 Byte-Range 流式加载并在 6.00s 精准同步音乐高潮。',
-          },
-          {
-            title: '女方/男方双端定制、三语切换与 Edge 动态 OG 预览',
-            description: '自动区分归宁宴（17.01.2027）与 White Palace 婚宴（24.01.2027），通过 Edge Function 生成专属宾客社交卡片。',
-          },
-          {
-            title: '双端 CMS 实时预览门户、二维码请柬与 Make.com 自动回执',
-            description: '集成 Bcrypt 鉴权、实时滚动同步预览、Neon 数据库宾客核验以及 Make.com 自动回执同步与 15 分钟定时补偿。',
-          },
-        ],
-      },
       en: {
         title: 'Thu Hien & Dinh Huy Digital Wedding — Couture Interactive Invitation, Dual-Side CMS & RSVP Platform',
         summary:

@@ -18,7 +18,7 @@ const ICON_PATHS: Record<IconName, string> = {
   skills: 'M13 2 3 14h9l-1 8 10-12h-9l1-8z',
   messages: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
   media: 'M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21',
-  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8-.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
   external: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3',
 };
 
@@ -31,15 +31,15 @@ export function AdminIcon({ name, size = 18 }: { name: IconName; size?: number }
 }
 
 const NAV: { href: string; label: string; icon: IconName }[] = [
-  { href: '/admin', label: 'Dashboard', icon: 'dashboard' },
-  { href: '/admin/profile', label: 'Trang & Hồ sơ', icon: 'pages' },
-  { href: '/admin/projects', label: 'Dự án', icon: 'projects' },
+  { href: '/admin', label: 'Tổng quan', icon: 'dashboard' },
+  { href: '/admin/projects', label: 'Dự án (VI / EN)', icon: 'projects' },
+  { href: '/admin/profile', label: 'Hồ sơ & Giới thiệu', icon: 'pages' },
+  { href: '/admin/skills', label: 'Kỹ năng & Icon', icon: 'skills' },
   { href: '/admin/education', label: 'Học vấn', icon: 'education' },
   { href: '/admin/certificates', label: 'Chứng chỉ', icon: 'certificates' },
-  { href: '/admin/skills', label: 'Kỹ năng', icon: 'skills' },
-  { href: '/admin/messages', label: 'Tin nhắn liên hệ', icon: 'messages' },
-  { href: '/admin/media', label: 'Thư viện Media', icon: 'media' },
-  { href: '/admin/settings', label: 'Cài đặt', icon: 'settings' },
+  { href: '/admin/media', label: 'Thư viện Hình ảnh', icon: 'media' },
+  { href: '/admin/messages', label: 'Hộp thư Liên hệ', icon: 'messages' },
+  { href: '/admin/settings', label: 'Cài đặt & SEO', icon: 'settings' },
 ];
 
 export function AdminSidebar({ unread = 0 }: { unread?: number }) {
@@ -62,13 +62,13 @@ export function AdminSidebar({ unread = 0 }: { unread?: number }) {
       </button>
 
       <aside className={`hh-admin-sidebar ${open ? 'is-open' : ''}`}>
-        <Link href="/admin" className="hh-admin-logo" aria-label="Dashboard">
+        <Link href="/admin" className="hh-admin-logo" aria-label="Tổng quan quản trị">
           <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
             <path d="M6 7V25M6 16H16M16 7V25M16 16H26M26 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
           </svg>
           <span className="hh-admin-logo-text">
             <strong>Huynh Studio</strong>
-            <small>Portfolio CMS</small>
+            <small>Quản trị Portfolio (VI · EN)</small>
           </span>
         </Link>
 
@@ -92,7 +92,7 @@ export function AdminSidebar({ unread = 0 }: { unread?: number }) {
         <div className="hh-admin-sidebar-foot">
           <Link href="/" target="_blank" rel="noreferrer" className="hh-admin-nav-link">
             <AdminIcon name="external" />
-            <span>Xem website</span>
+            <span>Mở trang Portfolio</span>
           </Link>
           <div className="hh-admin-signout">
             <MutationButton endpoint="/api/auth/logout" method="POST" label="Đăng xuất" redirectTo="/admin/login" />

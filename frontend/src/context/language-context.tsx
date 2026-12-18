@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
-export type Language = 'en' | 'vi' | 'zh';
+export type Language = 'en' | 'vi';
 
 interface LanguageContextType {
   lang: Language;
@@ -30,8 +30,8 @@ const translations: Record<Language, Record<string, string>> = {
     'hero.role': 'Web Developer',
     'hero.badge': 'Available for Roles • Vietnam Aviation Academy (Class of 2026)',
     'hero.subtitle': 'Full-Stack Software Engineer & System Architect',
-    'hero.bio': 'A passionate full-stack developer and a 3rd year IT student at Vietnam Aviation Academy, building practical solutions with modern technologies.',
-    'hero.intro': 'Third-year Information Technology student at Vietnam Aviation Academy (Cumulative GPA 3.1 / 4.0). Specializing in high-performance web applications, resilient backend architectures, and AI Agentic workflows using TypeScript, Next.js 16, and PostgreSQL Neon.',
+    'hero.bio': 'Information Technology graduate from Vietnam Aviation Academy. Starting out with genuine passion for software engineering, I am eager to learn, sharpen my skills every day, and deliver reliable products built through disciplined processes and high ownership.',
+    'hero.intro': 'Information Technology graduate from Vietnam Aviation Academy (GPA 3.1 / 4.0). Driven by curiosity, continuous learning, and a strong sense of responsibility to build clean, well-engineered full-stack web products.',
     'hero.viewProjects': 'View My Projects',
     'hero.contactMe': 'Contact Me',
     'hero.viewWork': 'View Featured Projects',
@@ -70,10 +70,10 @@ const translations: Record<Language, Record<string, string>> = {
     'bento.about.eyebrow': 'ABOUT ME',
     'bento.about.heading1': 'Turning Ideas',
     'bento.about.heading2': 'Into Real Products',
-    'bento.about.bio': "I'm Nguyen Hoang Huynh, a 3rd year Information Technology student at Vietnam Aviation Academy. I'm passionate about web development and love building products that solve real-world problems.",
+    'bento.about.bio': "I'm Nguyen Hoang Huynh, an Information Technology graduate from Vietnam Aviation Academy. While stepping into the industry without prior corporate tenure, I bring deep passion for IT, an eagerness to learn and refine my craft, and high accountability for every product I build.",
     'bento.about.downloadCv': 'Download CV',
-    'bento.badge.student': '3rd year',
-    'bento.badge.studentSub': 'IT Student',
+    'bento.badge.student': 'IT Graduate',
+    'bento.badge.studentSub': 'Vietnam Aviation Academy',
     'bento.badge.passionate': 'Passionate about',
     'bento.badge.passionateSub': 'Web Development',
 
@@ -83,7 +83,7 @@ const translations: Record<Language, Record<string, string>> = {
     'bento.more': 'More →',
     'bento.edu.school': 'Vietnam Aviation Academy',
     'bento.edu.major': 'Information Technology',
-    'bento.edu.period': '2023 – Present',
+    'bento.edu.period': '2023 – 2026 (Graduated)',
     'bento.edu.gpa': 'GPA: 3.1/4.0',
     'bento.cert.name': 'TOEIC 550 - Listening & Reading',
     'bento.cert.issuer': 'Educational Testing Service',
@@ -113,7 +113,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Case Study Detail (Frame 3)
     'case.back': '← Back to projects',
     'case.visitSite': 'Visit Website',
-    'case.viewReport': 'View Report (Docs)',
+    'case.viewReport': 'View Report',
     'case.viewGithub': 'View on GitHub',
     'case.exploreArch': 'Explore Architecture',
     'case.role': 'My Role',
@@ -154,7 +154,7 @@ const translations: Record<Language, Record<string, string>> = {
     'aboutPage.factsTitle': 'System Profile',
     'aboutPage.fullName': 'Full Name',
     'aboutPage.standing': 'Academic Standing',
-    'aboutPage.standingVal': '3rd Year IT Student (Class of 2026)',
+    'aboutPage.standingVal': 'IT Graduate — Vietnam Aviation Academy',
     'aboutPage.institution': 'Institution',
     'aboutPage.institutionVal': 'Vietnam Aviation Academy',
     'aboutPage.gpa': 'Cumulative GPA',
@@ -201,8 +201,8 @@ const translations: Record<Language, Record<string, string>> = {
     'hero.role': 'Lập trình viên Web',
     'hero.badge': 'Sẵn sàng nhận việc • Học viện Hàng không Việt Nam (Khóa 2026)',
     'hero.subtitle': 'Kỹ sư Phần mềm Full-Stack & Kiến trúc Hệ thống',
-    'hero.bio': 'Lập trình viên Full-Stack đầy đam mê và là sinh viên năm 3 ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam, chuyên xây dựng các giải pháp thực tế với công nghệ hiện đại.',
-    'hero.intro': 'Sinh viên năm thứ ba ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA tích lũy 3.1 / 4.0). Chuyên sâu phát triển ứng dụng web hiệu năng cao, kiến trúc backend tin cậy và luồng tích hợp AI Agentic với TypeScript, Next.js 16 và PostgreSQL Neon.',
+    'hero.bio': 'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam. Khởi đầu sự nghiệp với niềm đam mê lớn dành cho ngành IT, tôi luôn sẵn sàng học hỏi, không ngừng trau dồi kỹ năng để xây dựng các sản phẩm đúng quy trình và giàu tính trách nhiệm.',
+    'hero.intro': 'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1 / 4.0). Dù mới bước vào nghề, tôi luôn giữ tinh thần cầu tiến, chủ động nâng cao chuyên môn và đặt trách nhiệm chất lượng sản phẩm lên hàng đầu.',
     'hero.viewProjects': 'Xem Dự án của tôi',
     'hero.contactMe': 'Liên hệ với tôi',
     'hero.viewWork': 'Xem Dự án Tiêu biểu',
@@ -241,10 +241,10 @@ const translations: Record<Language, Record<string, string>> = {
     'bento.about.eyebrow': 'VỀ BẢN THÂN',
     'bento.about.heading1': 'Biến ý tưởng',
     'bento.about.heading2': 'Thành sản phẩm thực tế',
-    'bento.about.bio': 'Tôi là Nguyễn Hoàng Huynh, sinh viên năm 3 ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam. Tôi đam mê phát triển web và tâm huyết tạo ra những sản phẩm giải quyết vấn đề thực tế.',
+    'bento.about.bio': 'Tôi là Nguyễn Hoàng Huynh, vừa tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam. Dù chưa có kinh nghiệm làm việc tại doanh nghiệp, tôi luôn giữ ngọn lửa đam mê với ngành IT, tinh thần ham học hỏi, trau dồi kỹ năng mỗi ngày để tạo ra những sản phẩm chỉn chu, đúng quy trình và có trách nhiệm cao.',
     'bento.about.downloadCv': 'Tải xuống CV',
-    'bento.badge.student': 'Năm thứ 3',
-    'bento.badge.studentSub': 'Sinh viên CNTT',
+    'bento.badge.student': 'Đã tốt nghiệp',
+    'bento.badge.studentSub': 'Cử nhân CNTT (VAA)',
     'bento.badge.passionate': 'Đam mê phát triển',
     'bento.badge.passionateSub': 'Lập trình Web',
 
@@ -254,7 +254,7 @@ const translations: Record<Language, Record<string, string>> = {
     'bento.more': 'Xem thêm →',
     'bento.edu.school': 'Học viện Hàng không Việt Nam',
     'bento.edu.major': 'Công nghệ Thông tin',
-    'bento.edu.period': '2023 – Hiện tại',
+    'bento.edu.period': '2023 – 2026 (Đã tốt nghiệp)',
     'bento.edu.gpa': 'GPA: 3.1/4.0',
     'bento.cert.name': 'TOEIC 550 - Nghe & Đọc',
     'bento.cert.issuer': 'Tổ chức Khảo thí ETS Hoa Kỳ',
@@ -284,7 +284,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Case Study Detail (Frame 3)
     'case.back': '← Quay lại danh sách dự án',
     'case.visitSite': 'Truy cập Website',
-    'case.viewReport': 'Xem báo cáo (Google Docs)',
+    'case.viewReport': 'Xem báo cáo',
     'case.viewGithub': 'Xem trên GitHub',
     'case.exploreArch': 'Khám phá Kiến trúc',
     'case.role': 'Vai trò của tôi',
@@ -325,7 +325,7 @@ const translations: Record<Language, Record<string, string>> = {
     'aboutPage.factsTitle': 'Thông tin Hệ thống',
     'aboutPage.fullName': 'Họ và Tên',
     'aboutPage.standing': 'Trình độ / Niên khóa',
-    'aboutPage.standingVal': 'Sinh viên năm 3 CNTT (Khóa 2026)',
+    'aboutPage.standingVal': 'Đã tốt nghiệp CNTT (Khóa 2026)',
     'aboutPage.institution': 'Cơ sở đào tạo',
     'aboutPage.institutionVal': 'Học viện Hàng không Việt Nam',
     'aboutPage.gpa': 'GPA Tích lũy',
@@ -355,177 +355,6 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.top': 'Lên Đầu trang ↑',
     'footer.available': 'Hiện đang sẵn sàng cho các vị trí Thực tập, Fresher & Junior Full-Stack Developer.',
   },
-  zh: {
-    // Nav
-    'nav.home': '首页',
-    'nav.about': '关于我',
-    'nav.projects': '项目作品',
-    'nav.experience': '专业技能',
-    'nav.education': '教育背景',
-    'nav.contact': '联系方式',
-    'nav.letsTalk': '立即沟通',
-    'nav.stack': '技术栈',
-    'nav.cms': 'CMS 门户',
-    'nav.status': '可随时到岗',
-
-    // Hero Showcase (Frame 1)
-    'hero.role': 'Web 全栈开发工程师',
-    'hero.badge': '可随时到岗 • 越南航空学院 (2026届)',
-    'hero.subtitle': '全栈软件工程师 & 系统架构',
-    'hero.bio': '充满热情的全栈开发工程师，越南航空学院计算机科学与技术专业大三学生，致力于运用现代技术构建高效实用的工程方案。',
-    'hero.intro': '越南航空学院计算机科学与技术专业三年级学生（累计 GPA 3.1 / 4.0）。专注高并发高性能 Web 应用程序、高可用后端架构以及基于 TypeScript、Next.js 16 和 PostgreSQL Neon 的 AI Agentic 智能体工作流。',
-    'hero.viewProjects': '查看我的项目',
-    'hero.contactMe': '联系我',
-    'hero.viewWork': '浏览精选项目',
-    'hero.getInTouch': '建立合作',
-    'hero.stats.gpa': 'GPA 绩点',
-    'hero.stats.projects': '实战项目',
-    'hero.stats.learning': '研习年限',
-    'hero.stats.passion': '技术热情',
-    'hero.scrollHint': '向下滚动探索',
-
-    // Featured Projects (Frame 2)
-    'featured.eyebrow': '精选项目',
-    'featured.title': '核心项目作品',
-    'featured.subtitle': '汇集我在大学阶段与自主钻研中独立开发的实战项目，涵盖实际商业痛点与前沿技术方案。',
-    'featured.role': '担任角色',
-    'featured.timeline': '项目周期',
-    'featured.techStack': '核心技术',
-    'featured.viewDetails': '查看详情',
-    'featured.viewReport': '技术报告',
-    'featured.visitProduct': '在线演示',
-    'filter.all': '全部',
-    'filter.realWorld': '实战落地项目',
-    'filter.academic': '学术课设',
-    'filter.webApp': 'Web 应用',
-    'filter.landing': '营销落地页',
-    'filter.ongoing': '进行中',
-    'featured.realWorld.eyebrow': '商业落地与生产实战',
-    'featured.realWorld.title': '商业与生产级上线项目',
-    'featured.realWorld.desc': '已在真实生产环境中上线运营的商业客户项目、国际营销网站及在线平台。',
-    'featured.academic.eyebrow': '学术课设与 AI 研究',
-    'featured.academic.title': '深度技术研究与毕业级系统',
-    'featured.academic.desc': '攻克高并发演唱会票务、大型舞台灯光视觉制作与智能公寓 AI OCR 识别的复杂工程系统。',
-    'card.realWorldBadge': '实战落地项目',
-
-    // Bento Grid: About Me (Frame 4)
-    'bento.about.eyebrow': '关于我',
-    'bento.about.heading1': '将创意与构想',
-    'bento.about.heading2': '转化为落地产品',
-    'bento.about.bio': '我是阮黄兄（Nguyễn Hoàng Huynh），越南航空学院信息技术专业大三学生。热爱 Web 开发，乐于构建解决现实问题的优质软件。',
-    'bento.about.downloadCv': '下载个人简历',
-    'bento.badge.student': '大学三年级',
-    'bento.badge.studentSub': '计算机专业',
-    'bento.badge.passionate': '专注探索',
-    'bento.badge.passionateSub': 'Web 开发',
-
-    // Bento Grid: Education & Certificates (Frame 5)
-    'bento.edu.title': '教育经历',
-    'bento.cert.title': '资格证书',
-    'bento.more': '更多 →',
-    'bento.edu.school': '越南航空学院',
-    'bento.edu.major': '信息技术 / 计算机科学',
-    'bento.edu.period': '2023 – 至今',
-    'bento.edu.gpa': 'GPA: 3.1/4.0',
-    'bento.cert.name': 'TOEIC 550 - 听力与阅读',
-    'bento.cert.issuer': '美国教育考试服务中心 (ETS)',
-    'bento.cert.date': '2025年10月',
-    'bento.cert.score': '成绩: 550',
-
-    // Bento Grid: Skills (Frame 6)
-    'bento.skills.title': '专业技能',
-    'bento.skills.subtitle': '日常使用的技术栈与工具',
-    'bento.skills.all': '全部',
-    'bento.skills.frontend': '前端开发',
-    'bento.skills.backend': '后端架构',
-    'bento.skills.database': '数据库',
-    'bento.skills.tools': '开发工具与 API',
-
-    // Bento Grid: Contact (Frame 7)
-    'bento.contact.eyebrow': '保持联系',
-    'bento.contact.title': '携手打造卓越产品',
-    'bento.contact.desc': '随时欢迎交流新的职业机会、探讨有趣的项目或技术交流。',
-    'bento.contact.namePlaceholder': '您的姓名',
-    'bento.contact.emailPlaceholder': '电子邮箱',
-    'bento.contact.msgPlaceholder': '请输入您的留言内容...',
-    'bento.contact.sendBtn': '发送留言',
-    'bento.contact.sending': '发送中...',
-    'bento.contact.success': '✓ 留言发送成功！感谢您的联系。',
-
-    // Case Study Detail (Frame 3)
-    'case.back': '← 返回项目列表',
-    'case.visitSite': '访问线上网站',
-    'case.viewReport': '技术报告 (Docs)',
-    'case.viewGithub': 'GitHub 源码',
-    'case.exploreArch': '系统架构图',
-    'case.role': '担任职责',
-    'case.teamSize': '团队规模',
-    'case.solo': '独立全栈开发',
-    'case.members': '人',
-    'case.time': '开发周期',
-    'case.status': '项目状态',
-    'case.inDev': '开发中',
-    'case.completed': '已完成',
-    'case.techsUsed': '所用技术栈',
-    'case.overview': '项目概述',
-    'case.features': '核心特性',
-
-    // Storytelling & Pager
-    'story.chaptersNav': '3D 交互叙事章节:',
-    'story.prev': '← 上一个项目',
-    'story.next': '下一个项目 →',
-    'story.ctaEyebrow': '准备好开始合作了吗？',
-    'story.ctaTitle': '一起探讨我们能共同打造的卓越系统。',
-    'story.ctaTalk': '发起沟通 ↗',
-    'story.ctaMore': '浏览更多项目',
-
-    // Projects Page (/projects)
-    'projects.featuresTitle': '核心特性',
-    'projects.caseStudy': '查看详情',
-    'projects.viewReport': '查看报告',
-    'projects.liveSite': '访问网站',
-    'projects.emptyTitle': '暂无项目',
-    'projects.emptyDesc': '工程项目与案例分析正在定期更新中。',
-    'projectsPage.eyebrow': '生产级系统与技术案例',
-    'projectsPage.title': '专为高可用与可扩展性设计',
-    'projectsPage.desc': '探索阮黄兄（Nguyễn Hoàng Huynh）自主构建的全栈 Web 应用、AI Agentic RAG 智能体以及商业化落地系统。',
-
-    // About Page (/about)
-    'aboutPage.eyebrow': '个人档案与技术履历',
-    'aboutPage.title': '秉承工程严谨，追求卓越性能',
-    'aboutPage.factsTitle': '系统档案',
-    'aboutPage.fullName': '姓名',
-    'aboutPage.standing': '学历 / 年级',
-    'aboutPage.standingVal': '信息技术大三在读 (2026届)',
-    'aboutPage.institution': '毕业 / 在读院校',
-    'aboutPage.institutionVal': '越南航空学院',
-    'aboutPage.gpa': '累计 GPA',
-    'aboutPage.english': '外语资质',
-    'aboutPage.englishVal': 'TOEIC 550 [美国 ETS 认证]',
-    'aboutPage.hometown': '所在地区',
-    'aboutPage.phone': '联系电话',
-    'aboutPage.email': '电子邮箱',
-
-    // Contact Page (/contact)
-    'contactPage.eyebrow': '联系我',
-    'contactPage.title': '携手创造不凡的产品与系统。',
-    'contactPage.desc': '如果您有软件开发项目、实习招聘机会或技术问题想要探讨，欢迎随时与我联络。',
-    'contactPage.directChannel': '直接沟通渠道。通常在 24 小时内回复。',
-    'contactPage.phoneDirect': '电话 & WhatsApp/Zalo:',
-    'contactPage.formTitle': '发送消息',
-    'contactPage.formSubtitle': '在下方填写您的信息，我会尽快回复。',
-    'contactPage.fieldName': '您的姓名',
-    'contactPage.fieldEmail': '电子邮箱',
-    'contactPage.fieldMsg': '您有什么想法或项目需要探讨？',
-    'contactPage.fieldSubmit': '发送消息 →',
-
-    // Footer
-    'footer.tagline': '专注性能、高可用与极致视觉体验。',
-    'footer.rights': '保留所有权利。',
-    'footer.admin': 'CMS 管理后台',
-    'footer.top': '回到顶部 ↑',
-    'footer.available': '目前正在积极寻找全栈开发实习生、Fresher 及 Junior 岗位机会。',
-  },
 };
 
 const LanguageContext = createContext<LanguageContextType>({
@@ -543,9 +372,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const stored = localStorage.getItem('portfolio_lang');
-      if (stored === 'en' || stored === 'vi' || stored === 'zh') {
-        setLangState(stored as Language);
-        document.documentElement.lang = stored === 'zh' ? 'zh-CN' : stored;
+      if (stored === 'en' || stored === 'vi') {
+        setLangState(stored);
+        document.documentElement.lang = stored;
       } else {
         // Default to Vietnamese
         setLangState('vi');
@@ -573,7 +402,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setLangState(newLang);
       try {
         localStorage.setItem('portfolio_lang', newLang);
-        document.documentElement.lang = newLang === 'zh' ? 'zh-CN' : newLang;
+        document.documentElement.lang = newLang;
       } catch {}
       return;
     }
@@ -590,7 +419,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         setLangState(newLang);
         try {
           localStorage.setItem('portfolio_lang', newLang);
-          root.lang = newLang === 'zh' ? 'zh-CN' : newLang;
+          root.lang = newLang;
         } catch {}
       });
 
@@ -605,12 +434,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleLang = () => {
-    const cycleMap: Record<Language, Language> = {
-      vi: 'en',
-      en: 'zh',
-      zh: 'vi',
-    };
-    setLang(cycleMap[lang] || 'vi');
+    setLang(lang === 'vi' ? 'en' : 'vi');
   };
 
   const t = (key: string): string => {

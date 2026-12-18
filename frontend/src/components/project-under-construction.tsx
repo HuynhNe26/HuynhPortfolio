@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { ProjectListItem } from '@/lib/types';
 import { useLanguage } from '@/context/language-context';
-import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
+import { getLocalizedProject, isPublicLiveUrl, getCaseStudyReportUrl } from '@/lib/project-translations';
 import { TechIcon } from '@/components/tech-icon';
 
 interface ProjectUnderConstructionProps {
@@ -14,7 +14,8 @@ interface ProjectUnderConstructionProps {
 export function ProjectUnderConstruction({ project }: ProjectUnderConstructionProps) {
   const { lang } = useLanguage();
   const localized = getLocalizedProject(project, lang);
-  const hasPublicLive = isPublicLiveUrl(project.liveUrl) && project.slug !== 'nh-huynh-portfolio';
+  const reportUrl = getCaseStudyReportUrl(project.reportUrl);
+  const hasPublicLive = isPublicLiveUrl(project.liveUrl);
 
   const copy =
     lang === 'vi'
@@ -33,23 +34,6 @@ export function ProjectUnderConstruction({ project }: ProjectUnderConstructionPr
           backAllBtn: 'Xem tất cả dự án',
           liveBtn: 'Trải nghiệm sản phẩm thực tế',
           contactBtn: 'Liên hệ trao đổi trực tiếp',
-        }
-      : lang === 'zh'
-      ? {
-          back: '返回项目列表',
-          badge: '项目详情页正在完善中',
-          subtitle:
-            '该项目的系统架构拆解、核心技术细节与实测数据正在重新撰写与打磨中，以确保呈现最佳阅读体验。欢迎稍后访问，或直接体验线上运行产品。',
-          step1: '核心系统与源码',
-          step1State: '已完成',
-          step2: '实机截图与演示',
-          step2State: '整理优化中',
-          step3: '深度技术案例解析',
-          step3State: '正在撰写',
-          techLabel: '项目核心技术栈',
-          backAllBtn: '浏览全部项目',
-          liveBtn: '访问线上产品',
-          contactBtn: '直接联系交流',
         }
       : {
           back: 'Back to Projects',
@@ -183,6 +167,13 @@ export function ProjectUnderConstruction({ project }: ProjectUnderConstructionPr
               <span className="hh-lang-text">{copy.backAllBtn}</span>
               <span aria-hidden="true">→</span>
             </Link>
+
+            {reportUrl && (
+              <a href={reportUrl} target="_blank" rel="noopener noreferrer" className="button button-pro-report">
+                <span className="hh-lang-text">{lang === 'vi' ? 'Xem báo cáo' : 'View report'}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
 
             {hasPublicLive && (
               <a

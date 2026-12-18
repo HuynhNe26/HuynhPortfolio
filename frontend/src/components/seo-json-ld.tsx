@@ -22,12 +22,12 @@ export function PersonJsonLd() {
     alternateName: siteConfig.alternateNames,
     jobTitle: siteConfig.author.role,
     description: siteConfig.description,
-    url: siteUrl,
-    image: `${siteUrl}/avatar.jpg`,
+    url: `${siteUrl}/`,
+    image: `${siteUrl}${siteConfig.author.avatar}`,
     email: `mailto:${siteConfig.author.email}`,
     telephone: siteConfig.author.phone,
     gender: 'Male',
-    knowsLanguage: ['vi', 'en', 'zh'],
+    knowsLanguage: ['vi', 'en'],
     nationality: {
       '@type': 'Country',
       name: 'Vietnam',
@@ -44,12 +44,7 @@ export function PersonJsonLd() {
       addressRegion: 'Đông Nam Bộ',
       addressCountry: 'VN',
     },
-    sameAs: [
-      siteConfig.author.github,
-      siteConfig.author.repo,
-      'https://dichvusinhvien.vau.edu.vn/d205bdff-89c4-4a95-b28b-26f017839116',
-      'https://colorboxlighting.netlify.app',
-    ],
+    sameAs: [siteConfig.author.github],
     knowsAbout: [
       'Full-Stack Web Development',
       'Next.js 16',
@@ -111,11 +106,11 @@ export function WebSiteJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${siteUrl}/#website`,
-    url: siteUrl,
-    name: siteConfig.title,
-    alternateName: [siteConfig.shortTitle, 'HuynhPortfolio', 'Nguyễn Hoàng Huynh Portfolio', 'Nguyen Hoang Huynh Portfolio'],
+    url: `${siteUrl}/`,
+    name: siteConfig.name,
+    alternateName: [siteConfig.author.asciiName, 'Hoàng Huynh'],
     description: siteConfig.description,
-    inLanguage: ['vi-VN', 'en-US', 'zh-CN'],
+    inLanguage: ['vi-VN', 'en-US'],
     author: {
       '@id': `${siteUrl}/#person`,
     },
@@ -135,24 +130,27 @@ export function WebSiteJsonLd() {
 /**
  * Schema.org ProfilePage Entity
  */
-export function ProfilePageJsonLd({ path = '/' }: { path?: string }) {
+export function ProfilePageJsonLd({
+  path = '/',
+  name = siteConfig.title,
+  description = siteConfig.description,
+}: { path?: string; name?: string; description?: string }) {
   const siteUrl = getSiteUrl();
-  const pageUrl = path === '/' ? siteUrl : `${siteUrl}${path}`;
+  const pageUrl = `${siteUrl}${path}`;
 
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
     '@id': `${pageUrl}#profilepage`,
     url: pageUrl,
-    name: siteConfig.title,
+    name,
+    description,
     isPartOf: {
       '@id': `${siteUrl}/#website`,
     },
     mainEntity: {
       '@id': `${siteUrl}/#person`,
     },
-    dateCreated: '2026-10-15T00:00:00Z',
-    dateModified: new Date().toISOString(),
   };
 
   return (
@@ -258,7 +256,7 @@ export function ContactPageJsonLd() {
         contactType: 'Hiring & Project Inquiries',
         email: siteConfig.author.email,
         telephone: siteConfig.author.phone,
-        availableLanguage: ['Vietnamese', 'English', 'Chinese'],
+        availableLanguage: ['Vietnamese', 'English'],
       },
     },
   };

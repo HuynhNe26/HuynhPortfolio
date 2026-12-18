@@ -1,0 +1,279 @@
+.fields {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.actions, .tabs, .rowActions, .recordHeader, .search, .custom, .add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.actions, .tabs { flex-wrap: wrap; }
+.actions button:disabled, .rowActions button:disabled { cursor: default; opacity: .45; }
+.fields button { font-family: inherit; }
+
+.tabs {
+  margin-bottom: 20px;
+  gap: 8px;
+}
+
+.tabs button, .custom, .add, .search, .library button {
+  border: 1px solid var(--a-border);
+  background: var(--a-surface);
+  color: var(--a-ink-2);
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color .18s, background .18s, color .18s;
+}
+
+.tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 99px;
+}
+
+.tabs button span {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 5px;
+  border-radius: 99px;
+  font-size: 11px;
+  color: var(--a-muted);
+  background: var(--a-bg);
+}
+
+.tabs button[aria-pressed="true"] span {
+  background: var(--a-blue);
+  color: #fff;
+}
+
+.tabs button[aria-pressed="true"],
+.tabs button:hover, .library button:enabled:hover, .custom:hover, .add:hover {
+  background: var(--a-soft);
+  color: var(--a-blue);
+  border-color: color-mix(in srgb, var(--a-blue) 40%, var(--a-border));
+}
+
+.columns, .records {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.columns { grid-template-columns: 1.1fr 1fr; }
+.columns > section, .records > section { min-width: 0; }
+.columns > section h2, .recordHeader h2 { margin: 0; font-size: 17px; line-height: 1.4; }
+
+.columns .hint {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 5px 0 18px;
+  color: var(--a-muted);
+}
+
+.empty, .success, .error {
+  padding: 13px 16px;
+  font-size: 14px;
+  border-radius: 11px;
+  background: var(--a-bg);
+}
+
+.success { color: var(--a-blue) !important; background: var(--a-soft); }
+.error { color: #be123c !important; background: #fff1f2; }
+.list { margin: 0; padding: 0; list-style: none; }
+
+.skill {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-block: 10px;
+  border-top: 1px solid var(--a-border);
+}
+
+.skillIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid var(--a-border);
+  border-radius: 11px;
+}
+
+.skillIcon svg { width: 23px; height: 23px; }
+.skillName {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--a-ink);
+  overflow-wrap: anywhere;
+}
+
+.skill[data-visible="false"] .skillName { color: var(--a-muted); }
+.skill[data-visible="false"] .skillIcon { filter: grayscale(1); opacity: .6; }
+
+.toggle {
+  display: grid;
+  padding: 6px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+}
+
+.toggle span {
+  display: block;
+  width: 36px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--a-subtle, #94a3b8);
+  transition: background .2s;
+}
+
+.toggle span::after {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0f172a33;
+  transition: transform .2s;
+}
+
+.toggle[aria-checked="true"] span { background: var(--a-blue); }
+.toggle[aria-checked="true"] span::after { transform: translateX(14px); }
+.rowActions { gap: 0; }
+.rowActions button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 34px;
+  background: transparent;
+  color: var(--a-muted);
+  border-radius: 8px;
+  border: 0;
+  padding: 0;
+}
+
+.rowActions button:enabled:hover { background: var(--a-soft); color: var(--a-blue); }
+.rowActions button:last-child:hover { background: #fff1f2; color: #be123c; }
+.rowActions svg, .search svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  stroke-width: 1.8;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.search {
+  color: var(--a-muted);
+  gap: 8px;
+  padding-inline: 12px;
+  margin-bottom: 14px;
+}
+
+.search:focus-within { border-color: var(--a-blue); }
+.search input {
+  min-width: 0;
+  width: 100%;
+  padding: 11px 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--a-ink);
+  border: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+.library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100px, 100%), 1fr));
+  gap: 10px;
+}
+
+.library button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-direction: column;
+  padding: 16px 7px 10px;
+  min-height: 84px;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.library button[data-added="true"] { background: var(--a-bg); cursor: default; }
+.library svg { width: 26px; height: 26px; }
+.indicator {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--a-muted);
+}
+
+.library button[data-added="true"] .indicator { color: var(--a-blue); font-size: 12px; }
+.custom, .add {
+  padding: 12px;
+  width: 100%;
+  color: var(--a-blue);
+  border-style: dashed;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+
+.custom { margin-bottom: 12px; }
+.custom svg { flex: none; width: 20px; height: 20px; }
+
+.recordHeader {
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--a-border);
+}
+
+.recordHeader > span {
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--a-soft);
+  color: var(--a-blue);
+  border-radius: 9px;
+  padding: 6px 9px;
+}
+
+.recordHeader h2 { flex: 1; overflow-wrap: anywhere; }
+.records label > input, .records label > textarea { margin-top: 6px; }
+.add { font-size: 14px; padding: 16px; }
+.add span { font-size: 23px; line-height: 1; }
+
+@media (max-width: 1100px) and (min-width: 961px), (max-width: 840px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 540px) {
+  .tabs { gap: 6px; }
+  .tabs button { font-size: 12px; padding: 6px 10px; gap: 6px; }
+  .skill { gap: 6px; }
+  .skillIcon { width: 31px; height: 31px; border-radius: 8px; }
+  .skillIcon svg { width: 20px; height: 20px; }
+  .skillName { font-size: 12px; }
+  .rowActions button { width: 29px; height: 36px; }
+  .recordHeader { gap: 6px; }
+  .recordHeader h2 { font-size: 14px; }
+  .library { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}

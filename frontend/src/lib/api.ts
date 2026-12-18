@@ -8,8 +8,8 @@ import { requestBackend } from './backend-transport';
 import type { Profile, Project, ProjectListItem, ProjectLocalization } from './types';
 import { defaultProfile, defaultProjects } from './types';
 
-export const PROFILE_CACHE_TAG = 'portfolio-public-profile';
-export const PROJECTS_CACHE_TAG = 'portfolio-public-projects-v2';
+export const PROFILE_CACHE_TAG = 'portfolio-public-profile-v3';
+export const PROJECTS_CACHE_TAG = 'portfolio-public-projects-v4';
 const CACHE_SECONDS = 60;
 
 export class ApiError extends Error {
@@ -29,7 +29,7 @@ export async function api<T>(path: string, authenticated = false): Promise<T> {
     response = await requestBackend('/api' + path, {
       headers,
       cache: 'no-store',
-      signal: AbortSignal.timeout(authenticated ? 5000 : 2500),
+      signal: AbortSignal.timeout(authenticated ? 15000 : 7000),
     });
   } catch {
     throw new ApiError(503, 'The content service is unavailable.');
@@ -62,20 +62,43 @@ const cachedProject = unstable_cache(
   { tags: [PROJECTS_CACHE_TAG], revalidate: CACHE_SECONDS },
 );
 
-function resolveLiveUrl(dbLiveUrl?: string, fallbackLiveUrl?: string): string {
-  const trimmed = dbLiveUrl?.trim() || '';
-  if (!trimmed || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(trimmed)) {
-    return fallbackLiveUrl || '';
-  }
-  return trimmed;
+export const SETTINGS_CACHE_TAG = 'portfolio-public-settings';
+export type PortfolioSettings = {
+  siteTitle: string;
+  seoDescription: string;
+  canonicalUrl?: string;
+  publicVisibility: boolean;
+  contactEmail?: string;
+};
+
+export const getPublicSettings = cache(unstable_cache(
+  async () => api<PortfolioSettings | null>('/settings').catch(() => null),
+  [SETTINGS_CACHE_TAG], { tags: [SETTINGS_CACHE_TAG], revalidate: CACHE_SECONDS },
+));
+
+export function resolveProject(project: Project): Project {
+  const original = defaultProjects.find((item) => item.slug === project.slug);
+  // A missing column is legacy data. Explicit empty lists and links are editorial choices.
+  return {
+    ...project,
+    gallery: project.gallery ?? original?.gallery ?? [],
+    features: project.features ?? original?.features ?? [],
+    chapters: project.chapters ?? original?.chapters ?? [],
+    liveUrl: project.liveUrl ?? '',
+    coverUrl: project.coverUrl || original?.coverUrl || '',
+  };
 }
+
+export const getAdminProjects = cache(async () =>
+  (await api<Project[]>('/admin/projects', true)).map(resolveProject)
+);
 
 export const getPublicProfile = cache(async (): Promise<Profile> => {
   await connection();
   try {
     const profile = await cachedProfile();
     return profile
-      ? { ...profile, resumeUrl: profile.resumeUrl || defaultProfile.resumeUrl }
+      ? { ...defaultProfile, ...profile }
       : defaultProfile;
   } catch {
     return defaultProfile;
@@ -88,18 +111,12 @@ export const getPublicProjects = cache(async (): Promise<Project[]> => {
   try {
     fetchedProjects = await cachedProjects();
   } catch {
-    fetchedProjects = [];
+    fetchedProjects = defaultProjects;
   }
 
-  const seenSlugs = new Set(fetchedProjects.map((project) => project.slug));
-  const missingDefaults = defaultProjects.filter((project) => !seenSlugs.has(project.slug));
-
-  return [...fetchedProjects, ...missingDefaults]
-    .filter((project) => !EXCLUDED_PROJECT_SLUGS.has(project.slug))
-    .map((project) => {
-      const fallback = defaultProjects.find((item) => item.slug === project.slug);
-      return { ...project, liveUrl: resolveLiveUrl(project.liveUrl, fallback?.liveUrl) };
-    })
+  return fetchedProjects
+    .filter((project) => project.published && !EXCLUDED_PROJECT_SLUGS.has(project.slug))
+    .map(resolveProject)
     .sort((first, second) => {
       const orderDifference = (first.order ?? 99) - (second.order ?? 99);
       if (orderDifference !== 0) return orderDifference;
@@ -119,7 +136,6 @@ export function projectListItem(project: Project): ProjectListItem {
     ...item,
     translations: translations && {
       en: projectListTranslation(translations.en),
-      zh: projectListTranslation(translations.zh),
     },
   };
 }
@@ -137,26 +153,18 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   await connection();
   const fallback = defaultProjects.find((project) => project.slug === slug);
   try {
-    const project = await cachedProject(slug);
-    return {
-      ...fallback,
-      ...project,
-      liveUrl: resolveLiveUrl(project.liveUrl, fallback?.liveUrl),
-      gallery: project.gallery?.length ? project.gallery : fallback?.gallery,
-      features: project.features?.length ? project.features : fallback?.features,
-      chapters: project.chapters?.length ? project.chapters : fallback?.chapters,
-    };
+    return resolveProject(await cachedProject(slug));
   } catch (error) {
-    if (fallback) return fallback;
     if (error instanceof ApiError && error.status === 404) return null;
+    if (fallback?.published) return fallback;
     throw error;
   }
 }
 
-export async function requireAdmin(): Promise<void> {
+export const requireAdmin = cache(async (): Promise<void> => {
   try {
     await api('/auth/session', true);
   } catch {
     redirect('/admin/login');
   }
-}
+});

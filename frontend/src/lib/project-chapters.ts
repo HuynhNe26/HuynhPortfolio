@@ -548,7 +548,7 @@ export const PROJECT_CHAPTERS_VI: Record<string, ProjectChapter[]> = {
       technicalNotes: [
         'Trang Về tôi độc lập với 5 chương cấu trúc bài bản và chuyên nghiệp',
         'Tên tiếng Anh chuẩn hóa không dấu: Nguyen Hoang Huynh',
-        'Hỗ trợ toàn diện 2 chế độ Sáng / Tối và 3 ngôn ngữ VI / EN / ZH',
+        'Hỗ trợ toàn diện 2 chế độ Sáng / Tối và 2 ngôn ngữ VI / EN',
       ],
     },
   ],

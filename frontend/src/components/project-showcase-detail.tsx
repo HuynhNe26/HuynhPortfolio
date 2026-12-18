@@ -5,16 +5,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Project, ProjectListItem, ScreenshotItem } from '@/lib/types';
 import { useLanguage } from '@/context/language-context';
-import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
+import { getLocalizedProject, isPublicLiveUrl, isRealWorldProject } from '@/lib/project-translations';
 import {
   getShowcaseCopy,
   getCaseStudyNarrative,
   getCaseStudyPresentation,
   getCaseStudyReportUrl,
-  getShowcaseFeatures,
   getShowcaseGallery,
 } from '@/lib/case-study-content';
-import { formatTimelineMonthYear, isRealWorldProject } from '@/components/featured-projects-grid';
 import { TechIcon } from '@/components/tech-icon';
 import { isLocalImage } from '@/lib/is-local-image';
 
@@ -22,6 +20,46 @@ interface ProjectShowcaseDetailProps {
   project: Project;
   prevProject: ProjectListItem | null;
   nextProject: ProjectListItem | null;
+}
+
+type Lightbox = { items: ScreenshotItem[]; index: number };
+
+function ScreenshotGrid({ items, limit, onOpen }: { items: ScreenshotItem[]; limit?: number; onOpen: (value: Lightbox) => void }) {
+  return (
+    <div className="hh-sc-gallery-grid">
+      {items.slice(0, limit).map((item, idx) => (
+        <button
+          key={`${item.url}-${idx}`}
+          type="button"
+          className="hh-sc-gallery-card"
+          onClick={() => onOpen({ items, index: idx })}
+        >
+          <div className="hh-sc-gallery-thumb">
+            <Image
+              src={item.url}
+              alt={item.alt || item.caption}
+              width={720}
+              height={460}
+              unoptimized={!isLocalImage(item.url)}
+              className="hh-sc-gallery-img"
+            />
+            <span className="hh-sc-gallery-zoom" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+          </div>
+          <div className="hh-sc-gallery-meta">
+            <span className="hh-sc-gallery-num">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span className="hh-sc-gallery-caption hh-lang-text">{item.caption || item.alt}</span>
+          </div>
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export function ProjectShowcaseDetail({
@@ -34,26 +72,20 @@ export function ProjectShowcaseDetail({
   const localized = getLocalizedProject(project, lang);
   const presentation = getCaseStudyPresentation(project, lang);
   const narrative = getCaseStudyNarrative(project, lang);
-  const features = getShowcaseFeatures(project, lang);
+  const features = localized.features;
   const gallery = getShowcaseGallery(project, lang);
   const reportUrl = getCaseStudyReportUrl(project.reportUrl);
 
-  const isRealWorld = isRealWorldProject(project.slug);
-  const hasPublicLive = isPublicLiveUrl(project.liveUrl) && project.slug !== 'nh-huynh-portfolio';
-  const formattedTimeline = formatTimelineMonthYear(localized.timeline || project.timeline, lang);
+  const isRealWorld = isRealWorldProject(project.slug, project.projectType);
+  const hasPublicLive = isPublicLiveUrl(project.liveUrl);
+  const formattedTimeline = localized.timeline;
 
-  let domain = `${project.slug}.app`;
-  if (hasPublicLive && project.liveUrl) {
-    try {
-      domain = new URL(project.liveUrl).hostname.replace(/^www\./, '');
-    } catch {
-      domain = `${project.slug}.app`;
-    }
-  }
+  const domain = hasPublicLive && project.liveUrl.startsWith('https://')
+    ? new URL(project.liveUrl).hostname.replace(/^www\./, '') : localized.title;
 
   const [activeFeatureIdx, setActiveFeatureIdx] = useState(0);
   const [showAllGallery, setShowAllGallery] = useState(false);
-  const [lightbox, setLightbox] = useState<{ items: ScreenshotItem[]; index: number } | null>(null);
+  const [lightbox, setLightbox] = useState<Lightbox | null>(null);
 
   useEffect(() => {
     setActiveFeatureIdx(0);
@@ -89,29 +121,36 @@ export function ProjectShowcaseDetail({
 
   const safeFeatureIdx = Math.min(activeFeatureIdx, Math.max(0, features.length - 1));
   const currentFeature = features[safeFeatureIdx];
-  const visibleGallery = showAllGallery ? gallery : gallery.slice(0, 6);
 
+  const heroUrl = project.coverUrl || gallery[0]?.url;
   const openHeroLightbox = () => {
-    const heroUrl = project.coverUrl || gallery[0]?.url;
     if (!heroUrl) return;
-    const allItems: ScreenshotItem[] =
-      gallery.length > 0
-        ? gallery
-        : [{ url: heroUrl, caption: localized.title, alt: localized.title }];
-    const matchIdx = allItems.findIndex((g) => g.url === heroUrl);
-    setLightbox({ items: allItems, index: matchIdx >= 0 ? matchIdx : 0 });
+    const index = gallery.findIndex(item => item.url === heroUrl);
+    if (index >= 0) {
+      setLightbox({ items: gallery, index });
+    } else {
+      const cover = { url: heroUrl, caption: localized.title, alt: localized.title };
+      setLightbox({ items: [cover, ...gallery], index: 0 });
+    }
   };
 
   const openFeatureLightbox = () => {
     if (!currentFeature?.screenshotUrl) return;
-    const featureSlides: ScreenshotItem[] = features.map((f) => ({
-      url: f.screenshotUrl,
-      caption: f.title,
-      description: f.description,
-      alt: f.screenshotAlt || f.title,
-    }));
-    setLightbox({ items: featureSlides, index: safeFeatureIdx });
+    const slides = features.flatMap(feature => feature.screenshotUrl ? [{
+      id: feature.id,
+      url: feature.screenshotUrl,
+      caption: feature.screenshotCaption || feature.title,
+      description: feature.description,
+      alt: feature.screenshotAlt || feature.title,
+    }] : []);
+    setLightbox({ items: slides, index: slides.findIndex(slide => slide.id === currentFeature.id) });
   };
+
+  const story = [
+    { key: 'problem', title: c.problemLabel, label: c.problemSub, body: narrative.problem },
+    { key: 'approach', title: c.approachLabel, label: c.approachSub, body: narrative.approach },
+    { key: 'outcome', title: c.outcomeLabel, label: c.outcomeSub, body: narrative.outcome },
+  ].filter(item => item.body?.trim());
 
   const prevLocalized = prevProject ? getLocalizedProject(prevProject, lang) : null;
   const nextLocalized = nextProject ? getLocalizedProject(nextProject, lang) : null;
@@ -184,14 +223,14 @@ export function ProjectShowcaseDetail({
                       <line x1="10" y1="14" x2="21" y2="3" />
                     </svg>
                   </a>
-                ) : (
+                ) : features.length > 0 ? (
                   <a href="#showcase-features" className="hh-sc-btn hh-sc-btn-primary">
                     <span className="hh-lang-text">{c.exploreFeatures}</span>
                     <span aria-hidden="true">↓</span>
                   </a>
-                )}
+                ) : null}
 
-                {project.sourceUrl && (
+                {isPublicLiveUrl(project.sourceUrl) && (
                   <a
                     href={project.sourceUrl}
                     target="_blank"
@@ -250,31 +289,34 @@ export function ProjectShowcaseDetail({
               <button
                 type="button"
                 className="hh-sc-browser-viewport"
+                disabled={!heroUrl}
                 onClick={openHeroLightbox}
                 aria-label={`${c.enlarge} — ${localized.title}`}
               >
-                {project.coverUrl ? (
+                {heroUrl ? (
                   <Image
-                    src={project.coverUrl}
+                    src={heroUrl}
                     alt={localized.title}
                     width={1280}
                     height={800}
                     priority
-                    unoptimized={!isLocalImage(project.coverUrl)}
+                    unoptimized={!isLocalImage(heroUrl)}
                     className="hh-sc-browser-img"
                   />
                 ) : (
                   <div className="hh-sc-browser-fallback">{localized.title}</div>
                 )}
-                <span className="hh-sc-zoom-badge">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    <line x1="11" y1="8" x2="11" y2="14" />
-                    <line x1="8" y1="11" x2="14" y2="11" />
-                  </svg>
-                  <span className="hh-lang-text">{c.enlarge}</span>
-                </span>
+                {heroUrl && (
+                  <span className="hh-sc-zoom-badge">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                      <line x1="11" y1="8" x2="11" y2="14" />
+                      <line x1="8" y1="11" x2="14" y2="11" />
+                    </svg>
+                    <span className="hh-lang-text">{c.enlarge}</span>
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -305,51 +347,31 @@ export function ProjectShowcaseDetail({
         </div>
       </header>
 
-      {/* 2. 3-CARD VALUE SUMMARY (NEED -> SOLUTION -> IMPACT) */}
-      <section className="hh-sc-section hh-sc-story-section">
-        <div className="container">
-          <div className="hh-sc-section-head">
-            <span className="hh-sc-eyebrow hh-lang-text">{c.storyEyebrow}</span>
-            <h2 className="hh-sc-h2 hh-lang-text">{c.storyTitle}</h2>
-            <p className="hh-sc-lead hh-lang-text">{c.storySubtitle}</p>
+      {story.length > 0 && (
+        <section className="hh-sc-section hh-sc-story-section">
+          <div className="container">
+            <div className="hh-sc-section-head">
+              <span className="hh-sc-eyebrow hh-lang-text">{c.storyEyebrow}</span>
+              <h2 className="hh-sc-h2 hh-lang-text">{c.storyTitle}</h2>
+              {story.length === 3 && <p className="hh-sc-lead hh-lang-text">{c.storySubtitle}</p>}
+            </div>
+            <div className="hh-sc-value-grid">
+              {story.map((item, index) => (
+                <article key={item.key} className={'hh-sc-value-card ' + item.key}>
+                  <div className="hh-sc-value-top">
+                    <span className="hh-sc-step-num">{String(index + 1).padStart(2, '0')}</span>
+                    <div className="hh-sc-value-titles">
+                      <h3 className="hh-lang-text">{item.title}</h3>
+                      <span className="hh-lang-text">{item.label}</span>
+                    </div>
+                  </div>
+                  <p className="hh-sc-value-body hh-lang-text preserve-lines">{item.body}</p>
+                </article>
+              ))}
+            </div>
           </div>
-
-          <div className="hh-sc-value-grid">
-            <article className="hh-sc-value-card problem">
-              <div className="hh-sc-value-top">
-                <span className="hh-sc-step-num">01</span>
-                <div className="hh-sc-value-titles">
-                  <h3 className="hh-lang-text">{c.problemLabel}</h3>
-                  <span className="hh-lang-text">{c.problemSub}</span>
-                </div>
-              </div>
-              <p className="hh-sc-value-body hh-lang-text">{narrative.problem}</p>
-            </article>
-
-            <article className="hh-sc-value-card approach">
-              <div className="hh-sc-value-top">
-                <span className="hh-sc-step-num">02</span>
-                <div className="hh-sc-value-titles">
-                  <h3 className="hh-lang-text">{c.approachLabel}</h3>
-                  <span className="hh-lang-text">{c.approachSub}</span>
-                </div>
-              </div>
-              <p className="hh-sc-value-body hh-lang-text">{narrative.approach}</p>
-            </article>
-
-            <article className="hh-sc-value-card outcome">
-              <div className="hh-sc-value-top">
-                <span className="hh-sc-step-num">03</span>
-                <div className="hh-sc-value-titles">
-                  <h3 className="hh-lang-text">{c.outcomeLabel}</h3>
-                  <span className="hh-lang-text">{c.outcomeSub}</span>
-                </div>
-              </div>
-              <p className="hh-sc-value-body hh-lang-text">{narrative.outcome}</p>
-            </article>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 3. INTERACTIVE KEY FEATURES SHOWCASE */}
       {features.length > 0 && (
@@ -358,7 +380,7 @@ export function ProjectShowcaseDetail({
             <div className="hh-sc-section-head">
               <span className="hh-sc-eyebrow hh-lang-text">{c.featuresEyebrow}</span>
               <h2 className="hh-sc-h2 hh-lang-text">{c.featuresTitle}</h2>
-              <p className="hh-sc-lead hh-lang-text">{c.featuresSubtitle}</p>
+              {features.some(item => item.screenshotUrl) && <p className="hh-sc-lead hh-lang-text">{c.featuresSubtitle}</p>}
             </div>
 
             <div className="hh-sc-features-layout">
@@ -423,33 +445,36 @@ export function ProjectShowcaseDetail({
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      className="hh-sc-stage-screen"
-                      onClick={openFeatureLightbox}
-                      aria-label={`${c.enlarge} — ${currentFeature.title}`}
-                    >
-                      <Image
-                        src={currentFeature.screenshotUrl}
-                        alt={currentFeature.screenshotAlt || currentFeature.title}
-                        width={1200}
-                        height={760}
-                        unoptimized={!isLocalImage(currentFeature.screenshotUrl)}
-                        className="hh-sc-stage-img"
-                      />
-                      <span className="hh-sc-zoom-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                          <circle cx="11" cy="11" r="8" />
-                          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                          <line x1="11" y1="8" x2="11" y2="14" />
-                          <line x1="8" y1="11" x2="14" y2="11" />
-                        </svg>
-                        <span className="hh-lang-text">{c.enlarge}</span>
-                      </span>
-                    </button>
+                    {currentFeature.screenshotUrl && (
+                      <button
+                        type="button"
+                        className="hh-sc-stage-screen"
+                        onClick={openFeatureLightbox}
+                        aria-label={`${c.enlarge} — ${currentFeature.title}`}
+                      >
+                        <Image
+                          src={currentFeature.screenshotUrl}
+                          alt={currentFeature.screenshotAlt || currentFeature.title}
+                          width={1200}
+                          height={760}
+                          unoptimized={!isLocalImage(currentFeature.screenshotUrl)}
+                          className="hh-sc-stage-img"
+                        />
+                        <span className="hh-sc-zoom-badge">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            <line x1="11" y1="8" x2="11" y2="14" />
+                            <line x1="8" y1="11" x2="14" y2="11" />
+                          </svg>
+                          <span className="hh-lang-text">{c.enlarge}</span>
+                        </span>
+                      </button>
+                    )}
 
                     <div className="hh-sc-stage-caption">
-                      <h3 className="hh-lang-text">{currentFeature.title}</h3>
+                      {currentFeature.category && <span className="hh-sc-eyebrow">{currentFeature.category}</span>}
+                      <h3 className="hh-lang-text">{currentFeature.screenshotCaption || currentFeature.title}</h3>
                       <p className="hh-lang-text">{currentFeature.description}</p>
                     </div>
                   </div>
@@ -460,8 +485,34 @@ export function ProjectShowcaseDetail({
         </section>
       )}
 
+      {narrative.chapters.length > 0 && (
+        <section className="hh-sc-section">
+          <div className="container">
+            <div className="hh-sc-section-head">
+              <h2 className="hh-sc-h2 hh-lang-text">
+                {lang === 'vi' ? 'Chi tiết triển khai' : 'Implementation details'}
+              </h2>
+            </div>
+            {narrative.chapters.map(chapter => (
+              <details className="hh-sc-chapter" key={chapter.id}>
+                <summary>{chapter.number} · {chapter.title}</summary>
+                <p className="hh-sc-lead preserve-lines">{chapter.content}</p>
+                {Boolean(chapter.technicalNotes?.length) && (
+                  <ul>
+                    {chapter.technicalNotes?.map((note, index) => <li key={index}>{note}</li>)}
+                  </ul>
+                )}
+                {chapter.screenshots && chapter.screenshots.length > 0 && (
+                  <ScreenshotGrid items={chapter.screenshots} onOpen={setLightbox} />
+                )}
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* 4. INTERFACE SCREEN GALLERY */}
-      {gallery.length > 1 && (
+      {gallery.length > 0 && (
         <section className="hh-sc-section hh-sc-gallery-section">
           <div className="container">
             <div className="hh-sc-section-head">
@@ -470,34 +521,7 @@ export function ProjectShowcaseDetail({
               <p className="hh-sc-lead hh-lang-text">{c.gallerySubtitle}</p>
             </div>
 
-            <div className="hh-sc-gallery-grid">
-              {visibleGallery.map((item, idx) => (
-                <button
-                  key={`${item.url}-${idx}`}
-                  type="button"
-                  className="hh-sc-gallery-card"
-                  onClick={() => setLightbox({ items: gallery, index: idx })}
-                >
-                  <div className="hh-sc-gallery-thumb">
-                    <Image
-                      src={item.url}
-                      alt={item.alt || item.caption}
-                      width={720}
-                      height={460}
-                      unoptimized={!isLocalImage(item.url)}
-                      className="hh-sc-gallery-img"
-                    />
-                    <span className="hh-sc-gallery-zoom" aria-hidden="true">🔍</span>
-                  </div>
-                  <div className="hh-sc-gallery-meta">
-                    <span className="hh-sc-gallery-num">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="hh-sc-gallery-caption hh-lang-text">{item.caption}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
+            <ScreenshotGrid items={gallery} limit={showAllGallery ? undefined : 6} onOpen={setLightbox} />
 
             {gallery.length > 6 && (
               <div className="hh-sc-gallery-more-wrap">

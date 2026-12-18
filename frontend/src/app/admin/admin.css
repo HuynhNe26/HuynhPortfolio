@@ -14,10 +14,12 @@
   --a-border: #E6E8EC;
   --a-border-strong: #D5D9E0;
   --a-active: #0B0F17;
+  --a-blue: #2563EB;
+  --a-soft: #EFF6FF;
   --a-radius: 14px;
   --a-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
   color: var(--a-ink);
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ---------- SHELL ---------- */
@@ -233,8 +235,9 @@
 /* Content area — also restyles legacy sub-pages (projects, profile, …) */
 .hh-admin .hh-admin-content {
   width: 100%;
-  max-width: 1240px;
-  padding: 32px;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: clamp(18px, 2.4vw, 32px);
   color: var(--a-ink);
 }
 
@@ -262,6 +265,32 @@
   letter-spacing: 0.08em;
 }
 
+.hh-admin .admin-page {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.hh-admin .admin-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hh-admin .admin-header > div:first-child {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.hh-admin .admin-header p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--a-muted);
+}
+
 .hh-admin .form-panel,
 .hh-admin .admin-card,
 .hh-admin .message-card {
@@ -270,6 +299,39 @@
   border-radius: var(--a-radius);
   box-shadow: var(--a-shadow);
   color: var(--a-ink);
+  padding: clamp(18px, 2vw, 24px);
+}
+
+.hh-admin .form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hh-admin .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 680px) {
+  .hh-admin .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hh-admin .field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--a-ink-2);
+}
+
+.hh-admin .field label > input,
+.hh-admin .field label > textarea,
+.hh-admin .field label > select {
+  margin-top: 7px;
+  width: 100%;
 }
 
 .hh-admin .field input,
@@ -278,7 +340,12 @@
   background: #FFFFFF;
   border: 1px solid var(--a-border-strong);
   border-radius: 10px;
+  padding: 10px 13px;
   color: var(--a-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .hh-admin .field input:focus,
@@ -459,16 +526,17 @@
 }
 
 .hh-stat-extra {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  font-size: 11px;
+  position: relative;
+  align-self: flex-start;
+  margin-top: 8px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: #FEE2E2;
-  color: #DC2626;
+  background: var(--tone-bg);
+  color: var(--tone);
   z-index: 1;
+  line-height: 1.3;
 }
 
 /* Two-column body */
@@ -556,8 +624,13 @@
   border-bottom: none;
 }
 
-.hh-msg-row:hover {
-  background: #F8F9FB;
+.hh-dash-side .hh-msg-row {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.hh-dash-side .hh-msg-text {
+  grid-column: 2 / -1;
 }
 
 .hh-msg-avatar {
@@ -820,6 +893,46 @@
   box-shadow: 0 0 0 3px rgba(11, 15, 23, 0.08);
 }
 
+.field-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.field-password-wrap input {
+  width: 100%;
+  padding-right: 44px !important;
+}
+
+.field-password-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--a-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.field-password-toggle:hover {
+  color: var(--a-ink);
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.field-password-toggle:focus-visible {
+  outline: 2px solid var(--a-ink);
+  outline-offset: 1px;
+}
+
 .hh-login-remember {
   display: inline-flex;
   align-items: center;
@@ -937,6 +1050,7 @@
 
   .hh-admin-topbar {
     padding: 0 16px 0 64px;
+    justify-content: flex-end;
   }
 
   .hh-admin-search {

@@ -295,12 +295,273 @@ export function TechIcon({ name, className = 'w-4 h-4' }: { name: string; classN
   }
 
   // WebGL / Canvas 3D
-  if (normalized.includes('webgl') || normalized.includes('three')) {
+  if (normalized.includes('webgl') || normalized.includes('three') || normalized.includes('konva')) {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <polygon points="12 2 21 7 21 17 12 22 3 17 3 7" fill="#990000" fillOpacity="0.16" stroke="#E11D48" strokeWidth="1.8" />
         <polyline points="3 7 12 12 21 7" stroke="#E11D48" strokeWidth="1.6" />
         <line x1="12" y1="12" x2="12" y2="22" stroke="#E11D48" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+
+  // HTML5 / CSS3
+  if (normalized.includes('html') || normalized.includes('css')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 3h16l-1.5 16.2L12 21l-6.5-1.8L4 3z" fill="#E34F26" />
+        <path d="M12 4.5v15l5.2-1.4L18.4 4.5H12z" fill="#F06529" />
+        <path d="M7.5 8h9l-.3 3H9.8l.2 2.2h5.8l-.5 4.6-3.3.9-3.3-.9-.2-2.3h2.3l.1 1 1.1.3 1.1-.3.2-1.5H7.9L7.5 8z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+
+  // Vue.js
+  if (normalized.includes('vue')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 3h4l6 10.4L18 3h4L12 20.5 2 3z" fill="#41B883" />
+        <path d="M6 3h3.6L12 7.2 14.4 3H18l-6 10.5L6 3z" fill="#34495E" />
+      </svg>
+    );
+  }
+
+  // Angular
+  if (normalized.includes('angular')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L3 5.2l1.4 11.9L12 22l7.6-4.9L21 5.2 12 2z" fill="#DD0031" />
+        <path d="M12 5.2L6.8 16.8h2l1.1-2.7h4.2l1.1 2.7h2L12 5.2zm-1.4 7l1.4-3.4 1.4 3.4h-2.8z" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+
+  // Redux
+  if (normalized.includes('redux')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="9.5" stroke="#764ABC" strokeWidth="1.8" fill="#764ABC" fillOpacity="0.14" />
+        <circle cx="12" cy="8" r="1.6" fill="#764ABC" />
+        <circle cx="8.5" cy="14.5" r="1.6" fill="#764ABC" />
+        <circle cx="15.5" cy="14.5" r="1.6" fill="#764ABC" />
+        <path d="M12 8l3.5 6.5h-7L12 8z" stroke="#764ABC" strokeWidth="1.4" />
+      </svg>
+    );
+  }
+
+  // Sass / SCSS
+  if (normalized.includes('sass') || normalized.includes('scss')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="24" height="24" rx="6" fill="#CC6699" />
+        <text x="12" y="16" fill="#FFFFFF" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">Sass</text>
+      </svg>
+    );
+  }
+
+  // Express.js
+  if (normalized.includes('express')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="24" height="24" rx="6" fill="#18181B" />
+        <text x="12" y="16" fill="#FFFFFF" fontSize="10" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">Ex</text>
+      </svg>
+    );
+  }
+
+  // NestJS
+  if (normalized.includes('nest')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" fill="#E0234E" fillOpacity="0.15" stroke="#E0234E" strokeWidth="1.8" />
+        <path d="M8 16V8l8 8V8" stroke="#E0234E" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  // REST API
+  if (normalized.includes('restapi') || normalized === 'rest' || normalized.includes('api')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="4" width="20" height="16" rx="4" fill="#2563EB" fillOpacity="0.14" stroke="#2563EB" strokeWidth="1.8" />
+        <text x="12" y="15" fill="#2563EB" fontSize="7.8" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">API</text>
+      </svg>
+    );
+  }
+
+  // GraphQL
+  if (normalized.includes('graphql')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5" stroke="#E10098" strokeWidth="1.7" />
+        <polygon points="12 3 20 16.5 4 16.5" stroke="#E10098" strokeWidth="1.4" />
+        <circle cx="12" cy="3" r="1.7" fill="#E10098" />
+        <circle cx="20" cy="7.5" r="1.7" fill="#E10098" />
+        <circle cx="20" cy="16.5" r="1.7" fill="#E10098" />
+        <circle cx="12" cy="21" r="1.7" fill="#E10098" />
+        <circle cx="4" cy="16.5" r="1.7" fill="#E10098" />
+        <circle cx="4" cy="7.5" r="1.7" fill="#E10098" />
+      </svg>
+    );
+  }
+
+  // Authentication / Security
+  if (normalized.includes('auth') || normalized.includes('session') || normalized.includes('oauth')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L4 5.5v5.8c0 5 3.4 9.6 8 10.7 4.6-1.1 8-5.7 8-10.7V5.5L12 2z" fill="#059669" fillOpacity="0.16" stroke="#059669" strokeWidth="1.8" />
+        <path d="M9 12l2 2 4-4" stroke="#059669" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  // Python
+  if (normalized.includes('python')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11.8 3C8.5 3 8.7 4.4 8.7 4.4V6.5h3.2v.8H6.5S4 7 4 10.3s2.2 3.2 2.2 3.2h1.3v-1.8s-.1-2.2 2.1-2.2h3.7s2 .1 2-1.9V4.9S15.6 3 11.8 3z" fill="#3776AB" />
+        <path d="M12.2 21c3.3 0 3.1-1.4 3.1-1.4v-2.1h-3.2v-.8h5.4s2.5.3 2.5-3-2.2-3.2-2.2-3.2h-1.3v1.8s.1 2.2-2.1 2.2h-3.7s-2-.1-2 1.9v2.7S8.4 21 12.2 21z" fill="#FFD43B" />
+      </svg>
+    );
+  }
+
+  // PHP
+  if (normalized.includes('php')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="12" cy="12" rx="10" ry="6.5" fill="#777BB4" />
+        <text x="12" y="14.5" fill="#FFFFFF" fontSize="7.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">PHP</text>
+      </svg>
+    );
+  }
+
+  // Java
+  if (normalized === 'java') {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 17c-2.5.6-3 1.7 0 2.2 3 .5 7 .3 8-.5M8 14c-1.5.5-1.5 1.4 1 1.7 2.5.3 5.5 0 6.5-.6" stroke="#5382A1" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M11 4c1.5 1.5-1.5 3 0 4.8M14 5c1.2 1.4-1.2 2.7 0 4.2" stroke="#F89820" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  // C# / .NET
+  if (normalized === 'c' || normalized.includes('csharp') || normalized.includes('net')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="24" height="24" rx="6" fill="#512BD4" />
+        <text x="12" y="15.5" fill="#FFFFFF" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">.NET</text>
+      </svg>
+    );
+  }
+
+  // Go / Golang
+  if (normalized === 'go' || normalized.includes('golang')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="24" height="24" rx="6" fill="#00ADD8" />
+        <text x="12" y="15.5" fill="#FFFFFF" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">GO</text>
+      </svg>
+    );
+  }
+
+  // MySQL / SQLite
+  if (normalized.includes('mysql') || normalized.includes('sqlite') || normalized.includes('sql')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="12" cy="6" rx="7.5" ry="3" fill="#00758F" fillOpacity="0.22" stroke="#00758F" strokeWidth="1.7" />
+        <path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6" stroke="#00758F" strokeWidth="1.7" />
+        <path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" stroke="#F29111" strokeWidth="1.7" />
+      </svg>
+    );
+  }
+
+  // Supabase
+  if (normalized.includes('supabase')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13.5 2.5L4.5 13.5H12l-1.5 8 9-11H12l1.5-8z" fill="#3ECF8E" />
+      </svg>
+    );
+  }
+
+  // Firebase
+  if (normalized.includes('firebase')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 18L7.5 4l4 7.2L5 18z" fill="#FFA000" />
+        <path d="M5 18l11.5-11 2.5 11-7 3.5L5 18z" fill="#FFCA28" />
+      </svg>
+    );
+  }
+
+  // Prisma / pgvector
+  if (normalized.includes('prisma') || normalized.includes('vector')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="12 2 20 18 10 22 4 16" fill="#0C344B" fillOpacity="0.18" stroke="#2D3748" strokeWidth="1.8" strokeLinejoin="round" />
+        <line x1="12" y1="2" x2="10" y2="22" stroke="#38B2AC" strokeWidth="1.7" />
+      </svg>
+    );
+  }
+
+  // OpenAI
+  if (normalized.includes('openai') || normalized.includes('gpt')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="9.5" fill="#10A37F" fillOpacity="0.16" stroke="#10A37F" strokeWidth="1.8" />
+        <polygon points="12 6.5 16.8 9.2 16.8 14.8 12 17.5 7.2 14.8 7.2 9.2" stroke="#10A37F" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+
+  // VNPay / Stripe
+  if (normalized.includes('vnpay') || normalized.includes('stripe')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="5" width="20" height="14" rx="3" fill="#635BFF" fillOpacity="0.16" stroke="#635BFF" strokeWidth="1.8" />
+        <line x1="2" y1="10" x2="22" y2="10" stroke="#635BFF" strokeWidth="1.8" />
+        <circle cx="7" cy="15" r="1.3" fill="#E11D48" />
+      </svg>
+    );
+  }
+
+  // Figma
+  if (normalized.includes('figma')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="9.5" cy="5.5" r="2.8" fill="#F24E1E" />
+        <circle cx="14.5" cy="5.5" r="2.8" fill="#FF7262" />
+        <circle cx="9.5" cy="11.2" r="2.8" fill="#A259FF" />
+        <circle cx="14.5" cy="11.2" r="2.8" fill="#1ABCFE" />
+        <circle cx="9.5" cy="16.9" r="2.8" fill="#0ACF83" />
+      </svg>
+    );
+  }
+
+  // VS Code
+  if (normalized.includes('vscode') || normalized.includes('visualstudiocode')) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17.5 3L8.5 11.2 4.5 8 3 9.2v5.6L4.5 16l4-3.2L17.5 21 21 19.3V4.7L17.5 3z" fill="#007ACC" />
+      </svg>
+    );
+  }
+
+  // Linux / VPS / Nginx / AWS / Cloudflare
+  if (
+    normalized.includes('vps') ||
+    normalized.includes('linux') ||
+    normalized.includes('nginx') ||
+    normalized.includes('aws') ||
+    normalized.includes('cloudflare')
+  ) {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="4" width="18" height="6" rx="2" fill="#F97316" fillOpacity="0.16" stroke="#F97316" strokeWidth="1.7" />
+        <rect x="3" y="14" width="18" height="6" rx="2" fill="#0EA5E9" fillOpacity="0.16" stroke="#0EA5E9" strokeWidth="1.7" />
+        <circle cx="7" cy="7" r="1.2" fill="#F97316" />
+        <circle cx="7" cy="17" r="1.2" fill="#0EA5E9" />
       </svg>
     );
   }

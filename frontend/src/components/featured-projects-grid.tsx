@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ProjectListItem } from '@/lib/types';
 import { isLocalImage } from '@/lib/is-local-image';
+import { useProjectLoading } from '@/components/project-loading-overlay';
 import { TechIcon } from '@/components/tech-icon';
 import { useLanguage, type Language } from '@/context/language-context';
-import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
-import { useProjectLoading } from '@/components/project-loading-overlay';
+import { getLocalizedProject, isPublicLiveUrl, getCaseStudyReportUrl, isRealWorldProject } from '@/lib/project-translations';
 
 interface FeaturedProjectsGridProps {
   projects: ProjectListItem[];
@@ -17,19 +17,18 @@ interface FeaturedProjectsGridProps {
 
 interface ProjectTiltCardProps {
   project: ProjectListItem;
-  categoryTag: string;
 }
 
-export const REAL_WORLD_PROJECT_SLUGS = [
-  'wedding-hien-huy',
-  'fashion-nail-morley',
-  'vk-digital-hub',
-  'examplatform-ai',
-];
-
-export function isRealWorldProject(slug: string): boolean {
-  return REAL_WORLD_PROJECT_SLUGS.includes(slug);
-}
+const FALLBACK_COVERS_BY_SLUG: Record<string, string> = {
+  'ticket-concert-agentic-rag': '/projects/ticket-concert-hero.png',
+  'colorbox-event-lighting': '/projects/colorbox-hero.png',
+  'fashion-nail-morley': '/projects/fashion-nail-hero-storefront.png',
+  'wedding-hien-huy': '/projects/wedding-hien-huy-hero.png',
+  'examplatform-ai': '/projects/exam-platform-hero-landing.png',
+  'vk-digital-hub': '/projects/vk-digital-hero.png',
+  'nh-huynh-portfolio': '/projects/portfolio-hero.png',
+  'rent-house-smart-management': '/projects/rent-house-hero.png',
+};
 
 /**
  * Format any timeline string into standard Month/Year (MM/YYYY) format
@@ -80,7 +79,7 @@ export function formatTimelineMonthYear(rawTimeline?: string, lang: Language = '
   });
 
   // Handle "Present" / "Now" / "Hiện tại"
-  const presentText = lang === 'vi' ? 'Hiện tại' : (lang === 'zh' ? '至今' : 'Present');
+  const presentText = lang === 'vi' ? 'Hiện tại' : 'Present';
   formatted = formatted.replace(/\b(present|now|hiện tại)\b/gi, presentText);
 
   // Normalize dash
@@ -89,11 +88,11 @@ export function formatTimelineMonthYear(rawTimeline?: string, lang: Language = '
   return formatted;
 }
 
-function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
+function ProjectTiltCard({ project }: ProjectTiltCardProps) {
   const { t, lang } = useLanguage();
-  const { showLoading } = useProjectLoading();
+  const showProjectLoading = useProjectLoading();
   const router = useRouter();
-  const isRealWorld = isRealWorldProject(project.slug);
+  const isRealWorld = isRealWorldProject(project.slug, project.projectType);
   const cardRef = useRef<HTMLDivElement>(null);
   const backlightRef = useRef<HTMLDivElement>(null);
   const ambientRef = useRef<HTMLDivElement>(null);
@@ -198,11 +197,13 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
     }
   };
 
-  const coverUrl = project.coverUrl || '/projects/ticket-concert-hero.png';
+  const coverUrl =
+    project.coverUrl?.trim() ||
+    (!project.translations && FALLBACK_COVERS_BY_SLUG[project.slug]);
   const glowColor = project.themeColor || '#2563EB';
   const localized = getLocalizedProject(project, lang);
-  const savedTimeline = lang === 'vi' ? undefined : project.translations?.[lang]?.timeline;
-  const formattedTimeline = savedTimeline || formatTimelineMonthYear(project.timeline, lang);
+  const reportUrl = getCaseStudyReportUrl(project.reportUrl);
+  const formattedTimeline = project.translations ? localized.timeline : formatTimelineMonthYear(project.timeline, lang);
   const displayTechs = project.technologies?.slice(0, 4) || [];
   const remainingCount = (project.technologies?.length || 0) - displayTechs.length;
 
@@ -218,7 +219,7 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
         // Allow clicking card background to navigate, but let all anchors and buttons handle their own clicks
         const target = e.target as HTMLElement;
         if (target.closest('a') || target.closest('button')) return;
-        showLoading(project.slug);
+        showProjectLoading();
         router.push(`/projects/${project.slug}`);
       }}
     >
@@ -236,17 +237,21 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
         href={`/projects/${project.slug}`}
         className="hh-card-image-box"
       >
-        <Image
-          src={coverUrl}
-          alt={localized.title}
-          width={720}
-          height={460}
-          sizes="(max-width: 640px) calc(100vw - 64px), (max-width: 820px) calc(100vw - 80px), (max-width: 1200px) 45vw, 550px"
-          className="hh-card-img"
-          loading="lazy"
-          decoding="async"
-          unoptimized={!isLocalImage(coverUrl)}
-        />
+        {coverUrl ? (
+          <Image
+            src={coverUrl}
+            alt={localized.title}
+            width={720}
+            height={460}
+            sizes="(max-width: 640px) calc(100vw - 64px), (max-width: 820px) calc(100vw - 80px), (max-width: 1200px) 45vw, 550px"
+            className="hh-card-img"
+            loading="lazy"
+            decoding="async"
+            unoptimized={!isLocalImage(coverUrl)}
+          />
+        ) : (
+          <span className="hh-card-cover-text">{localized.title}</span>
+        )}
         {/* CATEGORY / REAL-WORLD PILL ON IMAGE */}
         {isRealWorld ? (
           <span className="hh-card-cat-badge real-world" title={t('card.realWorldBadge')}>
@@ -255,17 +260,13 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
           </span>
         ) : (
           <span className="hh-card-cat-badge">
-            <span>{categoryTag}</span>
+            <span>{localized.category}</span>
           </span>
         )}
         {/* STATUS PILL ON TOP RIGHT */}
         <span className={`hh-card-status-badge ${project.status === 'Ongoing' ? 'ongoing' : 'completed'}`}>
           <span className="hh-status-dot-ping" />
-          <span>
-            {project.status === 'Ongoing'
-              ? (lang === 'vi' ? 'Đang phát triển' : (lang === 'zh' ? '进行中' : 'Ongoing'))
-              : (lang === 'vi' ? 'Hoàn thành' : (lang === 'zh' ? '已完成' : 'Completed'))}
-          </span>
+          <span>{localized.status}</span>
         </span>
       </Link>
 
@@ -329,7 +330,7 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
           </div>
         </div>
 
-        {/* 4. CÁC NÚT: XEM CHI TIẾT, XEM BÁO CÁO (GG DOCS) & XEM SẢN PHẨM */}
+        {/* 4. CÁC NÚT: XEM CHI TIẾT, XEM BÁO CÁO & XEM SẢN PHẨM */}
         <div className="hh-card-actions-row">
           <Link
             href={`/projects/${project.slug}`}
@@ -344,14 +345,14 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
             <span>{t('featured.viewDetails')}</span>
           </Link>
 
-          {(project.reportUrl || true) && (
+          {reportUrl && (
             <a
-              href={project.reportUrl || `https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?usp=sharing`}
+              href={reportUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hh-card-btn hh-btn-card-report"
               onClick={(e) => e.stopPropagation()}
-              title={lang === 'vi' ? 'Xem báo cáo đồ án trên Google Docs' : (lang === 'zh' ? '在 Google Docs 上查看项目报告' : 'View project report on Google Docs')}
+              title={lang === 'vi' ? 'Xem báo cáo dự án' : 'View project report'}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -369,7 +370,7 @@ function ProjectTiltCard({ project, categoryTag }: ProjectTiltCardProps) {
             </a>
           )}
 
-          {isPublicLiveUrl(project.liveUrl) && project.slug !== 'nh-huynh-portfolio' && (
+          {isPublicLiveUrl(project.liveUrl) && (
             <a
               href={project.liveUrl}
               target="_blank"
@@ -395,53 +396,27 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
   const { t, lang } = useLanguage();
   const [activeTab, setActiveTab] = useState('All');
 
-  const realWorldProjects = projects.filter((p) => isRealWorldProject(p.slug));
-  const academicProjects = projects.filter((p) => !isRealWorldProject(p.slug));
-
+  const inGroup = (project: ProjectListItem) => isRealWorldProject(project.slug, project.projectType);
+  const categories = (project: ProjectListItem) => [project.category, project.translations?.en?.category].join(' ');
+  const realWorldProjects = projects.filter(inGroup);
+  const academicProjects = projects.filter(project => !inGroup(project));
   const tabs = [
-    { id: 'All', label: t('filter.all') },
-    { id: 'RealWorld', label: `★ ${t('filter.realWorld')} (${realWorldProjects.length})` },
-    { id: 'Academic', label: t('filter.academic') },
-    { id: 'Web Application', label: t('filter.webApp') },
-    { id: 'Landing Page', label: t('filter.landing') },
-    { id: 'Ongoing', label: t('filter.ongoing') },
-  ];
+    { id: 'All', label: t('filter.all'), items: projects },
+    { id: 'RealWorld', label: '★ ' + t('filter.realWorld') + ' (' + realWorldProjects.length + ')', items: realWorldProjects },
+    { id: 'Academic', label: t('filter.academic'), items: academicProjects },
+    { id: 'Web Application', label: t('filter.webApp'), items: projects.filter(project =>
+      /application|ứng dụng|web|\bai\b|cms|platform|nền tảng/i.test(categories(project))) },
+    { id: 'Landing Page', label: t('filter.landing'), items: projects.filter(project =>
+      /landing|trang đích|marketing|tiếp thị/i.test(categories(project))) },
+    { id: 'Ongoing', label: t('filter.ongoing'), items: projects.filter(project => project.status === 'Ongoing') },
+  ].filter(tab => tab.items.length);
+  const current = tabs.find(tab => tab.id === activeTab) || tabs[0];
 
-  const filteredProjects = projects.filter((p) => {
-    if (activeTab === 'All') return true;
-    if (activeTab === 'RealWorld') {
-      return isRealWorldProject(p.slug);
-    }
-    if (activeTab === 'Academic') {
-      return !isRealWorldProject(p.slug);
-    }
-    if (activeTab === 'Web Application') {
-      return (
-        p.category.toLowerCase().includes('application') ||
-        p.category.toLowerCase().includes('ai') ||
-        p.category.toLowerCase().includes('cms') ||
-        p.slug.includes('wedding') ||
-        p.slug.includes('ticket-concert') ||
-        p.slug.includes('examplatform') ||
-        p.slug.includes('rent-house') ||
-        p.slug.includes('colorbox')
-      );
-    }
-    if (activeTab === 'Landing Page') {
-      return (
-        p.category.toLowerCase().includes('landing') ||
-        p.category.toLowerCase().includes('solution') ||
-        p.category.toLowerCase().includes('marketing') ||
-        p.slug.includes('wedding') ||
-        p.slug.includes('fashion-nail') ||
-        p.slug.includes('vk-digital')
-      );
-    }
-    if (activeTab === 'Ongoing') {
-      return p.status === 'Ongoing';
-    }
-    return true;
-  });
+  const grid = (items: ProjectListItem[]) => (
+    <div className="hh-projects-grid">
+      {items.map(project => <ProjectTiltCard key={project._id || project.slug} project={project} />)}
+    </div>
+  );
 
   return (
     <section id="projects" data-section="projects" className="hh-featured-projects-section">
@@ -460,106 +435,68 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
             {t('featured.subtitle')}
           </p>
 
-          {/* FILTER PILLS */}
-          <div className="hh-filter-pills-row" role="tablist">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`hh-filter-pill ${activeTab === tab.id ? 'active' : ''} ${tab.id === 'RealWorld' ? 'hh-pill-real-world' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                <span>{tab.label}</span>
-              </button>
-            ))}
-          </div>
+          {tabs.length > 1 && (
+            <div className="hh-filter-pills-row">
+              {tabs.map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={current.id === tab.id}
+                  className={`hh-filter-pill ${current.id === tab.id ? 'active' : ''} ${tab.id === 'RealWorld' ? 'hh-pill-real-world' : ''}`}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* IF 'ALL': RENDER SEGMENTED REAL-WORLD PROJECTS & ACADEMIC RESEARCH PROJECTS */}
-        {activeTab === 'All' ? (
+        {!current ? (
+          <p className="muted">{t('projects.emptyDesc')}</p>
+        ) : current.id !== 'All' ? grid(current.items) : (
           <div className="hh-projects-segmented-showcase">
-            {/* SUB-SECTION 1: DỰ ÁN THỰC TẾ (REAL-WORLD PROJECTS) */}
-            <div className="hh-project-category-block" id="real-world-projects">
-              <div className="hh-block-header">
-                <div className="hh-block-tag real-world">
-                  <span className="tag-star">★</span>
-                  <span>{t('featured.realWorld.eyebrow')}</span>
-                  <span className="hh-count-chip">{realWorldProjects.length} {lang === 'vi' ? 'dự án' : (lang === 'zh' ? '个项目' : 'projects')}</span>
+            {realWorldProjects.length > 0 && (
+              <div className="hh-project-category-block" id="real-world-projects">
+                <div className="hh-block-header">
+                  <div className="hh-block-tag real-world">
+                    <span className="tag-star">★</span>
+                    <span>{t('featured.realWorld.eyebrow')}</span>
+                    <span className="hh-count-chip">{realWorldProjects.length} {lang === 'vi' ? 'dự án' : 'projects'}</span>
+                  </div>
+                  <h3 className="hh-block-title">{t('featured.realWorld.title')}</h3>
+                  <p className="hh-block-desc">{t('featured.realWorld.desc')}</p>
                 </div>
-                <h3 className="hh-block-title">{t('featured.realWorld.title')}</h3>
-                <p className="hh-block-desc">{t('featured.realWorld.desc')}</p>
+                {grid(realWorldProjects)}
               </div>
-
-              <div className="hh-projects-grid">
-                {realWorldProjects.map((project) => {
-                  const categoryTag = project.category.includes('Landing') || project.category.includes('Client')
-                    ? t('filter.landing')
-                    : t('filter.webApp');
-
-                  return (
-                    <ProjectTiltCard
-                      key={project._id || project.slug}
-                      project={project}
-                      categoryTag={categoryTag}
-                    />
-                  );
-                })}
+            )}
+            {realWorldProjects.length > 0 && academicProjects.length > 0 && (
+              <div className="hh-projects-section-divider" aria-hidden="true">
+                <span className="divider-line" />
+                <span className="divider-badge">✦</span>
+                <span className="divider-line" />
               </div>
-            </div>
-
-            {/* DIVIDER ACCENT */}
-            <div className="hh-projects-section-divider" aria-hidden="true">
-              <span className="divider-line" />
-              <span className="divider-badge">✦</span>
-              <span className="divider-line" />
-            </div>
-
-            {/* SUB-SECTION 2: ĐỒ ÁN HỌC THUẬT & NGHIÊN CỨU AI (ACADEMIC & AI RESEARCH) */}
-            <div className="hh-project-category-block" id="academic-projects">
-              <div className="hh-block-header">
-                <div className="hh-block-tag academic">
-                  <span className="tag-icon">🎓</span>
-                  <span>{t('featured.academic.eyebrow')}</span>
+            )}
+            {academicProjects.length > 0 && (
+              <div className="hh-project-category-block" id="academic-projects">
+                <div className="hh-block-header">
+                  <div className="hh-block-tag academic">
+                    <span className="tag-icon">🎓</span>
+                    <span>{t('featured.academic.eyebrow')}</span>
+                  </div>
+                  <h3 className="hh-block-title">{t('featured.academic.title')}</h3>
+                  <p className="hh-block-desc">{t('featured.academic.desc')}</p>
                 </div>
-                <h3 className="hh-block-title">{t('featured.academic.title')}</h3>
-                <p className="hh-block-desc">{t('featured.academic.desc')}</p>
+                {grid(academicProjects)}
               </div>
-
-              <div className="hh-projects-grid">
-                {academicProjects.map((project) => {
-                  const categoryTag = project.category.includes('Landing') || project.category.includes('Client')
-                    ? t('filter.landing')
-                    : t('filter.webApp');
-
-                  return (
-                    <ProjectTiltCard
-                      key={project._id || project.slug}
-                      project={project}
-                      categoryTag={categoryTag}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* FILTERED GRID WHEN A SPECIFIC TAB IS ACTIVE */
-          <div className="hh-projects-grid">
-            {filteredProjects.map((project) => {
-              const categoryTag = project.category.includes('Landing') || project.category.includes('Client')
-                ? t('filter.landing')
-                : t('filter.webApp');
-
-              return (
-                <ProjectTiltCard
-                  key={project._id || project.slug}
-                  project={project}
-                  categoryTag={categoryTag}
-                />
-              );
-            })}
+            )}
           </div>
         )}
+        <div className="hh-projects-index-link">
+          <Link href="/projects" className="hh-btn-secondary">
+            <span>{lang === 'vi' ? 'Xem tất cả dự án' : 'View all projects'} →</span>
+          </Link>
+        </div>
       </div>
     </section>
   );

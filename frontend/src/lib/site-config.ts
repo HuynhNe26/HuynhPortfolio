@@ -1,6 +1,5 @@
 /**
- * Centralized SEO & Brand Configuration for Nguyễn Hoàng Huynh Portfolio
- * Optimized for Google Knowledge Graph, Search Engine Dominance, and Social Share Previews
+ * Public identity and metadata shared by the portfolio pages.
  */
 
 export function getSiteUrl(): string {
@@ -35,21 +34,19 @@ export const siteConfig = {
     'HuynhNe26',
     'NH HUYNH',
     'Hoàng Huynh',
-    'Nguyen Hoang Huynh Developer',
     'Huynh Nguyễn',
-    '阮黄兄',
   ],
-  title: 'Nguyễn Hoàng Huynh — Full-Stack Web Developer & Software Engineer | Portfolio',
+  title: 'Nguyễn Hoàng Huynh | Lập trình viên Full-Stack',
   shortTitle: 'NH HUYNH | Full-Stack Web Developer',
   headline: 'Full-Stack Web Developer & AI Agentic RAG Engineer',
   description:
-    'Hồ sơ kỹ thuật và portfolio chính thức của Nguyễn Hoàng Huynh — Sinh viên Công nghệ thông tin Học viện Hàng không Việt Nam (VAA), Full-Stack Web Developer chuyên sâu Next.js 16, React 19, TypeScript, Node.js, AI Agentic RAG và PostgreSQL (Neon).',
+    'Nguyễn Hoàng Huynh — Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam, Lập trình viên Web Full-Stack đam mê công nghệ, cầu tiến học hỏi và xây dựng sản phẩm phần mềm đúng quy trình với trách nhiệm cao.',
   descriptionEn:
-    'Official portfolio of Nguyen Hoang Huynh — Information Technology student at Vietnam Aviation Academy (VAA), Full-Stack Web Developer specializing in Next.js 16, React 19, TypeScript, Node.js, Agentic RAG AI systems, and PostgreSQL (Neon).',
+    'Nguyen Hoang Huynh — Information Technology graduate from Vietnam Aviation Academy and Full-Stack Web Developer driven by continuous learning, disciplined engineering processes, and high product ownership.',
   url: getSiteUrl(),
   ogImage: '/og-image.png',
   locale: 'vi_VN',
-  alternateLocales: ['en_US', 'zh_CN'],
+  alternateLocales: ['en_US'],
   author: {
     name: 'Nguyễn Hoàng Huynh',
     asciiName: 'Nguyen Hoang Huynh',
