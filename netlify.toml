@@ -13,6 +13,9 @@
   NODE_VERSION = "22"
   # Disable Next.js telemetry for faster CI builds
   NEXT_TELEMETRY_DISABLED = "1"
+  # Omit public non-secret config env vars from Netlify secrets scanning
+  # (Real secrets like DATABASE_URL, RESEND_API_KEY, ADMIN_PASSWORD remain fully scanned)
+  SECRETS_SCAN_OMIT_KEYS = "APP_URL,NEXT_PUBLIC_SITE_URL,CONTACT_TO,CONTACT_FROM,ADMIN_EMAIL"
 
 # Netlify Next.js Runtime plugin (supports Next.js App Router, SSR & API routes)
 [[plugins]]

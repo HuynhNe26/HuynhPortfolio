@@ -206,7 +206,9 @@ export async function initializeSchema(activePool: Pool): Promise<void> {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    ALTER TABLE profiles ADD COLUMN IF NOT EXISTS hidden_skills JSONB NOT NULL DEFAULT '[]'::jsonb;
+    ALTER TABLE profiles
+      ADD COLUMN IF NOT EXISTS hidden_skills JSONB NOT NULL DEFAULT '[]'::jsonb,
+      ADD COLUMN IF NOT EXISTS translations JSONB NOT NULL DEFAULT '{}'::jsonb;
 
     CREATE TABLE IF NOT EXISTS portfolio_migrations (
       name TEXT PRIMARY KEY,
@@ -295,6 +297,15 @@ export async function initializeSchema(activePool: Pool): Promise<void> {
       public_visibility BOOLEAN NOT NULL DEFAULT true,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+
+    CREATE TABLE IF NOT EXISTS site_visits (
+      visitor_key VARCHAR(64) PRIMARY KEY,
+      first_path VARCHAR(255) NOT NULL DEFAULT '/',
+      visit_date DATE NOT NULL DEFAULT CURRENT_DATE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_site_visits_date ON site_visits(visit_date);
   `);
 
   // Apply once, including on existing databases. Later restarts must respect deletions.

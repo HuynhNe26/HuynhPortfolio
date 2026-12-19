@@ -24,7 +24,7 @@ function publicFallback(path: string[]) {
 
 async function proxy(request: Request, context: { params: Promise<{ path: string[]; }>; }) {
   const { path } = await context.params;
-  const allowed = ['auth', 'admin', 'contact', 'projects', 'profile', 'health', 'media', 'settings'];
+  const allowed = ['auth', 'admin', 'contact', 'projects', 'profile', 'health', 'media', 'settings', 'visits'];
 
   if (!allowed.includes(path[0]) || path.some((part) => !/^[a-zA-Z0-9-]+$/.test(part))) {
     return Response.json({

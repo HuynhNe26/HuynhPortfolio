@@ -51,12 +51,13 @@ function mapProfileRow(row: QueryResultRow): Profile {
     headline: row.headline || '',
     introduction: row.introduction || '',
     biography: row.biography || '',
-    dateOfBirth: row.date_of_birth || undefined,
-    hometown: row.hometown || undefined,
-    email: row.email || undefined,
-    phone: row.phone || undefined,
-    location: row.location || undefined,
-    availability: row.availability || undefined,
+    dateOfBirth: row.date_of_birth ?? undefined,
+    hometown: row.hometown ?? undefined,
+    email: row.email ?? undefined,
+    phone: row.phone ?? undefined,
+    location: row.location ?? undefined,
+    availability: row.availability ?? undefined,
+    translations: row.translations?.en ? { en: row.translations.en } : undefined,
     hiddenSkills: Array.isArray(row.hidden_skills) ? row.hidden_skills : [],
     skills: Array.isArray(row.skills) ? row.skills : [],
     skillsCategorized: typeof row.skills_categorized === 'object' && row.skills_categorized !== null ? row.skills_categorized : undefined,
@@ -132,6 +133,10 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
       // Public cookie-less contact endpoint: only block explicit cross-site browser CSRF requests
       if (rawSecFetchSite === 'cross-site') {
         throw new HttpError(403, 'Yêu cầu gửi liên hệ từ nguồn bên ngoài không hợp lệ.');
+      }
+    } else if (path === '/api/visits' && method === 'POST') {
+      if (rawSecFetchSite === 'cross-site') {
+        throw new HttpError(403, 'Invalid cross-site visit request.');
       }
     } else {
       const rawOrigin = typeof request.headers.origin === 'string' ? request.headers.origin : undefined;
@@ -239,18 +244,25 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
           projects: 5,
           messages: 0,
           unread: 0,
+          visits: 0,
+          todayVisits: 0,
         });
         return;
       }
-      const [pRes, mRes, uRes] = await Promise.all([
+      const [pRes, mRes, uRes, vRes] = await Promise.all([
         query('SELECT COUNT(*) as count FROM projects'),
         query('SELECT COUNT(*) as count FROM messages'),
         query("SELECT COUNT(*) as count FROM messages WHERE status = 'unread'"),
+        query("SELECT COUNT(*) as total, COUNT(*) FILTER (WHERE visit_date = CURRENT_DATE) as today FROM site_visits").catch(() => ({
+          rows: [{ total: 0, today: 0 }],
+        })),
       ]);
       json(response, 200, {
         projects: Number(pRes.rows[0]?.count || 0),
         messages: Number(mRes.rows[0]?.count || 0),
         unread: Number(uRes.rows[0]?.count || 0),
+        visits: Number(vRes.rows[0]?.total || 0),
+        todayVisits: Number(vRes.rows[0]?.today || 0),
       });
       return;
     }
@@ -324,7 +336,9 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
 
       if (method === 'PUT' || method === 'PATCH') {
         const body = await readBody(request);
-        const input = method === 'PATCH' ? profileSchema.partial().strict().parse(body) : profileSchema.parse(body);
+        const { translations, ...input } = method === 'PATCH'
+          ? profileSchema.partial().strict().parse(body)
+          : profileSchema.parse(body);
         // Use only schema-approved columns so one editor cannot overwrite other profile sections.
         const values: unknown[] = [];
         const updates = Object.entries(input).map(([key, value]) => {
@@ -333,6 +347,14 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
           values.push(jsonField ? JSON.stringify(value) : value);
           return column + ' = $' + values.length + (jsonField ? '::jsonb' : '');
         });
+        if (translations?.en && Object.keys(translations.en).length) {
+          // Merge only the supplied English fields in the same atomic update.
+          values.push(JSON.stringify(translations.en));
+          updates.push(`translations = jsonb_set(
+            COALESCE(translations, '{}'::jsonb), '{en}',
+            COALESCE(translations -> 'en', '{}'::jsonb) || $${values.length}::jsonb
+          )`);
+        }
         if (!updates.length) throw new HttpError(400, 'Chưa có thông tin cần cập nhật.');
         const result = await query(
           "UPDATE profiles SET " + updates.join(', ') + ", updated_at = NOW() WHERE id = 'owner'",
@@ -529,6 +551,44 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
     return;
   }
 
+  if (path === '/api/visits' && method === 'POST') {
+    if (!isDatabaseConfigured()) {
+      json(response, 200, { counted: false });
+      return;
+    }
+
+    // Never count visits from logged-in admins browsing or previewing the site
+    const adminTok = sessionToken(request);
+    if (adminTok) {
+      const activeAdmin = await fastQuery(
+        'SELECT 1 FROM sessions WHERE token_hash = $1 AND expires_at > NOW() LIMIT 1',
+        [digest(adminTok)]
+      ).catch(() => ({ rows: [] }));
+      if (activeAdmin.rows.length > 0) {
+        json(response, 200, { counted: false });
+        return;
+      }
+    }
+
+    const input = z
+      .object({
+        visitId: z.string().trim().min(8).max(64),
+        path: z.string().trim().max(255).optional(),
+      })
+      .parse(await readBody(request));
+
+    const firstPath = input.path && input.path.startsWith('/') && !input.path.startsWith('/admin')
+      ? input.path
+      : '/';
+
+    const inserted = await fastQuery(
+      'INSERT INTO site_visits (visitor_key, first_path) VALUES ($1, $2) ON CONFLICT (visitor_key) DO NOTHING RETURNING visitor_key',
+      [input.visitId, firstPath]
+    );
+    json(response, 200, { counted: (inserted.rowCount ?? 0) > 0 });
+    return;
+  }
+
   if (path === '/api/contact' && method === 'POST') {
     const body = await readBody(request);
     if (z.object({ website: z.string().trim().min(1) }).safeParse(body).success) {
@@ -655,6 +715,125 @@ async function route(request: BackendRequest, response: BackendResponse): Promis
           await fastQuery("UPDATE messages SET delivery = 'sent' WHERE id = $1", [messageId])
             .catch(() => console.error('Cannot record sent notification for message', messageId));
         }
+
+        // Send bilingual auto-reply confirmation email to the visitor
+        const rawPhone = (input.phone || input.phoneNumber || '').trim();
+        const displayPhone = rawPhone || 'Không cung cấp / Not provided';
+        const safePhone = escapeHtml(displayPhone);
+        const autoReplyText = [
+          `Xin chào ${input.name},`,
+          '',
+          'Cảm ơn bạn đã dành thời gian ghé thăm portfolio của tôi và gửi lời nhắn. Tôi rất trân trọng sự quan tâm của bạn cũng như cơ hội được kết nối và hợp tác cùng bạn.',
+          '',
+          'Tôi đã nhận được thông tin liên hệ của bạn và sẽ phản hồi trong thời gian sớm nhất.',
+          '',
+          `Dear ${input.name},`,
+          '',
+          'Thank you for taking the time to visit my portfolio and reach out to me. I truly appreciate your interest and the opportunity to connect and collaborate with you.',
+          '',
+          'I have successfully received your contact information and will get back to you as soon as possible.',
+          '',
+          '---',
+          '',
+          'THÔNG TIN LIÊN HỆ | CONTACT INFORMATION',
+          '',
+          `- Họ và tên (Full Name): ${input.name}`,
+          `- Email: ${input.email}`,
+          `- Số điện thoại (Phone Number): ${displayPhone}`,
+          `- Lời nhắn (Message): ${input.message}`,
+          '',
+          '---',
+          '',
+          'Một lần nữa, cảm ơn bạn đã liên hệ. Rất mong được kết nối và trao đổi cùng bạn!',
+          '',
+          'Thank you once again for reaching out. I look forward to connecting and speaking with you!',
+          '',
+          'Trân trọng | Best regards,',
+          'Nguyen Hoang Huynh',
+          'Portfolio & Personal Website',
+          '',
+          '---',
+          '',
+          'Đây là email được gửi tự động từ hệ thống. Vui lòng không phản hồi email này.',
+          '',
+          'This is an automatically generated email. Please do not reply to this email.',
+        ].join('\n');
+
+        const autoReplyHtml = `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 620px; margin: 0 auto; padding: 24px; background: #f8fafc; color: #0f172a; line-height: 1.65;">
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 30px;">
+              <p style="margin: 0 0 12px; font-size: 15px;">Xin chào <strong>${safeName}</strong>,</p>
+              <p style="margin: 0 0 12px; font-size: 14.5px; color: #334155;">
+                Cảm ơn bạn đã dành thời gian ghé thăm portfolio của tôi và gửi lời nhắn. Tôi rất trân trọng sự quan tâm của bạn cũng như cơ hội được kết nối và hợp tác cùng bạn.
+              </p>
+              <p style="margin: 0 0 20px; font-size: 14.5px; color: #334155;">
+                Tôi đã nhận được thông tin liên hệ của bạn và sẽ phản hồi trong thời gian sớm nhất.
+              </p>
+
+              <p style="margin: 0 0 12px; font-size: 15px;">Dear <strong>${safeName}</strong>,</p>
+              <p style="margin: 0 0 12px; font-size: 14.5px; color: #334155;">
+                Thank you for taking the time to visit my portfolio and reach out to me. I truly appreciate your interest and the opportunity to connect and collaborate with you.
+              </p>
+              <p style="margin: 0 0 22px; font-size: 14.5px; color: #334155;">
+                I have successfully received your contact information and will get back to you as soon as possible.
+              </p>
+
+              <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0;" />
+
+              <p style="margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: #0f172a;">
+                THÔNG TIN LIÊN HỆ | CONTACT INFORMATION
+              </p>
+              <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; font-size: 14px; color: #1e293b;">
+                <p style="margin: 0 0 8px;"><strong>• Họ và tên (Full Name):</strong> ${safeName}</p>
+                <p style="margin: 0 0 8px;"><strong>• Email:</strong> ${safeEmail}</p>
+                <p style="margin: 0 0 8px;"><strong>• Số điện thoại (Phone Number):</strong> ${safePhone}</p>
+                <p style="margin: 0;"><strong>• Lời nhắn (Message):</strong><br/>${safeMsgHtml}</p>
+              </div>
+
+              <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0;" />
+
+              <p style="margin: 0 0 8px; font-size: 14.5px; color: #334155;">
+                Một lần nữa, cảm ơn bạn đã liên hệ. Rất mong được kết nối và trao đổi cùng bạn!
+              </p>
+              <p style="margin: 0 0 18px; font-size: 14.5px; color: #334155;">
+                Thank you once again for reaching out. I look forward to connecting and speaking with you!
+              </p>
+
+              <p style="margin: 0; font-size: 14px; color: #0f172a;">
+                Trân trọng | Best regards,<br/>
+                <strong>Nguyen Hoang Huynh</strong><br/>
+                <span style="color: #64748b;">Portfolio &amp; Personal Website</span>
+              </p>
+
+              <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0 16px;" />
+
+              <p style="margin: 0 0 4px; font-size: 12px; color: #64748b;">
+                Đây là email được gửi tự động từ hệ thống. Vui lòng không phản hồi email này.
+              </p>
+              <p style="margin: 0; font-size: 12px; color: #64748b;">
+                This is an automatically generated email. Please do not reply to this email.
+              </p>
+            </div>
+          </div>
+        `;
+
+        await resend.emails
+          .send(
+            {
+              from: contactFrom,
+              to: input.email,
+              subject: 'Cảm ơn bạn đã liên hệ | Thank you for reaching out — Nguyen Hoang Huynh',
+              text: autoReplyText,
+              html: autoReplyHtml,
+            },
+            {
+              ...(messageId ? { idempotencyKey: `msg-autoreply-${messageId}` } : {}),
+              signal: AbortSignal.timeout(8000),
+            }
+          )
+          .catch((autoErr) => {
+            console.error('Resend auto-reply warning:', autoErr instanceof Error ? autoErr.message : autoErr);
+          });
       } catch (emailErr) {
         console.error('Resend notification error:', emailErr instanceof Error ? emailErr.message : emailErr);
         if (savedToDb && messageId !== null) {

@@ -44,6 +44,13 @@ export default async function Dashboard() {
     // Fallback
   }
 
+  let dashboardCounts = { projects: projects.length, messages: 0, unread: 0, visits: 0, todayVisits: 0 };
+  try {
+    dashboardCounts = await api<typeof dashboardCounts>('/admin/dashboard', true);
+  } catch {
+    // Fallback
+  }
+
   let messages: Message[] = [];
   try {
     messages = await api<Message[]>('/admin/messages', true);
@@ -57,13 +64,6 @@ export default async function Dashboard() {
   } catch {
     // Fallback
   }
-
-  const allSkills = Object.values(profile.skillsCategorized || {}).reduce(
-    (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
-    0
-  );
-  const hiddenCount = profile.hiddenSkills?.length || 0;
-  const visibleSkills = Math.max(0, allSkills - hiddenCount);
 
   const publishedProjects = projects.filter((p) => p.published).length;
   const draftProjects = projects.length - publishedProjects;
@@ -80,12 +80,14 @@ export default async function Dashboard() {
       extra: draftProjects > 0 ? `${publishedProjects} công khai · ${draftProjects} nháp` : `${publishedProjects} đang công khai`,
     },
     {
-      label: 'Kỹ năng & Icon',
-      value: visibleSkills,
-      href: '/admin/skills',
-      icon: 'skills' as const,
+      label: 'Lượt xem trang web',
+      value: dashboardCounts.visits,
+      href: '/admin',
+      icon: 'views' as const,
       tone: 'violet',
-      extra: hiddenCount > 0 ? `${hiddenCount} kỹ năng đang ẩn` : 'Hiển thị toàn bộ',
+      extra: dashboardCounts.todayVisits > 0
+        ? `+${dashboardCounts.todayVisits} hôm nay`
+        : 'Không tính reload & Admin',
     },
     {
       label: 'Học vấn & Chứng chỉ',

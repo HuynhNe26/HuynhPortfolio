@@ -158,7 +158,7 @@ export const categorizedSkillsSchema = z.object({
   tools: z.array(text(1, 50)),
 });
 
-export const profileSchema = z.object({
+const localizedProfileSchema = z.object({
   name: text(2, 100),
   title: text(2, 120).optional(),
   headline: text(5, 200),
@@ -166,17 +166,23 @@ export const profileSchema = z.object({
   biography: text(20, 6000),
   dateOfBirth: text(0, 50).optional(),
   hometown: text(0, 100).optional(),
-  email: z.string().email().max(254).or(z.literal('')).optional(),
-  phone: text(0, 50).optional(),
   location: text(0, 100).optional(),
   availability: text(0, 150).optional(),
+  resumeUrl: safeUrl.optional(),
+});
+
+export const profileSchema = localizedProfileSchema.extend({
+  translations: z.object({
+    en: localizedProfileSchema.partial().strict().optional(),
+  }).strict().optional(),
+  email: z.string().email().max(254).or(z.literal('')).optional(),
+  phone: text(0, 50).optional(),
   skills: z.array(text(1, 50)).max(300),
   hiddenSkills: z.array(text(1, 50)).max(300).optional(),
   skillsCategorized: categorizedSkillsSchema.optional(),
   education: z.array(educationItemSchema).optional(),
   certificates: z.array(certificateItemSchema).optional(),
   avatarUrl: safeUrl.optional(),
-  resumeUrl: safeUrl.optional(),
   githubUrl: safeUrl.optional(),
   linkedinUrl: safeUrl.optional(),
 });
@@ -189,6 +195,8 @@ export const loginSchema = z.object({
 export const contactSchema = z.object({
   name: text(1, 100),
   email: z.string().trim().email('Địa chỉ email chưa đúng định dạng.').max(254),
+  phone: text(0, 50).optional(),
+  phoneNumber: text(0, 50).optional(),
   message: text(1, 5000),
   website: z.string().trim().max(0).optional(),
   _gotcha_fax: z.string().max(500).optional(),

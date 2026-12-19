@@ -4,7 +4,7 @@ import { Footer } from '@/components/footer';
 import { FooterRevealWrapper } from '@/components/footer-reveal-wrapper';
 import { Header } from '@/components/header';
 import { ProjectLoadingProvider } from '@/components/project-loading-overlay';
-import { ScrollRevealProvider } from '@/components/scroll-reveal-provider';
+import { VisitTracker } from '@/components/visit-tracker';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -26,8 +26,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <FooterRevealWrapper footer={<Footer profile={profile} />}>
       <ProjectLoadingProvider>
-        <ScrollRevealProvider />
-        <Header name={profile.name} />
+        <VisitTracker />
+        <Header name={profile.name} englishName={profile.translations?.en?.name} />
         {children}
       </ProjectLoadingProvider>
     </FooterRevealWrapper>
