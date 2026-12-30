@@ -30,6 +30,7 @@ export interface CategorizedSkills {
 
 export interface Profile {
   name: string;
+  translations?: { en?: Partial<ProfileCopy> };
   title: string;
   headline: string;
   introduction: string;
@@ -50,6 +51,11 @@ export interface Profile {
   githubUrl?: string;
   linkedinUrl?: string;
 }
+
+export type ProfileCopy = Required<Pick<Profile,
+  'name' | 'title' | 'headline' | 'introduction' | 'biography' |
+  'dateOfBirth' | 'hometown' | 'location' | 'availability' | 'resumeUrl'
+>>;
 
 export interface ScreenshotItem {
   url: string;
@@ -122,6 +128,8 @@ export interface Project {
   featured: boolean;
   published: boolean;
   underConstruction?: boolean;
+  comingSoon?: boolean;
+  detailEnabled?: boolean;
   order?: number;
   problem: string;
   approach: string;
@@ -312,7 +320,7 @@ export const defaultProfile: Profile = {
   introduction:
     'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam. Dù chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi mang theo niềm đam mê lớn với ngành IT, tinh thần luôn sẵn sàng học hỏi, chủ động trau dồi kỹ năng và cam kết xây dựng từng sản phẩm chỉn chu, đúng quy trình với tinh thần trách nhiệm cao nhất.',
   biography:
-    'Tôi đã tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1/4.0). Xuất phát điểm là người mới ra trường chưa có kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi chọn cách tự rèn luyện năng lực cốt lõi qua việc trực tiếp thiết kế và hoàn thiện trọn vẹn nhiều dự án web từ phân tích bài toán, xây dựng cơ sở dữ liệu, phát triển Backend – Frontend đến kiểm thử và triển khai thực tế.\n\nVới tôi, niềm đam mê dành cho ngành IT luôn đi cùng sự cầu thị và kỷ luật nghề nghiệp. Tôi luôn sẵn sàng lắng nghe, không ngừng học hỏi để trau dồi kỹ năng, nâng cao kiến thức chuyên môn nhằm tạo ra các sản phẩm phần mềm bám sát quy trình chuẩn mực, dễ bảo trì và đặt tinh thần trách nhiệm lên hàng đầu.',
+    'Tôi đã tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1/4.0). Định hướng phát triển của tôi là không ngừng học hỏi, chủ động tìm tòi những công nghệ và cách làm mới mẻ, đồng thời luôn giữ tinh thần cầu thị và trách nhiệm cao nhất với từng đầu việc được giao.\n\nDù chưa có nhiều năm kinh nghiệm làm việc thực tế tại doanh nghiệp, tôi bù đắp bằng sự tập trung, thái độ luôn lắng nghe thấu đáo và nỗ lực tìm ra những giải pháp tối ưu, thiết thực nhất cho khách hàng cũng như đội ngũ. Với mỗi sản phẩm xây dựng, tôi luôn ưu tiên quy trình rõ ràng, mã nguồn sạch sẽ và trải nghiệm sử dụng mượt mà.',
   dateOfBirth: '26/08/2005',
   hometown: 'Đồng Nai, Việt Nam',
   email: 'nguyenhoanghuynh.vn@gmail.com',
@@ -334,9 +342,9 @@ export const defaultProfile: Profile = {
   skillsCategorized: {
     frontend: ['React.js', 'Next.js', 'Vite', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'HTML5 / CSS3'],
     backend: ['Node.js', 'Express.js', 'REST APIs', 'WebSocket', 'Authentication (JWT / Session)'],
-    databases: ['MongoDB Atlas', 'PostgreSQL (Neon)', 'Redis'],
+    databases: ['MongoDB Atlas', 'PostgreSQL (Neon)'],
     apis: ['Resend API', 'Cloudinary', 'MoMo API', 'Gemini API', 'LangChain.js', 'Make Automation'],
-    tools: ['Git', 'GitHub', 'Vercel', 'Docker', 'Postman'],
+    tools: ['Git', 'GitHub', 'Vercel', 'Netlify', 'Render', 'Postman'],
   },
   education: [
     {
@@ -376,7 +384,7 @@ export const defaultProjects: Project[] = [
     role: 'Full-Stack Developer',
     teamSize: 3,
     timeline: 'August 2025 – April 2026',
-    status: 'Completed',
+    status: 'Ongoing',
     year: 2026,
     technologies: [
       'React.js',
@@ -720,7 +728,7 @@ export const defaultProjects: Project[] = [
     role: 'Lead Full-Stack Developer',
     teamSize: 2,
     timeline: 'October 2025 – October 2026',
-    status: 'Completed',
+    status: 'Ongoing',
     year: 2026,
     technologies: [
       'React 18',
@@ -2052,7 +2060,7 @@ export const defaultProjects: Project[] = [
     themeBg: '#F0F9FF',
     coverUrl: '/projects/rent-house-hero.png',
     liveUrl: 'https://nhatrothanhtam.netlify.app',
-    sourceUrl: 'https://github.com/HuynhNe26/rent_house',
+    sourceUrl: '',
     featured: true,
     published: true,
     order: 7,
@@ -2512,6 +2520,267 @@ export const defaultProjects: Project[] = [
     },
     createdAt: '2026-11-15T00:00:00.000Z',
     updatedAt: '2026-12-02T00:00:00.000Z',
+  },
+  {
+    _id: 'default-multi-event-digital-invitation',
+    title: 'Hệ thống Thiệp Mời Điện Tử Đa Sự Kiện',
+    tagline:
+      'Nền tảng tạo và quản trị thiệp mời điện tử cá nhân hóa tên khách mời cho cưới hỏi, hội nghị, khai trương và sự kiện.',
+    slug: 'multi-event-digital-invitation',
+    summary:
+      'Hệ thống thiệp mời điện tử đa sự kiện cho phép cá nhân hóa tên từng khách mời với hiệu ứng mở phong bì dấu sáp, đồng hồ đếm ngược, bản đồ chỉ đường, mã QR xác nhận tham dự (RSVP) và trang quản trị tạo thiệp hàng loạt, xuất báo cáo Excel.',
+    category: 'Nền tảng Thiệp mời & Sự kiện',
+    projectType: 'real',
+    role: 'Lập trình viên Full-Stack',
+    teamSize: 1,
+    timeline: 'Dự kiến 25/12/2026',
+    status: 'Ongoing',
+    year: 2026,
+    technologies: ['Next.js', 'TypeScript', 'Node.js', 'PostgreSQL (Neon)', 'Tailwind CSS', 'QR Code'],
+    themeColor: '#047857',
+    themeBg: '#ECFDF5',
+    coverUrl: '/images/reference-invitation-home.png',
+    liveUrl: '',
+    sourceUrl: '',
+    reportUrl: '',
+    featured: true,
+    published: true,
+    comingSoon: true,
+    underConstruction: false,
+    detailEnabled: false,
+    order: 6,
+    problem:
+      'Các đơn vị tổ chức sự kiện và gia đình thường mất nhiều thời gian thiết kế thiệp rời rạc, khó cá nhân hóa tên từng khách mời và không theo dõi được danh sách xác nhận tham dự tập trung.',
+    approach:
+      'Xây dựng nền tảng thiệp mời điện tử đa sự kiện hỗ trợ mở phong bì dấu sáp tương tác, liên kết cá nhân hóa theo từng khách mời, mã QR xác nhận RSVP và bảng quản trị tạo thiệp hàng loạt kèm xuất báo cáo Excel.',
+    outcome:
+      'Sản phẩm đang trong giai đoạn hoàn thiện cuối cùng và dự kiến chính thức ra mắt vào ngày 25/12/2026.',
+    features: [],
+    gallery: [],
+    chapters: [],
+    translations: {
+      en: {
+        title: 'Multi-Event Digital Invitation Platform',
+        tagline:
+          'Personalized digital invitation platform with interactive wax-sealed envelopes, RSVP QR codes, and bulk event administration.',
+        summary:
+          'A multi-event digital invitation system featuring personalized guest links, interactive wax-sealed envelope animations, countdown timers, Google Maps & RSVP QR check-in codes, bulk QR card export, and Excel attendance reports.',
+        category: 'Digital Invitation & Events Platform',
+        role: 'Full-Stack Developer',
+        timeline: 'Expected Dec 25, 2026',
+        problem:
+          'Event hosts and organizers often struggle with fragmented static invitations, manual guest personalization, and scattered attendance tracking.',
+        approach:
+          'Engineered a unified multi-event invitation platform with wax-sealed envelope reveals, personalized guest URLs, QR-based RSVP check-ins, bulk invitation creation, and Excel reporting.',
+        outcome:
+          'Currently in final pre-launch polish — officially launching on December 25, 2026.',
+      },
+    },
+    createdAt: '2026-12-21T00:00:00.000Z',
+    updatedAt: '2026-12-21T00:00:00.000Z',
+  },
+  {
+    _id: 'default-weddingday-luke-khoi',
+    title: 'Wedding Day (Luke & Khôi) — Nền Tảng Website Thiệp Cưới Song Ngữ & Hệ Quản Trị CMS Đa Trang',
+    tagline:
+      'Website thiệp cưới song ngữ Việt – Anh phong cách tranh màu nước Ireland × Việt Nam kết hợp hệ quản trị CMS 16 mô-đun, tùy biến giao diện trực tiếp và xác nhận RSVP thông minh.',
+    slug: 'weddingday-luke-khoi',
+    summary:
+      'Nền tảng website thiệp cưới song ngữ (Việt / Anh) cho sự kiện tại Marina Bay Resort & Spa với minh họa tranh màu nước Ireland × Việt Nam, hiệu ứng vẽ nét calligraphy mở màn và cuộn zoom khung thiệp điện ảnh. Tích hợp đầy đủ 7 trang khách mời cùng hệ quản trị Admin CMS 16 mô-đun cho phép tùy biến giao diện trực tiếp, quản lý thiệp cá nhân hóa theo token, xác nhận RSVP, nhạc nền, Cloudinary và sao lưu dữ liệu.',
+    category: 'Nền tảng Thiệp cưới & CMS Thực tế',
+    projectType: 'real',
+    role: 'Lập trình viên Full-Stack',
+    teamSize: 1,
+    timeline: '11/2026 – 12/2026',
+    status: 'Completed',
+    year: 2026,
+    technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Tiptap CMS', 'Node.js', 'PostgreSQL (Neon)', 'Cloudinary', 'Netlify'],
+    themeColor: '#F4A698',
+    themeBg: '#FFF6F4',
+    coverUrl: '/projects/weddingday-demo-showcase.png',
+    liveUrl: 'https://weddingday-demo.netlify.app/',
+    sourceUrl: '',
+    reportUrl: '',
+    featured: true,
+    published: true,
+    comingSoon: false,
+    underConstruction: false,
+    detailEnabled: false,
+    order: 2,
+    storytellingStyle: 'cinematic-scroll',
+    problem:
+      'Các lễ cưới điểm đến (Destination Wedding) đón khách quốc tế cần một nền tảng song ngữ đồng bộ để truyền tải lịch trình, Dress Code, gợi ý khách sạn, bản đồ và thu thập RSVP (lưu trú, xe đưa đón, dị ứng thực phẩm).',
+    approach:
+      'Xây dựng kiến trúc Full-Stack kết hợp tranh màu nước tương tác, hiệu ứng scroll-zoom với Framer Motion và hệ quản trị CMS 16 mô-đun hỗ trợ Tiptap Rich Text, Live Theme Studio, thiệp cá nhân hóa theo token và sao lưu dữ liệu.',
+    outcome:
+      'Vận hành trực tuyến mượt mà trên Netlify cho khách mời trong nước lẫn quốc tế, giúp tự cập nhật nội dung và theo dõi RSVP – lưu trú – xe đưa đón theo thời gian thực.',
+    features: [
+      {
+        id: 'feat-wd-01',
+        title: 'Tranh Màu Nước Tương Tác, Scroll-Zoom & Song Ngữ Việt – Anh',
+        description: 'Hiệu ứng vẽ nét calligraphy SVG mở màn, cuộn thu phóng khung thiệp điện ảnh, nhạc nền và chuyển đổi song ngữ VI/EN.',
+        category: 'Editorial Motion & i18n',
+        screenshotUrl: '/projects/weddingday-demo-showcase.png',
+        screenshotAlt: 'Watercolor Scroll-Zoom Hero',
+      },
+      {
+        id: 'feat-wd-02',
+        title: 'Hệ Sinh Thái 7 Trang Khách Mời & RSVP Cá Nhân Hóa Theo Token',
+        description: 'Đầy đủ đồng hồ đếm ngược, Google Calendar, Dress Code, Google Maps đặt phòng và RSVP ghi nhận xe đưa đón, phòng ở, dị ứng thực phẩm.',
+        category: 'Guest Experience & RSVP',
+        screenshotUrl: '/projects/weddingday-demo-rsvp.png',
+        screenshotAlt: 'Bilingual RSVP & Travel Platform',
+      },
+      {
+        id: 'feat-wd-03',
+        title: 'Hệ Quản Trị Admin CMS 16 Mô-Đun & Live Theme Studio',
+        description: 'Biên tập Rich Text (Tiptap), tùy biến màu sắc – phông chữ – bố cục trực tiếp, quản lý thiệp cá nhân hóa, Cloudinary và sao lưu.',
+        category: 'Full-Stack CMS Studio',
+        screenshotUrl: '/projects/weddingday-demo-travel.png',
+        screenshotAlt: 'Multi-Page CMS & Travel Management',
+      },
+    ],
+    gallery: [
+      {
+        url: '/projects/weddingday-demo-hero.png',
+        caption: 'Trang Mở Màn Tranh Màu Nước Ireland × Việt Nam & Calligraphy Động',
+        alt: 'Wedding Day Luke & Khoi Watercolor Opening Hero',
+      },
+      {
+        url: '/projects/weddingday-demo-showcase.png',
+        caption: 'Hiệu Ứng Cuộn Thu Phóng Thiệp Mời & Bộ Sưu Tập Ảnh Cưới',
+        alt: 'Wedding Day Scroll-Zoom Invitation Card Showcase',
+      },
+      {
+        url: '/projects/weddingday-demo-story.png',
+        caption: 'Trang Chuyện Tình Yêu Biên Tập Với Trình Soạn Thảo Rich Text',
+        alt: 'Wedding Day Editorial Love Story Page',
+      },
+      {
+        url: '/projects/weddingday-demo-travel.png',
+        caption: 'Di Chuyển & Lưu Trú — Nhúng Google Maps & Gợi Ý Khách Sạn',
+        alt: 'Wedding Day Travel & Hotel Recommendations with Google Maps',
+      },
+      {
+        url: '/projects/weddingday-demo-rsvp.png',
+        caption: 'Hệ Thống Xác Nhận Tham Dự (RSVP) Chi Tiết Theo Nhóm Khách',
+        alt: 'Wedding Day Interactive Bilingual RSVP Form',
+      },
+    ],
+    chapters: [],
+    translations: {
+      en: {
+        title: 'Wedding Day (Luke & Khoi) — Bilingual Destination Wedding Website & Multi-Page CMS Platform',
+        tagline:
+          'A bespoke bilingual (VI/EN) Ireland × Vietnam watercolor destination wedding website powered by a 16-module CMS, live theme studio, and personalized token RSVP.',
+        summary:
+          'A production bilingual (VI/EN) destination wedding platform for Marina Bay Resort & Spa featuring bespoke Ireland × Vietnam watercolor artwork, SVG calligraphy reveal, and cinematic scroll-zoom framing across 7 guest pages and a 16-module Admin CMS.',
+        category: 'Destination Wedding & CMS Platform',
+        role: 'Full-Stack Developer',
+        timeline: '11/2026 – 12/2026',
+      },
+    },
+    createdAt: '2026-12-25T00:00:00.000Z',
+    updatedAt: '2026-12-25T00:00:00.000Z',
+  },
+  {
+    _id: 'default-huytran-biensodaugia',
+    title: 'Huy Trần — Showroom 3D & Nền Tảng Biển Số Đấu Giá TP.HCM',
+    tagline:
+      'Showroom xe 3D xoay 360° (Three.js) gắn biển số trực tiếp trên 9 siêu xe & 5 xe máy, tra cứu kho biển TP.HCM, chat tư vấn realtime trên Cloudflare Workers & Durable Objects.',
+    slug: 'huytran-biensodaugia',
+    summary:
+      'Nền tảng showroom 3D và tra cứu kho biển số đấu giá ô tô – xe máy TP.HCM (đầu 51 & đầu 50) vận hành trên Cloudflare Workers, Durable Objects WebSocket và PostgreSQL (Neon). Gắn biển số trực tiếp trên 9 mẫu siêu xe 3D & 5 xe máy xoay 360°, lọc 5 số cuối – phong thủy, chat & gọi thoại tư vấn trực tuyến 24/7, cổng Đối tác ký gửi và Admin CMS mã hóa đầu cuối ECDH + AES-GCM.',
+    category: 'Showroom 3D & Nền tảng Tra cứu Thực tế',
+    projectType: 'real',
+    role: 'Lập trình viên Full-Stack',
+    teamSize: 1,
+    timeline: '12/2026 – Hiện tại',
+    status: 'Ongoing',
+    year: 2026,
+    technologies: ['React 19', 'Three.js', 'Vite 8', 'Cloudflare Workers', 'Durable Objects', 'PostgreSQL (Neon)', 'Cloudinary', 'Resend API', 'ECDH / AES-GCM', 'Google OAuth'],
+    themeColor: '#E11D48',
+    themeBg: '#0B0C0E',
+    coverUrl: '/projects/huytran-bienso-hero.jpg',
+    liveUrl: 'https://huytran-biensodaugia.online/',
+    sourceUrl: '',
+    reportUrl: '',
+    featured: true,
+    published: true,
+    comingSoon: false,
+    underConstruction: false,
+    detailEnabled: false,
+    order: 7,
+    storytellingStyle: 'cinematic-scroll',
+    problem:
+      'Khách hàng tìm mua phương tiện kèm biển số đấu giá đẹp tại TP.HCM thường chỉ xem được bảng chữ số khô khan, khó hình dung biển số khi gắn thực tế lên xe và thiếu kênh tư vấn trực tiếp minh bạch, bảo mật.',
+    approach:
+      'Xây dựng kiến trúc Edge Full-Stack trên Cloudflare Workers + Durable Objects WebSocket kết nối Neon PostgreSQL; dựng showroom 3D Three.js + HDR với 9 siêu xe & 5 xe máy gắn biển số động xoay 360°, chat/gọi thoại web 24/7, cổng Đối tác ký gửi và mã hóa payload đầu cuối ECDH + AES-GCM.',
+    outcome:
+      'Hệ thống đang chạy trực tuyến và tiếp tục phát triển mở rộng tại huytran-biensodaugia.online với gần 200 biển số ô tô & xe máy TP.HCM.',
+    features: [
+      {
+        id: 'feat-ht-01',
+        title: 'Showroom 3D Xoay 360° Với 9 Siêu Xe & 5 Xe Máy (Three.js + HDR)',
+        description: 'Gắn trực tiếp biển số lên Porsche, Maybach, Audi, BMW, Ferrari, Rolls-Royce, McLaren, Maserati, Bugatti và 5 mẫu xe máy.',
+        category: '3D WebGL Showroom',
+        screenshotUrl: '/projects/huytran-bienso-hero.jpg',
+        screenshotAlt: 'Huy Tran 3D Showroom Hero',
+      },
+      {
+        id: 'feat-ht-02',
+        title: 'Kho Biển Số TP.HCM, Lọc Phong Thủy & Chat Tư Vấn Realtime 24/7',
+        description: 'Tra cứu 5 số cuối, lọc Ngũ quý/Tứ quý/Thần tài/Lộc phát/Số tiến, lưu Yêu thích, nhắn tin & gọi thoại trực tiếp qua Durable Objects.',
+        category: 'Search & Realtime Edge',
+        screenshotUrl: '/projects/huytran-bienso-catalog.jpg',
+        screenshotAlt: 'Huy Tran License Plate Catalog',
+      },
+      {
+        id: 'feat-ht-03',
+        title: 'Cloudflare Workers Edge, Mã Hóa ECDH/AES-GCM & Quản Trị CMS',
+        description: 'Vận hành trên Cloudflare Workers + Neon PostgreSQL + Cloudinary + Resend, bảo mật ECDH/AES-GCM, cổng Đối tác ký gửi và xuất Excel.',
+        category: 'Edge Architecture & Security',
+        screenshotUrl: '/projects/huytran-bienso-contact.jpg',
+        screenshotAlt: 'Huy Tran Contact & Partner Portal',
+      },
+    ],
+    gallery: [
+      {
+        url: '/projects/huytran-bienso-hero.jpg',
+        caption: 'Showroom 3D Huy Trần — Porsche 911 GT3 RS Gắn Trực Tiếp Biển 51S-799.99',
+        alt: 'Huy Tran 3D Showroom Porsche 911 GT3 RS',
+      },
+      {
+        url: '/projects/huytran-bienso-catalog.jpg',
+        caption: 'Kho Biển Số TP.HCM — Tra Cứu 5 Số Cuối, Dạng Số & Khoảng Giá',
+        alt: 'Huy Tran License Plate Catalog',
+      },
+      {
+        url: '/projects/huytran-bienso-contact.jpg',
+        caption: 'Cổng Liên Hệ Tư Vấn & Đăng Ký Đối Tác Ký Gửi Biển Số',
+        alt: 'Huy Tran Contact & Partner Portal',
+      },
+      {
+        url: '/projects/huytran-bienso-search.jpg',
+        caption: 'Trung Tâm Hỏi Đáp, Hướng Dẫn Sử Dụng & Minh Bạch Pháp Lý',
+        alt: 'Huy Tran FAQ Guide',
+      },
+    ],
+    chapters: [],
+    translations: {
+      en: {
+        title: 'Huy Tran — 3D Luxury Showroom & HCMC Auction License Plate Platform',
+        tagline:
+          'Interactive 360° Three.js showroom mounting plates live onto 9 supercars & 5 motorcycles, smart HCMC plate catalog, and real-time consultation on Cloudflare Workers & Durable Objects.',
+        summary:
+          'An actively developed 3D showroom and curated auction license plate discovery platform for Ho Chi Minh City powered by Cloudflare Workers, Durable Objects WebSockets, and Neon PostgreSQL.',
+        category: '3D Showroom & Real-World Platform',
+        role: 'Full-Stack Developer',
+        timeline: '12/2026 – Present',
+      },
+    },
+    createdAt: '2026-12-30T00:00:00.000Z',
+    updatedAt: '2026-12-30T00:00:00.000Z',
   },
 ];
 

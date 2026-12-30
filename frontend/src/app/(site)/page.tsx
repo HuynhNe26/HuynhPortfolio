@@ -4,8 +4,9 @@ import { getPublicProfile, getPublicProjects, getPublicSettings, projectListItem
 import { defaultProfile, type Profile } from '@/lib/types';
 import { HeroShowcase } from '@/components/hero-showcase';
 import { AboutMeSection, SkillsEducationContact } from '@/components/about-me-bento';
+import { LatestAnnouncementsSection } from '@/components/latest-announcements';
 import { FeaturedProjectsGrid } from '@/components/featured-projects-grid';
-import { ProfilePageJsonLd, ProjectsCollectionJsonLd } from '@/components/seo-json-ld';
+import { ContactPageJsonLd, FaqJsonLd, ProjectsCollectionJsonLd } from '@/components/seo-json-ld';
 import { siteConfig } from '@/lib/site-config';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     openGraph: {
-      type: 'profile',
+      type: 'website',
       siteName: siteConfig.name,
       title,
       description,
@@ -53,17 +54,26 @@ function HomeHero({ profile }: { profile: Profile }) {
 }
 
 async function HomeProfile() {
-  const profile = await getPublicProfile();
+  const [profile, settings] = await Promise.all([getPublicProfile(), getPublicSettings()]);
   return (
     <>
+      <FaqJsonLd aiSearchConfig={settings?.aiSearchConfig} />
       <HomeHero profile={profile} />
       <AboutMeSection profile={profile} />
+      <LatestAnnouncementsSection
+        enabled={settings?.popupEnabled ?? true}
+        autoAdvanceSeconds={settings?.popupAutoAdvanceSeconds ?? 7}
+        videoUrl={settings?.popupVideoUrl || '/videos/colorbox-preview.mp4'}
+        brandName={profile.name}
+        englishName={profile.translations?.en?.name}
+        items={settings?.popupItems}
+      />
     </>
   );
 }
 
 async function HomeProjects() {
-  const projects = (await getPublicProjects()).filter((project) => project.featured).map(projectListItem);
+  const projects = (await getPublicProjects()).map(projectListItem);
   const cards = projects.map(({ features, ...project }) => project);
   return (
     <>
@@ -75,13 +85,17 @@ async function HomeProjects() {
 
 async function HomeSkills() {
   const profile = await getPublicProfile();
-  return <SkillsEducationContact profile={profile} />;
+  return (
+    <>
+      <ContactPageJsonLd />
+      <SkillsEducationContact profile={profile} />
+    </>
+  );
 }
 
 export default function Home() {
   return (
     <main id="main-content" className="hh-home-root">
-      <ProfilePageJsonLd path="/" />
       <Suspense fallback={<HomeHero profile={defaultProfile} />}>
         <HomeProfile />
       </Suspense>

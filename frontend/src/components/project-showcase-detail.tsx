@@ -169,7 +169,7 @@ export function ProjectShowcaseDetail({
       <header className="hh-sc-hero">
         <div className="container">
           <div className="hh-sc-topbar">
-            <Link href="/projects" className="hh-sc-back-btn">
+            <Link href="/#projects" className="hh-sc-back-btn">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="19" y1="12" x2="5" y2="12" />
                 <polyline points="12 19 5 12 12 5" />
@@ -574,7 +574,7 @@ export function ProjectShowcaseDetail({
             <h2 className="hh-sc-cta-title hh-lang-text">{c.ctaTitle}</h2>
             <p className="hh-sc-cta-desc hh-lang-text">{c.ctaDesc}</p>
             <div className="hh-sc-cta-actions">
-              <Link href="/contact" className="hh-sc-btn hh-sc-btn-primary">
+              <Link href="/#contact" className="hh-sc-btn hh-sc-btn-primary">
                 <span className="hh-lang-text">{c.ctaPrimary}</span>
                 <span aria-hidden="true">→</span>
               </Link>
@@ -589,7 +589,7 @@ export function ProjectShowcaseDetail({
                   <span aria-hidden="true">↗</span>
                 </a>
               )}
-              <Link href="/projects" className="hh-sc-btn hh-sc-btn-secondary">
+              <Link href="/#projects" className="hh-sc-btn hh-sc-btn-secondary">
                 <span className="hh-lang-text">{c.ctaSecondary}</span>
               </Link>
             </div>

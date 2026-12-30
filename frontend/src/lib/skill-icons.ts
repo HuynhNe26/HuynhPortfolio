@@ -65,6 +65,7 @@ export const skillIcons: CategorizedSkills = {
     'Docker',
     'Vercel',
     'Netlify',
+    'Render',
     'Postman',
     'Figma',
     'VS Code',

@@ -1,0 +1,136 @@
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: clamp(18px, 3.2vw, 38px) clamp(20px, 4vw, 48px);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.artSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 14px);
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(253, 230, 138, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: clamp(10.5px, 1.05vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #FEF3C7 !important;
+}
+
+.headline {
+  margin: 0;
+  font-size: clamp(22px, 3.1vw, 38px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #FFFFFF !important;
+  text-shadow:
+    0 2px 24px rgba(253, 230, 138, 0.3),
+    0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+.card[data-holiday='tet'] .headline,
+.card[data-holiday='new-year'] .headline,
+.card[data-holiday='mid-autumn'] .headline,
+.card[data-holiday='reunification'] .headline,
+.card[data-holiday='national-day'] .headline {
+  color: #FFFBEB !important;
+  text-shadow:
+    0 2px 24px rgba(250, 204, 21, 0.35),
+    0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+.card[data-holiday='valentine'] .headline,
+.card[data-holiday='womens-day'] .headline,
+.card[data-holiday='vietnamese-women'] .headline {
+  color: #FFF1F2 !important;
+  text-shadow:
+    0 2px 24px rgba(251, 113, 133, 0.35),
+    0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+.card[data-holiday='halloween'] .headline {
+  color: #FFEDD5 !important;
+  text-shadow:
+    0 2px 24px rgba(251, 146, 60, 0.42),
+    0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.wish {
+  margin: 0;
+  font-size: clamp(12.5px, 1.28vw, 15.5px);
+  line-height: 1.6;
+  color: rgba(248, 250, 252, 0.94) !important;
+  max-width: 560px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.signature {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(11.5px, 1.05vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #FEF3C7 !important;
+}
+
+.sigLine {
+  width: 24px;
+  height: 1px;
+  background: rgba(253, 230, 138, 0.6);
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 14px 16px;
+  }
+
+  .headline {
+    font-size: 18px;
+  }
+
+  .wish {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .signature {
+    font-size: 11px;
+  }
+}

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { api, requireAdmin } from '@/lib/api';
+import { redirect } from 'next/navigation';
+import { ApiError, getAdminDashboard } from '@/lib/api';
 import { getAdminProfile } from '@/lib/admin-profile';
 import { isLocalImage } from '@/lib/is-local-image';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
@@ -8,17 +9,22 @@ import { AdminSidebar } from '@/components/admin/admin-sidebar';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
-
-  let unread = 0;
+  let counts: { unread: number } = { unread: 0 };
+  let profile;
   try {
-    const counts = await api<{ unread: number }>('/admin/dashboard', true);
-    unread = counts.unread || 0;
-  } catch {
-    // Badge is optional
+    const [fetchedCounts, fetchedProfile] = await Promise.all([
+      getAdminDashboard(),
+      getAdminProfile(),
+    ]);
+    counts = fetchedCounts;
+    profile = fetchedProfile;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      redirect('/admin/login');
+    }
+    redirect('/admin/login');
   }
-
-  const profile = await getAdminProfile();
+  const unread = counts.unread || 0;
   const avatarSrc = profile.avatarUrl || '/avatar.jpg';
 
   return (
@@ -28,24 +34,27 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="hh-admin-main">
         <header className="hh-admin-topbar">
           <div className="hh-admin-search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
               <path d="M2 12h20" />
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
-            <span>Hệ quản trị song ngữ: Tiếng Việt (VI) · English (EN)</span>
+            <span>Quản trị song ngữ VI · EN</span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Link href="/admin/projects/new" className="hh-dash-btn solid" style={{ height: '36px', padding: '0 13px', fontSize: '12.5px' }}>
+          <div className="hh-admin-topbar-right">
+            <div id="hh-admin-topbar-actions" className="hh-admin-topbar-actions" />
+
+            <Link href="/admin/projects/new" className="hh-topbar-new-project">
               + Thêm dự án
             </Link>
+
             <div className="hh-admin-user">
               <Image
                 src={avatarSrc}
                 alt={profile.name}
-                width={36}
-                height={36}
+                width={34}
+                height={34}
                 unoptimized={!isLocalImage(avatarSrc)}
                 className="hh-admin-user-avatar"
               />

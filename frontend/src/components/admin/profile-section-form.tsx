@@ -3,17 +3,19 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Profile } from '@/lib/types';
+import { AdminTopbarActions } from './admin-topbar-actions';
 import styles from './profile-sections.module.css';
 
 type Props<T extends Partial<Profile>> = {
   title: string;
   subtitle: string;
   changes: T;
+  preparePatch?: (changes: T, snapshot: T) => Partial<Profile>;
   onReset: (snapshot: T) => void;
   children: ReactNode;
 };
 
-export function ProfileSectionForm<T extends Partial<Profile>>({ title, subtitle, changes, onReset, children }: Props<T>) {
+export function ProfileSectionForm<T extends Partial<Profile>>({ title, subtitle, changes, preparePatch, onReset, children }: Props<T>) {
   const router = useRouter();
   const [snapshot, setSnapshot] = useState(changes);
   const [pending, setPending] = useState(false);
@@ -31,7 +33,7 @@ export function ProfileSectionForm<T extends Partial<Profile>>({ title, subtitle
       const response = await fetch('/api/admin/profile', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body,
+        body: preparePatch ? JSON.stringify(preparePatch(changes, snapshot)) : body,
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -49,22 +51,34 @@ export function ProfileSectionForm<T extends Partial<Profile>>({ title, subtitle
   }
 
   return (
-    <form onSubmit={save} className="admin-page">
+    <form id="admin-profile-section-form" onSubmit={save} className="admin-page">
+      <AdminTopbarActions>
+        {dirty && <span className="hh-topbar-status is-dirty">● Chưa lưu</span>}
+        {!dirty && saved && <span className="hh-topbar-status is-saved">✓ Đã lưu</span>}
+        {dirty && (
+          <button
+            type="button"
+            className="hh-topbar-btn hh-topbar-btn-ghost"
+            disabled={pending}
+            onClick={() => { setError(''); setSaved(false); onReset(snapshot); }}
+          >
+            Hoàn tác
+          </button>
+        )}
+        <button
+          type="submit"
+          form="admin-profile-section-form"
+          disabled={!dirty || pending}
+          className="hh-topbar-btn hh-topbar-btn-save"
+        >
+          {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
+        </button>
+      </AdminTopbarActions>
+
       <div className="admin-header">
         <div>
           <h1>{title}</h1>
           <p>{subtitle}</p>
-        </div>
-        <div className={styles.actions}>
-          {dirty && (
-            <button type="button" className="button button-outline" disabled={pending}
-              onClick={() => { setError(''); setSaved(false); onReset(snapshot); }}>
-              Hoàn tác
-            </button>
-          )}
-          <button type="submit" disabled={!dirty || pending} className="button button-dark">
-            {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
-          </button>
         </div>
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}

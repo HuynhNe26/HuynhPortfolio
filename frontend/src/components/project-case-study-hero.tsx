@@ -26,7 +26,7 @@ export function ProjectCaseStudyHero({ project }: { project: Project }) {
     <header className="cs-hero">
       <div className="cs-container">
         <div className="cs-breadcrumb">
-          <Link href="/projects"><CaseArrow direction="left" />{c.back}</Link>
+          <Link href="/#projects"><CaseArrow direction="left" />{c.back}</Link>
           <span className="cs-project-state"><i aria-hidden="true" />{project.status === 'Ongoing' ? c.ongoing : c.completed}</span>
         </div>
         <div className="cs-hero-grid">

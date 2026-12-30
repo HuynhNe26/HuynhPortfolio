@@ -35,31 +35,42 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 99px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #334155;
 }
 
 .tabs button span {
   display: grid;
   place-items: center;
   min-width: 22px;
-  height: 22px;
-  padding-inline: 5px;
+  height: 20px;
+  padding-inline: 6px;
   border-radius: 99px;
   font-size: 11px;
-  color: var(--a-muted);
-  background: var(--a-bg);
+  font-weight: 700;
+  color: #475569;
+  background: #EEF2F7;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #0F172A;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
 }
 
 .tabs button[aria-pressed="true"] span {
-  background: var(--a-blue);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
 }
 
-.tabs button[aria-pressed="true"],
-.tabs button:hover, .library button:enabled:hover, .custom:hover, .add:hover {
+.tabs button:not([aria-pressed="true"]):hover,
+.library button:enabled:hover, .custom:hover, .add:hover {
   background: var(--a-soft);
   color: var(--a-blue);
-  border-color: color-mix(in srgb, var(--a-blue) 40%, var(--a-border));
+  border-color: #93C5FD;
 }
 
 .columns, .records {

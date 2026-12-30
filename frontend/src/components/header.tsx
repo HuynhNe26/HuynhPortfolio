@@ -20,7 +20,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'home', labelKey: 'nav.home', href: '/', targetId: 'home' },
   { id: 'about', labelKey: 'nav.about', href: '/about', targetId: 'about' },
   { id: 'projects', labelKey: 'nav.projects', href: '/#projects', targetId: 'projects' },
-  { id: 'education', labelKey: 'nav.education', href: '/#education', targetId: 'education' },
   { id: 'contact', labelKey: 'nav.contact', href: '/#contact', targetId: 'contact' },
 ];
 
@@ -29,18 +28,17 @@ const HOMEPAGE_SECTIONS = [
   'home',
   'about',
   'projects',
-  'education',
   'contact',
 ];
 
-export function Header({ name = '' }: { name?: string }) {
+export function Header({ name = '', englishName }: { name?: string; englishName?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
   const isClickScrollingRef = useRef(false);
   const { lang, t } = useLanguage();
-  const displayName = profileName(name, lang);
+  const displayName = profileName(name, lang, englishName);
   const { theme, toggleTheme } = useTheme();
 
   // 1. Global scroll listener: update isScrolled on ANY page
@@ -58,17 +56,30 @@ export function Header({ name = '' }: { name?: string }) {
   useEffect(() => {
     if (pathname !== '/') return;
 
-    // Check initial hash on mount (e.g. user arrived with /#about)
+    // Check initial hash on mount (e.g. user arrived with /#projects or /#contact)
+    // Retry briefly in case Suspense sections (#projects / #contact) finish streaming slightly after mount
+    let hashRetryTimer: number | null = null;
     if (typeof window !== 'undefined' && window.location.hash) {
       const hash = window.location.hash.replace('#', '');
       if (HOMEPAGE_SECTIONS.includes(hash)) {
         setActiveSection(hash);
-        const el = document.getElementById(hash);
-        if (el) {
-          setTimeout(() => {
+        let attempts = 0;
+        const tryScrollToHash = () => {
+          const el = document.getElementById(hash);
+          if (el) {
+            isClickScrollingRef.current = true;
             el.scrollIntoView({ behavior: 'smooth' });
-          }, 150);
-        }
+            window.setTimeout(() => {
+              isClickScrollingRef.current = false;
+            }, 900);
+            return;
+          }
+          if (attempts < 18) {
+            attempts += 1;
+            hashRetryTimer = window.setTimeout(tryScrollToHash, 100);
+          }
+        };
+        hashRetryTimer = window.setTimeout(tryScrollToHash, 120);
       }
     }
 
@@ -99,15 +110,11 @@ export function Header({ name = '' }: { name?: string }) {
           }
 
           // 3. Viewport-aware focal line (38% from viewport top)
-          // Note: #skills sits inside the same Bento block right above #education and has no separate nav item,
-          // so once the user scrolls past #projects into #skills / #education, highlight 'education' ('Học vấn').
           const focalPoint = Math.max(200, Math.round(windowHeight * 0.38));
           const sectionProbes: Array<{ domId: string; navId: string; triggerOffset?: number }> = [
             { domId: 'home', navId: 'home' },
             { domId: 'about', navId: 'about' },
             { domId: 'projects', navId: 'projects' },
-            { domId: 'skills', navId: 'education' },
-            { domId: 'education', navId: 'education', triggerOffset: Math.round(windowHeight * 0.55) },
             { domId: 'contact', navId: 'contact', triggerOffset: Math.round(windowHeight * 0.48) },
           ];
 
@@ -134,7 +141,10 @@ export function Header({ name = '' }: { name?: string }) {
 
     handleScrollSpy();
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
-    return () => window.removeEventListener('scroll', handleScrollSpy);
+    return () => {
+      if (hashRetryTimer !== null) window.clearTimeout(hashRetryTimer);
+      window.removeEventListener('scroll', handleScrollSpy);
+    };
   }, [pathname]);
 
   // Click handler for nav links

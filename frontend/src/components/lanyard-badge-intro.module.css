@@ -1,0 +1,413 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  pointer-events: auto;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stagePassThrough {
+  pointer-events: none;
+}
+
+/* Studio backdrop that dissolves cleanly to reveal empty target slots on Hero */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(37, 99, 235, 0.08) 0%, transparent 56%),
+    linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 55%, #F1F5F9 100%);
+  will-change: opacity;
+}
+
+.backdropDark {
+  background:
+    radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.14) 0%, transparent 56%),
+    linear-gradient(180deg, #060A14 0%, #080D1A 55%, #0B1224 100%);
+}
+
+/* Dynamic SVG lanyard strap + metal swivel clasp */
+.lanyardSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
+/* Empty right-side Hero portrait drop-zone frame */
+.emptySlot {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: 28px;
+  border: 2px dashed rgba(37, 99, 235, 0.34);
+  background: rgba(248, 250, 252, 0.55);
+  box-shadow: inset 0 0 32px rgba(37, 99, 235, 0.05);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+.emptySlotDark {
+  border-color: rgba(56, 189, 248, 0.38);
+  background: rgba(15, 23, 42, 0.42);
+  box-shadow: inset 0 0 36px rgba(56, 189, 248, 0.08);
+}
+
+/* Crisp shimmer ring when photo snaps into empty Hero slot */
+.lockFlash {
+  position: fixed;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: 28px;
+  border: 2px solid rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* Physical 3D Staff ID Badge Shell (drops from top, then dissolves as parts detach) */
+.badgeWrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 248px;
+  height: 360px;
+  transform: translate3d(calc(50vw - 124px), -420px, 0);
+  z-index: 5;
+  transform-origin: center center;
+  perspective: 1100px;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.badgeCard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  background: linear-gradient(165deg, #FFFFFF 0%, #F8FAFC 65%, #EEF2F7 100%);
+  border: 1.5px solid rgba(203, 213, 225, 0.92);
+  box-shadow:
+    0 28px 64px -12px rgba(15, 23, 42, 0.28),
+    0 10px 24px -6px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.badgeCardDark {
+  background: linear-gradient(165deg, #162036 0%, #0F172A 68%, #0B1222 100%);
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow:
+    0 32px 72px -10px rgba(0, 0, 0, 0.65),
+    0 10px 24px -6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.cardSheen {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 22%,
+    rgba(255, 255, 255, 0.34) 44%,
+    rgba(255, 255, 255, 0.08) 54%,
+    transparent 70%
+  );
+  mix-blend-mode: overlay;
+  will-change: transform, opacity;
+}
+
+.cardInner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cardTopHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Die-cut oval lanyard punch slot */
+.lanyardSlot {
+  width: 46px;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.16);
+  border: 1.5px solid rgba(148, 163, 184, 0.65);
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.32);
+}
+
+.badgeCardDark .lanyardSlot {
+  background: rgba(2, 6, 23, 0.72);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.cardLogoRow {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #0F172A;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badgeCardDark .cardLogoRow {
+  color: #F8FAFC;
+}
+
+.cardPhotoBox {
+  width: 100%;
+  flex: 1;
+  margin: 8px 0 10px;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #E2E8F0;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.badgeCardDark .cardPhotoBox {
+  background: #1E293B;
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.cardBottomPlate {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cardNameLine {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #0F172A;
+  line-height: 1.2;
+}
+
+.badgeCardDark .cardNameLine {
+  color: #F8FAFC;
+}
+
+.cardNameAccent {
+  color: #2563EB;
+}
+
+.badgeCardDark .cardNameAccent {
+  color: #38BDF8;
+}
+
+.cardRole {
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.badgeCardDark .cardRole {
+  color: #94A3B8;
+}
+
+.cardBarcodeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.idCode {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748B;
+}
+
+.badgeCardDark .idCode {
+  color: #94A3B8;
+}
+
+.barcodeSvg {
+  height: 15px;
+  width: 96px;
+  color: #0F172A;
+  opacity: 0.78;
+}
+
+.badgeCardDark .barcodeSvg {
+  color: #E2E8F0;
+}
+
+/* ==========================================================================
+   INDEPENDENT FLYING PIECES (detached from badge -> flying to exact targets)
+   ========================================================================== */
+
+/* 1. Flying Logo -> Navbar */
+.flyLogo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #0F172A;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.flyLogoDark {
+  color: #F8FAFC;
+}
+
+/* 2. Flying Portrait Photo -> Empty Right Hero Frame */
+.flyPhoto {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  overflow: hidden;
+  border-radius: 15px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width, height, border-radius, opacity;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.2);
+}
+
+.flyPhotoMasked {
+  mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+}
+
+/* 3 & 4. Flying Name Words ("Nguyễn" first, then "Hoàng Huynh") -> Hero Left */
+.flyWord {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 8;
+  margin: 0;
+  font-family: var(--font-display, var(--font-sans, sans-serif));
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  white-space: nowrap;
+  color: #0F172A;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left top;
+  will-change: transform, opacity, font-size;
+}
+
+.flyWordDark {
+  color: #F8FAFC;
+}
+
+.flyWordHighlight {
+  background: linear-gradient(135deg, #2563EB 0%, #3B82F6 55%, #0EA5E9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 5. In-Place Barcode Optical Scanner right over the 4 bottom Hero metrics */
+.barcodeAnalyzer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: stretch;
+  padding: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left top;
+  will-change: transform, width, height, opacity;
+}
+
+.barcodeAnalyzerDark {
+  background: transparent;
+}
+
+.analyzerBarWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: visible;
+}
+
+.analyzerBarcodeSvg {
+  width: 100%;
+  height: 82%;
+  color: rgba(15, 23, 42, 0.85);
+  will-change: clip-path, opacity;
+}
+
+.barcodeAnalyzerDark .analyzerBarcodeSvg {
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.laserLine {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 0;
+  width: 3px;
+  border-radius: 99px;
+  background: #2563EB;
+  box-shadow:
+    0 0 12px 3px rgba(37, 99, 235, 0.78),
+    0 0 28px 8px rgba(56, 189, 248, 0.45);
+  will-change: transform, opacity;
+}
+
+.barcodeAnalyzerDark .laserLine {
+  background: #38BDF8;
+  box-shadow:
+    0 0 14px 3px rgba(56, 189, 248, 0.9),
+    0 0 30px 9px rgba(56, 189, 248, 0.5);
+}

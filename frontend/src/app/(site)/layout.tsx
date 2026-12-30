@@ -5,6 +5,9 @@ import { FooterRevealWrapper } from '@/components/footer-reveal-wrapper';
 import { Header } from '@/components/header';
 import { ProjectLoadingProvider } from '@/components/project-loading-overlay';
 import { VisitTracker } from '@/components/visit-tracker';
+import { LanyardBadgeIntro } from '@/components/lanyard-badge-intro';
+import { AnnouncementPopup } from '@/components/announcement-popup';
+import { SeasonalAtmosphere } from '@/components/seasonal-atmosphere';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -23,10 +26,39 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     );
   }
 
+  const introEnabled = settings?.seasonalConfig?.enableIntroBadge !== false;
+
   return (
     <FooterRevealWrapper footer={<Footer profile={profile} />}>
       <ProjectLoadingProvider>
+        {introEnabled && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){try{var h=location.hash;if(location.pathname==='/'&&(!h||h==='#home'||h==='#top')&&window.scrollY<=120&&!sessionStorage.getItem('hh_intro_badge_seen_v2')){document.documentElement.dataset.hhIntroActive='true';setTimeout(function(){if(document.documentElement.dataset.hhIntroActive==='true'&&!sessionStorage.getItem('hh_intro_badge_seen_v2')){delete document.documentElement.dataset.hhIntroActive;}},1200);}}catch(e){}})();`,
+            }}
+          />
+        )}
         <VisitTracker />
+        <LanyardBadgeIntro
+          enabled={introEnabled}
+          name={profile.name}
+          englishName={profile.translations?.en?.name}
+          roleVi={profile.title}
+          roleEn={profile.translations?.en?.title}
+          avatarUrl={profile.avatarUrl || '/avatar.jpg'}
+          gpa={profile.education?.find((item) => item.gpa)?.gpa}
+        />
+        <SeasonalAtmosphere seasonalConfig={settings?.seasonalConfig} />
+        <AnnouncementPopup
+          enabled={settings?.popupEnabled ?? true}
+          delaySeconds={settings?.popupDelaySeconds ?? 1}
+          autoAdvanceSeconds={settings?.popupAutoAdvanceSeconds ?? 7}
+          videoUrl={settings?.popupVideoUrl || '/videos/colorbox-preview.mp4'}
+          brandName={profile.name}
+          englishName={profile.translations?.en?.name}
+          items={settings?.popupItems}
+          seasonalConfig={settings?.seasonalConfig}
+        />
         <Header name={profile.name} englishName={profile.translations?.en?.name} />
         {children}
       </ProjectLoadingProvider>

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import type { Message } from '@/lib/types';
@@ -122,14 +123,19 @@ export function MessagesManager({ inbox }: { inbox: Inbox | null }) {
             200 tin gần nhất từ trang chủ và trang Liên hệ. Tự cập nhật sau mỗi 30 giây.
           </p>
         </div>
-        <button
-          type="button"
-          className={styles.smallBtn}
-          disabled={refreshing || busyId !== null}
-          onClick={() => startRefresh(() => router.refresh())}
-        >
-          {refreshing ? 'Đang cập nhật…' : 'Làm mới'}
-        </button>
+        <div className={styles.headerActions}>
+          <Link href="/admin/auto-reply" className="button button-outline">
+            Tùy chỉnh Email tự động →
+          </Link>
+          <button
+            type="button"
+            className={styles.smallBtn}
+            disabled={refreshing || busyId !== null}
+            onClick={() => startRefresh(() => router.refresh())}
+          >
+            {refreshing ? 'Đang cập nhật…' : 'Làm mới'}
+          </button>
+        </div>
       </div>
 
       {inbox && (!inbox.hasEmailKey || inbox.gmailSender || inbox.testSender) && (

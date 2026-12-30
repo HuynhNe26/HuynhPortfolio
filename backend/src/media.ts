@@ -65,6 +65,7 @@ export async function deleteMediaAsset(id: string) {
   const referenced = await query(
     `SELECT 1 FROM projects p WHERE strpos(to_jsonb(p)::text, $1) > 0
      UNION ALL SELECT 1 FROM profiles p WHERE strpos(to_jsonb(p)::text, $1) > 0
+     UNION ALL SELECT 1 FROM site_settings s WHERE strpos(to_jsonb(s)::text, $1) > 0
      UNION ALL SELECT 1 FROM media_assets WHERE url = $2 LIMIT 1`,
     [JSON.stringify(url), url]
   );

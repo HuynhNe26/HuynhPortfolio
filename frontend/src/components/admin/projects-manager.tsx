@@ -52,7 +52,7 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
 
   async function patchProject(
     project: Project,
-    changes: { published?: boolean; featured?: boolean; order?: number },
+    changes: { published?: boolean; featured?: boolean; detailEnabled?: boolean; comingSoon?: boolean; order?: number },
     successMsg: string
   ) {
     if (project._id.startsWith('default-')) {
@@ -170,12 +170,12 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
           <p className={styles.eyebrow}>QUẢN LÝ DANH MỤC SẢN PHẨM</p>
           <h1>Dự án Portfolio (VI / EN)</h1>
           <p className={styles.subtitle}>
-            Quản lý dự án thực tế &amp; dự án học tập, biên tập song ngữ Việt – Anh, hình ảnh chức năng, thư viện giao diện và liên kết báo cáo.
+            Quản lý dự án thực tế &amp; dự án học tập, bật tắt nhanh trạng thái hiển thị và biên tập nội dung song ngữ Việt – Anh.
           </p>
         </div>
         <div className={styles.headerActions}>
-          <Link href="/projects" target="_blank" rel="noreferrer" className="button button-outline">
-            Xem trang dự án ↗
+          <Link href="/#projects" target="_blank" rel="noreferrer" className="button button-outline">
+            Xem trên trang chủ ↗
           </Link>
           <Link href="/admin/projects/new" className="button button-dark">
             + Thêm dự án mới
@@ -198,11 +198,11 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
         </div>
         <div className={styles.metricBox}>
           <strong>{publishedCount}</strong>
-          <span>Đang hiển thị công khai</span>
+          <span>Đang công khai</span>
         </div>
         <div className={styles.metricBox}>
           <strong>{bilingualCount}/{projects.length}</strong>
-          <span>Đã có bản dịch VI + EN</span>
+          <span>Song ngữ VI + EN</span>
         </div>
       </div>
 
@@ -247,157 +247,133 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
             const hasEn = hasEnglishTranslation(project);
             const enTitle = getEditableProjectTranslation(project, 'en').title;
             const reportLink = getCaseStudyReportUrl(project.reportUrl);
-            const hasLive = isPublicLiveUrl(project.liveUrl);
+            const hasLive = isPublicLiveUrl(project.liveUrl, project.slug);
             const hasSource = isPublicLiveUrl(project.sourceUrl);
             const featuresCount = project.features?.length ?? 0;
             const galleryCount = project.gallery?.length ?? 0;
             const isBusy = busyId === project._id;
 
             return (
-              <article key={project._id} className={styles.projectCard}>
-                <Link href={`/admin/projects/${project._id}`} className={styles.projectThumbWrap}>
-                  {project.coverUrl ? (
-                    <img src={project.coverUrl} alt={project.title} className={styles.projectThumb} />
-                  ) : (
-                    <span className={styles.projectThumbPlaceholder}>Chưa có ảnh bìa</span>
-                  )}
-                  <span className={styles.orderTag}>#{project.order ?? index + 1}</span>
-                </Link>
-
-                <div className={styles.projectMain}>
-                  <div className={styles.badgeRow}>
-                    <span className={`${styles.pill} ${project.published ? styles.pillGreen : styles.pillAmber}`}>
-                      {project.published ? '● Đã xuất bản' : '○ Bản nháp'}
-                    </span>
-                    <span className={`${styles.pill} ${isReal ? styles.pillBlue : styles.pillViolet}`}>
-                      {isReal ? 'Dự án thực tế' : 'Dự án học tập'}
-                    </span>
-                    {project.featured && (
-                      <span className={`${styles.pill} ${styles.pillAmber}`}>★ Nổi bật</span>
+              <article
+                key={project._id}
+                className={`${styles.projectCard} ${!project.published ? styles.projectCardDraft : ''}`}
+              >
+                {/* TIER 1: Clean Thumbnail + Spacious Title/Meta + Compact Primary Actions */}
+                <div className={styles.projectCardMain}>
+                  <Link href={`/admin/projects/${project._id}`} className={styles.projectThumbWrap}>
+                    {project.coverUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={project.coverUrl} alt={project.title} className={styles.projectThumb} loading="lazy" />
+                    ) : (
+                      <span className={styles.projectThumbPlaceholder}>Chưa có ảnh bìa</span>
                     )}
-                    <span className={styles.pill}>
-                      {project.status === 'Ongoing' ? 'Đang phát triển' : 'Hoàn thành'}
+                    <span className={styles.orderTag}>#{project.order ?? index + 1}</span>
+                    <span className={`${styles.thumbStatusDot} ${project.published ? styles.thumbStatusLive : styles.thumbStatusDraft}`}>
+                      {project.published ? 'Công khai' : 'Bản nháp'}
                     </span>
-                    <span className={`${styles.pill} ${styles.pillGreen}`}>VI ✓</span>
-                    <span className={`${styles.pill} ${hasEn ? styles.pillGreen : ''}`}>
-                      {hasEn ? 'EN ✓' : 'EN (dùng VI)'}
-                    </span>
-                  </div>
+                  </Link>
 
-                  <h2 className={styles.projectTitle}>
-                    <Link href={`/admin/projects/${project._id}`}>{project.title}</Link>
-                  </h2>
-                  {enTitle && enTitle !== project.title && (
-                    <p className={styles.projectEnTitle}>EN: {enTitle}</p>
-                  )}
+                  <div className={styles.projectMain}>
+                    <div className={styles.badgeRow}>
+                      <span className={`${styles.pill} ${isReal ? styles.pillBlue : styles.pillViolet}`}>
+                        {isReal ? 'Dự án thực tế' : 'Dự án học tập'}
+                      </span>
+                      <span className={`${styles.pill} ${project.comingSoon ? styles.pillAmber : project.status === 'Ongoing' ? styles.pillBlue : ''}`}>
+                        {project.comingSoon
+                          ? 'Sắp ra mắt'
+                          : project.status === 'Ongoing'
+                            ? 'Đang phát triển'
+                            : 'Hoàn thành'}
+                      </span>
+                      <span className={`${styles.pill} ${hasEn ? styles.pillGreen : ''}`}>
+                        {hasEn ? 'VI · EN ✓' : 'Chỉ VI'}
+                      </span>
+                    </div>
 
-                  <p className={styles.projectMeta}>
-                    <span>{project.category || 'Chưa phân loại'}</span>
-                    <span>·</span>
-                    <span>{project.timeline || project.year}</span>
-                    <span>·</span>
-                    <span>{project.role || 'Lập trình viên Full-Stack'}</span>
-                  </p>
+                    <h2 className={styles.projectTitle}>
+                      <Link href={`/admin/projects/${project._id}`}>{project.title}</Link>
+                    </h2>
 
-                  <div className={styles.inventoryRow}>
-                    <span className={styles.inventoryItem}>
-                      <strong>{featuresCount}</strong> chức năng
-                    </span>
-                    <span>·</span>
-                    <span className={styles.inventoryItem}>
-                      <strong>{galleryCount}</strong> ảnh giao diện
-                    </span>
-                    <span>·</span>
-                    <span className={`${styles.inventoryItem} ${hasLive ? styles.inventoryActive : ''}`}>
-                      {hasLive ? '✓ Có link Web' : 'Không có link Web'}
-                    </span>
-                    <span>·</span>
-                    <span className={`${styles.inventoryItem} ${reportLink ? styles.inventoryActive : ''}`}>
-                      {reportLink ? '✓ Đã gắn Báo cáo' : 'Không gắn Báo cáo'}
-                    </span>
-                    {hasSource && (
-                      <>
-                        <span>·</span>
-                        <span className={`${styles.inventoryItem} ${styles.inventoryActive}`}>✓ Có GitHub</span>
-                      </>
+                    {enTitle && enTitle !== project.title && (
+                      <p className={styles.projectEnTitle}>EN: {enTitle}</p>
                     )}
-                  </div>
-                </div>
 
-                <div className={styles.projectActions}>
-                  <div className={styles.actionRow}>
-                    <button
-                      type="button"
-                      className={styles.iconBtn}
-                      title="Đưa dự án lên trên"
-                      aria-label={`Đưa ${project.title} lên trên`}
-                      disabled={isBusy || index === 0}
-                      onClick={() => void moveOrder(index, -1)}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.iconBtn}
-                      title="Đưa dự án xuống dưới"
-                      aria-label={`Đưa ${project.title} xuống dưới`}
-                      disabled={isBusy || index === filtered.length - 1}
-                      onClick={() => void moveOrder(index, 1)}
-                    >
-                      ↓
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.smallBtn} ${project.featured ? styles.starActive : ''}`}
-                      disabled={isBusy}
-                      title={project.featured ? 'Bỏ đánh dấu nổi bật' : 'Đánh dấu dự án nổi bật'}
-                      onClick={() =>
-                        void patchProject(
-                          project,
-                          { featured: !project.featured },
-                          project.featured
-                            ? `Đã bỏ đánh dấu nổi bật cho "${project.title}".`
-                            : `Đã đánh dấu nổi bật cho "${project.title}".`
-                        )
-                      }
-                    >
-                      {project.featured ? '★ Nổi bật' : '☆ Nổi bật'}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.smallBtn}
-                      disabled={isBusy}
-                      onClick={() =>
-                        void patchProject(
-                          project,
-                          { published: !project.published },
-                          project.published
-                            ? `Đã chuyển "${project.title}" về bản nháp.`
-                            : `Đã xuất bản công khai "${project.title}".`
-                        )
-                      }
-                    >
-                      {project.published ? 'Ẩn nháp' : 'Xuất bản'}
-                    </button>
+                    <p className={styles.projectMeta}>
+                      <span>{project.category || 'Chưa phân loại'}</span>
+                      <span className={styles.metaDot}>·</span>
+                      <span>{project.timeline || project.year}</span>
+                      <span className={styles.metaDot}>·</span>
+                      <span>
+                        <span className={styles.metaStrong}>{featuresCount}</span> chức năng
+                      </span>
+                      <span className={styles.metaDot}>·</span>
+                      <span>
+                        <span className={styles.metaStrong}>{galleryCount}</span> ảnh
+                      </span>
+                      {hasLive && (
+                        <>
+                          <span className={styles.metaDot}>·</span>
+                          <span className={styles.inventoryActive}>✓ Link Web</span>
+                        </>
+                      )}
+                      {reportLink && (
+                        <>
+                          <span className={styles.metaDot}>·</span>
+                          <span className={styles.inventoryActive}>✓ Báo cáo</span>
+                        </>
+                      )}
+                      {hasSource && (
+                        <>
+                          <span className={styles.metaDot}>·</span>
+                          <span className={styles.inventoryActive}>✓ GitHub</span>
+                        </>
+                      )}
+                    </p>
                   </div>
 
-                  <div className={styles.actionRow}>
-                    {project.published && (
+                  <div className={styles.projectPrimaryActions}>
+                    <div className={styles.reorderPair} role="group" aria-label="Sắp xếp vị trí">
+                      <button
+                        type="button"
+                        className={styles.reorderBtn}
+                        title="Đưa dự án lên trên"
+                        aria-label={`Đưa ${project.title} lên trên`}
+                        disabled={isBusy || index === 0}
+                        onClick={() => void moveOrder(index, -1)}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.reorderBtn}
+                        title="Đưa dự án xuống dưới"
+                        aria-label={`Đưa ${project.title} xuống dưới`}
+                        disabled={isBusy || index === filtered.length - 1}
+                        onClick={() => void moveOrder(index, 1)}
+                      >
+                        ↓
+                      </button>
+                    </div>
+
+                    {project.published && project.detailEnabled && !project.comingSoon && (
                       <Link
                         href={`/projects/${project.slug}`}
                         target="_blank"
                         rel="noreferrer"
                         className={styles.smallBtn}
+                        title="Mở trang chi tiết công khai"
                       >
-                        Xem trang ↗
+                        Xem ↗
                       </Link>
                     )}
+
                     <Link
                       href={`/admin/projects/${project._id}`}
                       className={`${styles.smallBtn} ${styles.primarySmallBtn}`}
                     >
                       Chỉnh sửa
                     </Link>
+
                     <button
                       type="button"
                       className={`${styles.smallBtn} ${styles.dangerSmallBtn}`}
@@ -407,6 +383,97 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
                       Xóa
                     </button>
                   </div>
+                </div>
+
+                {/* TIER 2: Aligned Quick-Toggle Bar (Zero duplicated pills or cluttered buttons) */}
+                <div className={styles.projectControlBar}>
+                  <button
+                    type="button"
+                    className={`${styles.quickToggle} ${project.published ? styles.quickToggleOnGreen : ''}`}
+                    disabled={isBusy}
+                    aria-pressed={project.published}
+                    onClick={() =>
+                      void patchProject(
+                        project,
+                        { published: !project.published },
+                        project.published
+                          ? `Đã chuyển "${project.title}" về bản nháp.`
+                          : `Đã xuất bản công khai "${project.title}".`
+                      )
+                    }
+                  >
+                    <span className={styles.quickToggleText}>
+                      <span className={styles.quickToggleLabel}>Trạng thái hiển thị</span>
+                      <span className={styles.quickToggleState}>{project.published ? 'Đang công khai' : 'Đang ẩn (nháp)'}</span>
+                    </span>
+                    <span className={styles.toggleTrack} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.quickToggle} ${project.featured ? styles.quickToggleOnAmber : ''}`}
+                    disabled={isBusy}
+                    aria-pressed={project.featured}
+                    onClick={() =>
+                      void patchProject(
+                        project,
+                        { featured: !project.featured },
+                        project.featured
+                          ? `Đã bỏ đánh dấu nổi bật cho "${project.title}".`
+                          : `Đã đánh dấu nổi bật cho "${project.title}".`
+                      )
+                    }
+                  >
+                    <span className={styles.quickToggleText}>
+                      <span className={styles.quickToggleLabel}>Dự án nổi bật</span>
+                      <span className={styles.quickToggleState}>{project.featured ? '★ Đang bật' : 'Không nổi bật'}</span>
+                    </span>
+                    <span className={styles.toggleTrack} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.quickToggle} ${project.comingSoon ? styles.quickToggleOnAmber : ''}`}
+                    disabled={isBusy}
+                    aria-pressed={Boolean(project.comingSoon)}
+                    onClick={() =>
+                      void patchProject(
+                        project,
+                        { comingSoon: !project.comingSoon },
+                        project.comingSoon
+                          ? `Đã chuyển "${project.title}" sang Đã ra mắt.`
+                          : `Đã bật chế độ Sắp ra mắt cho "${project.title}".`
+                      )
+                    }
+                  >
+                    <span className={styles.quickToggleText}>
+                      <span className={styles.quickToggleLabel}>Chế độ ra mắt</span>
+                      <span className={styles.quickToggleState}>{project.comingSoon ? '⏳ Sắp ra mắt' : '✓ Đã ra mắt'}</span>
+                    </span>
+                    <span className={styles.toggleTrack} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.quickToggle} ${project.detailEnabled ? styles.quickToggleOnBlue : ''}`}
+                    disabled={isBusy}
+                    aria-pressed={Boolean(project.detailEnabled)}
+                    onClick={() =>
+                      void patchProject(
+                        project,
+                        { detailEnabled: !project.detailEnabled },
+                        project.detailEnabled
+                          ? `Đã tắt trang chi tiết của "${project.title}".`
+                          : `Đã bật trang chi tiết cho "${project.title}".`
+                      )
+                    }
+                  >
+                    <span className={styles.quickToggleText}>
+                      <span className={styles.quickToggleLabel}>Trang chi tiết</span>
+                      <span className={styles.quickToggleState}>{project.detailEnabled ? 'Đang bật' : 'Đang tắt'}</span>
+                    </span>
+                    <span className={styles.toggleTrack} aria-hidden="true" />
+                  </button>
                 </div>
               </article>
             );

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Project, ProjectListItem } from '@/lib/types';
 import { getSiteUrl, siteConfig } from '@/lib/site-config';
+import { mergeAiSearchConfig, type AiSearchConfig } from '@/lib/ai-search';
 
 interface BreadcrumbItem {
   name: string;
@@ -32,12 +33,6 @@ export function PersonJsonLd() {
       '@type': 'Country',
       name: 'Vietnam',
     },
-    alumniOf: {
-      '@type': 'EducationalOrganization',
-      name: siteConfig.author.university,
-      url: 'https://vaa.edu.vn',
-      sameAs: 'https://vi.wikipedia.org/wiki/H%E1%BB%8Dc_vi%E1%BB%87n_H%C3%A0ng_kh%C3%B4ng_Vi%E1%BB%87t_Nam',
-    },
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Đồng Nai & TP. Hồ Chí Minh',
@@ -61,31 +56,58 @@ export function PersonJsonLd() {
       'Tailwind CSS',
       'Docker Containerization',
       'Real-Time Stage Visual Systems & Computer Vision OCR',
+      'Technical SEO & Generative Engine Optimization (GEO / AEO)',
+      'AI Search Optimization (llms.txt & Schema.org Entity Graph)',
+      'Digital Wedding & Multi-Event Invitation Platforms',
+      'Custom Business Booking & CMS Web Applications',
     ],
-    hasCredential: [
+    hasOccupation: {
+      '@type': 'Occupation',
+      name: 'Full-Stack Web Developer',
+      occupationLocation: {
+        '@type': 'Country',
+        name: 'Vietnam',
+      },
+      skills:
+        'Next.js, React, TypeScript, Node.js, PostgreSQL, MongoDB, LangGraph, Gemini API, Technical SEO, GEO/AEO AI Search Optimization',
+    },
+    makesOffer: [
       {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'Bachelor of Science in Information Technology (Cử nhân Công nghệ Thông tin) — Graduation Certificate',
-        credentialCategory: 'degree',
-        educationalLevel: 'Undergraduate',
-        url: 'https://dichvusinhvien.vau.edu.vn/d205bdff-89c4-4a95-b28b-26f017839116',
-        recognizedBy: {
-          '@type': 'EducationalOrganization',
-          name: siteConfig.author.university,
-          url: 'https://vaa.edu.vn',
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Thiết kế & Lập trình Website Full-Stack theo yêu cầu (Custom Full-Stack Web Development)',
+          description:
+            'Xây dựng hệ thống web doanh nghiệp, đặt lịch dịch vụ, quản trị CMS và tối ưu chuẩn SEO + tìm kiếm AI (GEO/AEO).',
         },
       },
       {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'TOEIC Listening & Reading 550',
-        credentialCategory: 'certificate',
-        url: `${siteUrl}/certificates/toeic-550.pdf`,
-        recognizedBy: {
-          '@type': 'Organization',
-          name: 'ETS (Educational Testing Service)',
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Hệ thống Thiệp Cưới & Thiệp Mời Điện Tử Đa Sự Kiện',
+          description:
+            'Thiệp mời tương tác cá nhân hóa tên khách mời, hiệu ứng mở phong bì 3D, bản đồ, mã QR xác nhận tham dự và trang quản trị xuất báo cáo Excel.',
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Ứng dụng AI Agentic RAG & Trợ lý Chatbot Dữ liệu Thực tế',
+          description:
+            'Tích hợp Google Gemini API, LangGraph, pgvector và WebSocket tạo trợ lý AI tra cứu dữ liệu thời gian thực không ảo giác.',
         },
       },
     ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'Client Projects & Custom Web Development',
+      email: siteConfig.author.email,
+      telephone: siteConfig.author.phone,
+      url: `${siteUrl}/#contact`,
+      availableLanguage: ['Vietnamese', 'English'],
+    },
   };
 
   return (
@@ -167,7 +189,7 @@ export function ProfilePageJsonLd({
  */
 export function ProjectsCollectionJsonLd({
   projects,
-  path = '/projects',
+  path = '/',
 }: {
   projects: ProjectListItem[];
   path?: string;
@@ -211,7 +233,7 @@ export function ProjectsCollectionJsonLd({
             description: project.summary,
             applicationCategory: 'WebApplication',
             operatingSystem: 'All (Web Browser)',
-            url: publicLive || `${siteUrl}/projects#${project.slug}`,
+            url: publicLive || `${siteUrl}/#projects`,
             image: cover,
             author: {
               '@id': `${siteUrl}/#person`,
@@ -240,11 +262,11 @@ export function ContactPageJsonLd() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
-    '@id': `${siteUrl}/contact#contactpage`,
-    url: `${siteUrl}/contact`,
+    '@id': `${siteUrl}/#contactpage`,
+    url: `${siteUrl}/#contact`,
     name: `Liên hệ — ${siteConfig.name}`,
     description:
-      'Kết nối trực tiếp với Nguyễn Hoàng Huynh cho các cơ hội phát triển phần mềm Full-Stack, thực tập và hợp tác kỹ thuật.',
+      'Liên hệ trực tiếp với Nguyễn Hoàng Huynh để đặt thiết kế website, phát triển ứng dụng web Full-Stack, tích hợp AI và tối ưu SEO/AI Search cho cá nhân & doanh nghiệp.',
     isPartOf: {
       '@id': `${siteUrl}/#website`,
     },
@@ -253,7 +275,7 @@ export function ContactPageJsonLd() {
       '@id': `${siteUrl}/#person`,
       contactPoint: {
         '@type': 'ContactPoint',
-        contactType: 'Hiring & Project Inquiries',
+        contactType: 'Client Projects & Custom Web Development',
         email: siteConfig.author.email,
         telephone: siteConfig.author.phone,
         availableLanguage: ['Vietnamese', 'English'],
@@ -346,6 +368,41 @@ export function BreadcrumbsJsonLd({ items }: { items: BreadcrumbItem[] }) {
       name: item.name,
       item: item.url.startsWith('http') ? item.url : `${siteUrl}${item.url}`,
     })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+/**
+ * Schema.org FAQPage Entity for AI Answer Engines (ChatGPT Search, Perplexity, Google AI Overviews, Gemini)
+ * Provides concise, verifiable factual answers so AI search engines accurately cite Nguyễn Hoàng Huynh.
+ */
+export function FaqJsonLd({ aiSearchConfig }: { aiSearchConfig?: Partial<AiSearchConfig> | null } = {}) {
+  const siteUrl = getSiteUrl();
+  const ai = mergeAiSearchConfig(aiSearchConfig);
+  if (!ai.enabled || ai.aiFaqs.length === 0) {
+    return null;
+  }
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${siteUrl}/#faq`,
+    mainEntity: ai.aiFaqs
+      .filter((item) => item.question.trim() && item.answer.trim())
+      .map((item) => ({
+        '@type': 'Question',
+        name: item.question.trim(),
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer.trim(),
+        },
+      })),
   };
 
   return (

@@ -6,7 +6,7 @@ const text = (minimum: number, maximum: number) => {
 
 export const safeUrl = z.union([
   z.literal(''),
-  z.string().max(2048).regex(/^\/(?!\/)(?!.*\.\.)(?:[a-zA-Z0-9_./%-])+$/, 'Đường dẫn nội bộ không hợp lệ.'),
+  z.string().max(2048).regex(/^\/(?!\/)(?!.*\.\.)(?:[a-zA-Z0-9_./%-])+(?:\?[a-zA-Z0-9_=&.%-]+)?$/, 'Đường dẫn nội bộ không hợp lệ.'),
   z.string().url().max(2048).refine((value) => {
     try {
       const url = new URL(value);
@@ -105,6 +105,8 @@ export const projectSchema = z.object({
   featured: z.boolean(),
   published: z.boolean(),
   underConstruction: z.boolean().optional(),
+  comingSoon: z.boolean().optional(),
+  detailEnabled: z.boolean().optional(),
   order: z.number().int().optional(),
   storytellingStyle: text(0, 100).optional(),
   chapters: z.array(chapterSchema).optional(),
@@ -190,6 +192,7 @@ export const profileSchema = localizedProfileSchema.extend({
 export const loginSchema = z.object({
   email: z.string().email().max(254).transform((value) => value.toLowerCase()),
   password: z.string().min(1).max(256),
+  rememberMe: z.boolean().optional().default(true),
 }).strict();
 
 export const contactSchema = z.object({
@@ -198,6 +201,7 @@ export const contactSchema = z.object({
   phone: text(0, 50).optional(),
   phoneNumber: text(0, 50).optional(),
   message: text(1, 5000),
+  privacyConsent: z.union([z.boolean(), z.string()]).optional(),
   website: z.string().trim().max(0).optional(),
   _gotcha_fax: z.string().max(500).optional(),
 });
@@ -206,10 +210,150 @@ export const messageStatusSchema = z.object({
   status: z.enum(['unread', 'read', 'archived']),
 }).strict();
 
+export const popupItemSchema = z.object({
+  id: text(1, 100),
+  enabled: z.boolean().optional().default(true),
+  mediaType: z.enum(['video', 'image']).optional(),
+  badgeVi: text(0, 140),
+  badgeEn: text(0, 140),
+  dateBadgeVi: text(0, 140).optional().default(''),
+  dateBadgeEn: text(0, 140).optional().default(''),
+  titleVi: text(1, 240),
+  titleEn: text(0, 240).default(''),
+  descVi: text(0, 1200).default(''),
+  descEn: text(0, 1200).default(''),
+  videoUrl: safeUrl.optional().default(''),
+  imageUrl: safeUrl.optional().default(''),
+  imageUrlVi: safeUrl.optional().default(''),
+  imageUrlEn: safeUrl.optional().default(''),
+  ctaLabelVi: text(0, 80).optional().default(''),
+  ctaLabelEn: text(0, 80).optional().default(''),
+  ctaHref: safeUrl.optional().default(''),
+}).strict();
+
+export const popupSettingsSchema = z.object({
+  popupEnabled: z.boolean(),
+  popupDelaySeconds: z.number().int().min(0).max(60),
+  popupAutoAdvanceSeconds: z.number().int().min(3).max(60).optional().default(7),
+  popupVideoUrl: safeUrl.optional().default('/videos/colorbox-preview.mp4'),
+  popupItems: z.array(popupItemSchema).max(20),
+}).strict();
+
+export const seasonalHolidayIdSchema = z.enum([
+  'christmas',
+  'new-year',
+  'tet',
+  'valentine',
+  'womens-day',
+  'reunification',
+  'national-day',
+  'mid-autumn',
+  'vietnamese-women',
+  'halloween',
+]);
+
+export const seasonalScheduleOverrideSchema = z.object({
+  enabled: z.boolean().optional(),
+  startMonth: z.number().int().min(1).max(12).optional(),
+  startDay: z.number().int().min(1).max(31).optional(),
+  endMonth: z.number().int().min(1).max(12).optional(),
+  endDay: z.number().int().min(1).max(31).optional(),
+  popupEnabled: z.boolean().optional(),
+  popupTitleVi: z.string().trim().max(240).optional(),
+  popupTitleEn: z.string().trim().max(240).optional(),
+  popupMessageVi: z.string().trim().max(1200).optional(),
+  popupMessageEn: z.string().trim().max(1200).optional(),
+}).strict();
+
+export const customEffectIdSchema = z.enum([
+  'rain-glass',
+  'sakura-breeze',
+  'autumn-maple',
+  'fireflies-glow',
+  'ocean-bubbles',
+  'aurora-veil',
+  'starfield-3d',
+  'shooting-stars',
+  'sunbeam-dust',
+  'bokeh-lights',
+  'cursor-spotlight',
+  'cursor-sparkle',
+  'click-ripple',
+  'click-confetti',
+  'scroll-progress-glow',
+  'constellation-net',
+  'matrix-code',
+  'floating-lanterns',
+  'fireworks-ambient',
+  'prism-waves',
+]);
+
+export const seasonalConfigSchema = z.object({
+  mode: z.union([z.literal('auto'), z.literal('off'), seasonalHolidayIdSchema]).default('auto'),
+  enableParticles: z.boolean().optional().default(true),
+  enableBanner: z.boolean().optional().default(true),
+  enablePopup: z.boolean().optional().default(true),
+  enableIntroBadge: z.boolean().optional().default(true),
+  customEffects: z.array(customEffectIdSchema).max(20).optional().default([]),
+  schedules: z.record(z.string(), seasonalScheduleOverrideSchema).optional(),
+}).strict();
+
+export const autoReplyConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  senderName: text(0, 120).default('Nguyễn Hoàng Huynh'),
+  replyTo: z.string().trim().email('Email Reply-To không hợp lệ.').max(254).or(z.literal('')).default(''),
+  subject: text(2, 240),
+  greetingVi: text(0, 240).default(''),
+  bodyVi: text(1, 5000),
+  closingVi: text(0, 1000).default(''),
+  includeEnglish: z.boolean().default(true),
+  greetingEn: text(0, 240).default(''),
+  bodyEn: text(0, 5000).default(''),
+  closingEn: text(0, 1000).default(''),
+  includeSubmittedInfo: z.boolean().default(true),
+  signatureName: text(0, 150).default(''),
+  signatureTitle: text(0, 200).default(''),
+  footerNoteVi: text(0, 400).default(''),
+  footerNoteEn: text(0, 400).default(''),
+  accentColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, 'Mã màu không hợp lệ.').default('#2563EB'),
+}).strict();
+
+export const autoReplyTestSchema = z.object({
+  toEmail: z.string().trim().email('Địa chỉ email nhận test không hợp lệ.').max(254),
+  config: autoReplyConfigSchema.optional(),
+}).strict();
+
+export const aiFaqItemSchema = z.object({
+  question: text(2, 300),
+  answer: text(2, 1500),
+}).strict();
+
+export const aiSearchConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  allowOpenAI: z.boolean().default(true),
+  allowPerplexity: z.boolean().default(true),
+  allowClaude: z.boolean().default(true),
+  allowGoogleAI: z.boolean().default(true),
+  allowOtherAI: z.boolean().default(true),
+  aiSummaryVi: text(0, 2000).default(''),
+  aiSummaryEn: text(0, 2000).default(''),
+  aiServices: z.array(text(1, 260)).max(20).default([]),
+  aiKeywords: z.array(text(1, 140)).max(40).default([]),
+  aiFaqs: z.array(aiFaqItemSchema).max(15).default([]),
+}).strict();
+
 export const siteSettingsSchema = z.object({
   siteTitle: text(2, 150),
   seoDescription: text(10, 300),
   canonicalUrl: safeUrl.refine(value => !value || value.startsWith('https://'), 'Dùng URL có https://').optional(),
   contactEmail: z.string().email().or(z.literal('')).optional(),
   publicVisibility: z.boolean(),
+  popupEnabled: z.boolean().optional(),
+  popupDelaySeconds: z.number().int().min(0).max(60).optional(),
+  popupAutoAdvanceSeconds: z.number().int().min(3).max(60).optional(),
+  popupVideoUrl: safeUrl.optional(),
+  popupItems: z.array(popupItemSchema).max(20).optional(),
+  seasonalConfig: seasonalConfigSchema.optional(),
+  autoReplyConfig: autoReplyConfigSchema.optional(),
+  aiSearchConfig: aiSearchConfigSchema.optional(),
 });

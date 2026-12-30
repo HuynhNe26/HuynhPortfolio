@@ -1,11 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ApiForm, Field } from '@/components/forms';
 import { useLanguage } from '@/context/language-context';
+import { buildProductOrderMessage } from '@/lib/product-order';
 
 export function ContactPageClient({ email, phone }: { email: string; phone: string }) {
   const { t, lang } = useLanguage();
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const product = params.get('product')?.trim();
+      if (!product) return;
+
+      const messageEl = document.getElementById('message') as HTMLTextAreaElement | null;
+      if (messageEl) {
+        messageEl.value = buildProductOrderMessage(product, lang);
+      }
+      const nameEl = document.getElementById('name') as HTMLInputElement | null;
+      if (nameEl) {
+        nameEl.focus();
+      }
+    } catch {
+      // ignore URL errors
+    }
+  }, [lang]);
 
   return (
     <main id="main-content" className="container section contact-page">
@@ -27,6 +47,12 @@ export function ContactPageClient({ email, phone }: { email: string; phone: stri
           )}
         </h1>
         <p>{t('contactPage.desc')}</p>
+        <p className="hh-contact-reply-note" style={{ marginTop: '12px' }}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>{t('bento.contact.replyNote')}</span>
+        </p>
         <div className="contact-channels-group">
           <a
             href={'mailto:' + email}
@@ -82,17 +108,20 @@ export function ContactPageClient({ email, phone }: { email: string; phone: stri
           <Field label={t('contactPage.fieldName')} name="name" required minLength={1} maxLength={100} autoComplete="name" />
           <Field label={t('contactPage.fieldEmail')} name="email" type="email" required maxLength={254} autoComplete="email" />
           <Field label={t('contactPage.fieldMsg')} name="message" multiline required minLength={1} maxLength={5000} />
+          <label className="hh-privacy-consent">
+            <input type="checkbox" name="privacyConsent" value="true" required />
+            <span>
+              {lang === 'vi'
+                ? 'Tôi đồng ý bảo mật thông tin — thông tin của tôi chỉ dùng để phản hồi liên hệ và cam kết không chia sẻ cho bên thứ ba.'
+                : 'I agree to the privacy policy — my contact details will only be used to reply to my inquiry and never shared with third parties.'}
+            </span>
+          </label>
           <div className="honeypot" aria-hidden="true">
             <label htmlFor="_gotcha_fax">
               Leave this field empty
             </label>
             <input id="_gotcha_fax" name="_gotcha_fax" tabIndex={-1} autoComplete="new-password" />
           </div>
-          <p className="privacy-note">
-            {lang === 'vi'
-              ? 'Họ tên, email và nội dung tin nhắn được bảo mật riêng tư và chỉ dùng để phản hồi liên hệ. Vui lòng không chia sẻ thông tin tài khoản hay mật khẩu nhạy cảm.'
-              : 'Your name, email, and message are stored privately and used to respond to your enquiry. Email notifications are delivered through Resend. Please don’t include sensitive information.'}
-          </p>
         </ApiForm>
       </div>
     </main>

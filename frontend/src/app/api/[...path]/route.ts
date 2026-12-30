@@ -36,7 +36,20 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
 
   const headers = new Headers();
 
-  for (const key of ['content-type', 'cookie', 'host', 'x-forwarded-host', 'x-forwarded-proto', 'referer', 'sec-fetch-site']) {
+  for (const key of [
+    'content-type',
+    'cookie',
+    'host',
+    'x-forwarded-host',
+    'x-forwarded-proto',
+    'x-forwarded-for',
+    'x-real-ip',
+    'x-nf-client-connection-ip',
+    'cf-connecting-ip',
+    'user-agent',
+    'referer',
+    'sec-fetch-site',
+  ]) {
     const value = request.headers.get(key);
 
     if (value) {
@@ -109,9 +122,18 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   try {
-    const includeNotifications = request.method === 'GET' && path.join('/') === 'admin/messages'
-      && new URL(request.url).searchParams.get('include') === 'notifications';
-    const upstream = await requestBackend('/api/' + path.join('/') + (includeNotifications ? '?include=notifications' : ''), {
+    const reqUrl = new URL(request.url);
+    const joinedPath = path.join('/');
+    let forwardedSearch = '';
+    if (request.method === 'GET' && joinedPath === 'admin/messages' && reqUrl.searchParams.get('include') === 'notifications') {
+      forwardedSearch = '?include=notifications';
+    } else if (request.method === 'GET' && joinedPath === 'auth/login-status') {
+      const emailParam = reqUrl.searchParams.get('email');
+      if (emailParam) {
+        forwardedSearch = `?email=${encodeURIComponent(emailParam)}`;
+      }
+    }
+    const upstream = await requestBackend('/api/' + joinedPath + forwardedSearch, {
       method: request.method,
       headers,
       body: body as BodyInit | undefined,
@@ -126,7 +148,7 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     if (upstream.ok && request.method !== 'GET' && path[0] === 'admin') {
       if (path[1] === 'projects') revalidateTag(PROJECTS_CACHE_TAG, { expire: 0 });
       if (path[1] === 'profile') revalidateTag(PROFILE_CACHE_TAG, { expire: 0 });
-      if (path[1] === 'settings') {
+      if (path[1] === 'settings' || path[1] === 'popup' || path[1] === 'seasonal' || path[1] === 'auto-reply') {
         for (const tag of [SETTINGS_CACHE_TAG, PROFILE_CACHE_TAG, PROJECTS_CACHE_TAG]) revalidateTag(tag, { expire: 0 });
       }
     }
@@ -139,10 +161,19 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
       responseHeaders.set('X-Content-Type-Options', 'nosniff');
       responseHeaders.set('Cache-Control', 'public, max-age=86400, immutable');
     }
-    const cookie = upstream.headers.get('set-cookie');
-
-    if (cookie) {
-      responseHeaders.set('set-cookie', cookie);
+    const setCookies =
+      typeof upstream.headers.getSetCookie === 'function'
+        ? upstream.headers.getSetCookie()
+        : [];
+    if (setCookies.length > 0) {
+      for (const c of setCookies) {
+        responseHeaders.append('set-cookie', c);
+      }
+    } else {
+      const cookie = upstream.headers.get('set-cookie');
+      if (cookie) {
+        responseHeaders.set('set-cookie', cookie);
+      }
     }
 
     return new Response(upstream.body, {

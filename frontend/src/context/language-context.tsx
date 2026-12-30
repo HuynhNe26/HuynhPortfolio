@@ -24,11 +24,11 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.letsTalk': "Let's Talk",
     'nav.stack': 'Stack',
     'nav.cms': 'CMS Portal',
-    'nav.status': 'Available for Roles',
+    'nav.status': 'Open for Client Projects',
 
     // Hero Showcase (Frame 1)
     'hero.role': 'Web Developer',
-    'hero.badge': 'Available for Roles • Vietnam Aviation Academy (Class of 2026)',
+    'hero.badge': 'Available for Custom Web & Software Projects',
     'hero.subtitle': 'Full-Stack Software Engineer & System Architect',
     'hero.bio': 'Information Technology graduate from Vietnam Aviation Academy. Starting out with genuine passion for software engineering, I am eager to learn, sharpen my skills every day, and deliver reliable products built through disciplined processes and high ownership.',
     'hero.intro': 'Information Technology graduate from Vietnam Aviation Academy (GPA 3.1 / 4.0). Driven by curiosity, continuous learning, and a strong sense of responsibility to build clean, well-engineered full-stack web products.',
@@ -102,7 +102,8 @@ const translations: Record<Language, Record<string, string>> = {
     // Bento Grid: Contact (Frame 7)
     'bento.contact.eyebrow': 'GET IN TOUCH',
     'bento.contact.title': "Let's Build Something Amazing",
-    'bento.contact.desc': "I'm always open to discussing new opportunities, interesting projects or just having a chat about technology.",
+    'bento.contact.desc': 'Need a custom website, booking platform, digital invitation, or AI-powered web app? Share your idea and I will help you plan and build the right solution.',
+    'bento.contact.replyNote': "Don't hesitate to reach out — I value every message and won't keep you waiting long!",
     'bento.contact.namePlaceholder': 'Your name',
     'bento.contact.emailPlaceholder': 'Your email',
     'bento.contact.msgPlaceholder': 'Your message',
@@ -167,8 +168,8 @@ const translations: Record<Language, Record<string, string>> = {
     // Contact Page (/contact)
     'contactPage.eyebrow': 'GET IN TOUCH',
     'contactPage.title': 'Let’s build something exceptional together.',
-    'contactPage.desc': 'Have a software project, an internship opportunity, or a technical inquiry in mind? I’m always open to discussing new engineering challenges.',
-    'contactPage.directChannel': 'Direct communication channel. Responses typically sent within 24 hours.',
+    'contactPage.desc': 'Need a custom website, booking system, digital invitation, or AI web application for your business? Share your requirements to discuss scope, timeline, and a tailored quote.',
+    'contactPage.directChannel': 'Direct email:',
     'contactPage.phoneDirect': 'Direct Phone & WhatsApp:',
     'contactPage.formTitle': 'Send a Message',
     'contactPage.formSubtitle': "Fill in your details below and I'll get back to you promptly.",
@@ -182,7 +183,7 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.rights': 'All rights reserved.',
     'footer.admin': 'Admin Console',
     'footer.top': 'Back to Top ↑',
-    'footer.available': 'Currently open to Full-Stack Developer Intern, Fresher & Junior opportunities.',
+    'footer.available': 'Available for custom websites, full-stack web applications & AI-powered client projects.',
   },
   vi: {
     // Nav
@@ -195,11 +196,11 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.letsTalk': 'Liên hệ ngay',
     'nav.stack': 'Kỹ năng',
     'nav.cms': 'Cổng CMS',
-    'nav.status': 'Sẵn sàng nhận việc',
+    'nav.status': 'Nhận dự án mới',
 
     // Hero Showcase (Frame 1)
     'hero.role': 'Lập trình viên Web',
-    'hero.badge': 'Sẵn sàng nhận việc • Học viện Hàng không Việt Nam (Khóa 2026)',
+    'hero.badge': 'Nhận thiết kế & lập trình Website theo yêu cầu',
     'hero.subtitle': 'Kỹ sư Phần mềm Full-Stack & Kiến trúc Hệ thống',
     'hero.bio': 'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam. Khởi đầu sự nghiệp với niềm đam mê lớn dành cho ngành IT, tôi luôn sẵn sàng học hỏi, không ngừng trau dồi kỹ năng để xây dựng các sản phẩm đúng quy trình và giàu tính trách nhiệm.',
     'hero.intro': 'Tốt nghiệp ngành Công nghệ Thông tin tại Học viện Hàng không Việt Nam (GPA 3.1 / 4.0). Dù mới bước vào nghề, tôi luôn giữ tinh thần cầu tiến, chủ động nâng cao chuyên môn và đặt trách nhiệm chất lượng sản phẩm lên hàng đầu.',
@@ -273,7 +274,8 @@ const translations: Record<Language, Record<string, string>> = {
     // Bento Grid: Contact (Frame 7)
     'bento.contact.eyebrow': 'LIÊN HỆ VỚI TÔI',
     'bento.contact.title': 'Cùng nhau xây dựng sản phẩm tuyệt vời',
-    'bento.contact.desc': 'Tôi luôn sẵn sàng đón nhận cơ hội nghề nghiệp, thảo luận các dự án tiềm năng hoặc trao đổi về công nghệ.',
+    'bento.contact.desc': 'Bạn đang cần làm website, nền tảng đặt lịch, thiệp điện tử hay ứng dụng web tích hợp AI? Hãy để lại yêu cầu để tôi tư vấn giải pháp và báo giá phù hợp.',
+    'bento.contact.replyNote': 'Đừng ngần ngại để lại lời nhắn — tôi luôn sẵn sàng lắng nghe và sẽ phản hồi bạn thật sớm!',
     'bento.contact.namePlaceholder': 'Họ và tên của bạn',
     'bento.contact.emailPlaceholder': 'Địa chỉ email của bạn',
     'bento.contact.msgPlaceholder': 'Nội dung tin nhắn...',
@@ -338,8 +340,8 @@ const translations: Record<Language, Record<string, string>> = {
     // Contact Page (/contact)
     'contactPage.eyebrow': 'LIÊN HỆ VỚI TÔI',
     'contactPage.title': 'Cùng nhau xây dựng sản phẩm chất lượng vượt trội.',
-    'contactPage.desc': 'Bạn có dự án phần mềm, cơ hội thực tập, hoặc câu hỏi kỹ thuật cần thảo luận? Tôi luôn sẵn sàng trao đổi các bài toán kỹ thuật mới.',
-    'contactPage.directChannel': 'Kênh liên lạc trực tiếp. Phản hồi thường được gửi trong vòng 24 giờ.',
+    'contactPage.desc': 'Bạn đang cần thiết kế website, xây dựng phần mềm theo yêu cầu hay tích hợp AI cho sản phẩm kinh doanh? Hãy chia sẻ nhu cầu để cùng trao đổi giải pháp, tiến độ và báo giá.',
+    'contactPage.directChannel': 'Email liên hệ trực tiếp:',
     'contactPage.phoneDirect': 'Điện thoại & Zalo trực tiếp:',
     'contactPage.formTitle': 'Gửi Tin Nhắn',
     'contactPage.formSubtitle': 'Điền thông tin của bạn vào bên dưới và tôi sẽ phản hồi sớm nhất.',
@@ -353,7 +355,7 @@ const translations: Record<Language, Record<string, string>> = {
     'footer.rights': 'Bảo lưu mọi quyền.',
     'footer.admin': 'Cổng Quản trị CMS',
     'footer.top': 'Lên Đầu trang ↑',
-    'footer.available': 'Hiện đang sẵn sàng cho các vị trí Thực tập, Fresher & Junior Full-Stack Developer.',
+    'footer.available': 'Đang nhận thiết kế website, ứng dụng web Full-Stack & giải pháp tích hợp AI theo yêu cầu cho khách hàng.',
   },
 };
 

@@ -11,6 +11,7 @@ import { chapter, feature, initialDraft, photo, projectPayload, slugify, validUr
 import { EditorField, ProjectLanguageFields } from './project-language-fields';
 import { Chapters, Features, Photos } from './project-editor-media';
 import { ProjectPreview } from './project-editor-preview';
+import { AdminTopbarActions } from '@/components/admin/admin-topbar-actions';
 import styles from './project-editor.module.css';
 
 const sections = {
@@ -205,6 +206,14 @@ function ProjectDetails({ draft, update, onBusyChange }: {
           Đánh dấu Dự án nổi bật trên Trang chủ
         </label>
         <label className={styles.check}>
+          <input type="checkbox" checked={draft.comingSoon} onChange={(event) => update({ comingSoon: event.target.checked })} />
+          Chế độ &ldquo;Sắp ra mắt&rdquo; — Ẩn toàn bộ nút xem sản phẩm &amp; khóa trang chi tiết cho đến khi chính thức ra mắt
+        </label>
+        <label className={styles.check}>
+          <input type="checkbox" checked={draft.detailEnabled} onChange={(event) => update({ detailEnabled: event.target.checked })} />
+          Bật trang mô tả chi tiết dự án (/projects/{draft.slug || '...'}) — Tắt đi sẽ chỉ hiển thị link Web &amp; GitHub
+        </label>
+        <label className={styles.check}>
           <input type="checkbox" checked={draft.underConstruction} onChange={(event) => update({ underConstruction: event.target.checked })} />
           Hiển thị thông báo &ldquo;Đang hoàn thiện nội dung&rdquo; trên trang chi tiết
         </label>
@@ -365,6 +374,24 @@ export function ProjectEditor({ project }: { project?: Project }) {
 
   return (
     <div className={'admin-page ' + styles.editor} ref={editor}>
+      <AdminTopbarActions>
+        {dirty && <span className="hh-topbar-status is-dirty">● Chưa lưu</span>}
+        {project?.published && draft.slug && draft.detailEnabled && !draft.comingSoon && (
+          <Link href={`/projects/${draft.slug}`} target="_blank" rel="noreferrer" className="hh-topbar-btn hh-topbar-btn-ghost">
+            Xem trang ↗
+          </Link>
+        )}
+        <button type="button" className="hh-topbar-btn hh-topbar-btn-ghost" disabled={busy} onClick={() => setPreview(!preview)}>
+          {preview ? 'Quay lại sửa' : 'Xem trước'}
+        </button>
+        <button type="button" className="hh-topbar-btn hh-topbar-btn-ghost" disabled={busy} onClick={() => save(false)}>
+          {project?.published ? 'Chuyển về nháp' : 'Lưu nháp'}
+        </button>
+        <button type="button" className="hh-topbar-btn hh-topbar-btn-save" disabled={busy} onClick={() => save(true)}>
+          {saving ? 'Đang lưu…' : uploading ? 'Đang tải ảnh…' : project?.published ? 'Lưu & Cập nhật' : 'Xuất bản dự án'}
+        </button>
+      </AdminTopbarActions>
+
       <div className="admin-header">
         <div>
           <Link className={styles.back} href="/admin/projects">← Quay lại danh sách dự án</Link>
@@ -374,22 +401,6 @@ export function ProjectEditor({ project }: { project?: Project }) {
               ? `Đang biên tập: ${draft.text.vi.title || project.title}`
               : 'Nhập thông tin Tiếng Việt (bắt buộc các mục *) và chuyển sang tab English để bổ sung bản dịch tiếng Anh.'}
           </p>
-        </div>
-        <div className={styles.actions}>
-          {project?.published && draft.slug && (
-            <Link href={`/projects/${draft.slug}`} target="_blank" rel="noreferrer" className="button button-outline">
-              Xem trang thực tế ↗
-            </Link>
-          )}
-          <button type="button" className="button button-outline" disabled={busy} onClick={() => setPreview(!preview)}>
-            {preview ? 'Quay lại chỉnh sửa' : 'Xem trước (VI/EN)'}
-          </button>
-          <button type="button" className="button button-outline" disabled={busy} onClick={() => save(false)}>
-            {project?.published ? 'Chuyển về nháp' : 'Lưu bản nháp'}
-          </button>
-          <button type="button" className="button button-dark" disabled={busy} onClick={() => save(true)}>
-            {saving ? 'Đang lưu…' : uploading ? 'Đang tải ảnh…' : project?.published ? 'Lưu & Cập nhật' : 'Xuất bản dự án'}
-          </button>
         </div>
       </div>
 

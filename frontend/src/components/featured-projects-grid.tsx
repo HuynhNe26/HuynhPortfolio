@@ -6,10 +6,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ProjectListItem } from '@/lib/types';
 import { isLocalImage } from '@/lib/is-local-image';
+import { revealOnScroll } from '@/lib/reveal-on-scroll';
 import { useProjectLoading } from '@/components/project-loading-overlay';
 import { TechIcon } from '@/components/tech-icon';
+import { ProjectPreviewVideo, getProjectPreviewVideo } from '@/components/project-preview-video';
 import { useLanguage, type Language } from '@/context/language-context';
 import { getLocalizedProject, isPublicLiveUrl, getCaseStudyReportUrl, isRealWorldProject } from '@/lib/project-translations';
+import { buildProductOrderHref, triggerHomeProductOrder } from '@/lib/product-order';
 
 interface FeaturedProjectsGridProps {
   projects: ProjectListItem[];
@@ -23,7 +26,10 @@ const FALLBACK_COVERS_BY_SLUG: Record<string, string> = {
   'ticket-concert-agentic-rag': '/projects/ticket-concert-hero.png',
   'colorbox-event-lighting': '/projects/colorbox-hero.png',
   'fashion-nail-morley': '/projects/fashion-nail-hero-storefront.png',
+  'weddingday-luke-khoi': '/projects/weddingday-demo-showcase.png',
+  'huytran-biensodaugia': '/projects/huytran-bienso-hero.jpg',
   'wedding-hien-huy': '/projects/wedding-hien-huy-hero.png',
+  'multi-event-digital-invitation': '/images/reference-invitation-home.png',
   'examplatform-ai': '/projects/exam-platform-hero-landing.png',
   'vk-digital-hub': '/projects/vk-digital-hero.png',
   'nh-huynh-portfolio': '/projects/portfolio-hero.png',
@@ -93,13 +99,12 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
   const showProjectLoading = useProjectLoading();
   const router = useRouter();
   const isRealWorld = isRealWorldProject(project.slug, project.projectType);
-  const cardRef = useRef<HTMLDivElement>(null);
   const backlightRef = useRef<HTMLDivElement>(null);
   const ambientRef = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
   const rafIdRef = useRef<number | null>(null);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     // If theme sweep is running, freeze 3D tilt to prevent GPU composite glitching
     if (
       typeof document !== 'undefined' &&
@@ -109,8 +114,7 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
       return;
     }
 
-    const card = cardRef.current;
-    if (!card) return;
+    const card = e.currentTarget;
 
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -159,7 +163,7 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
     });
   };
 
-  const handleMouseEnter = () => {
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
     if (
       typeof document !== 'undefined' &&
       (document.documentElement.hasAttribute('data-theme-switching') ||
@@ -167,21 +171,16 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
     ) {
       return;
     }
-    const card = cardRef.current;
-    if (card) {
-      card.style.transition = 'transform 0.15s ease-out, border-color 0.35s ease, box-shadow 0.35s ease';
-    }
+    e.currentTarget.style.transition = 'transform 0.15s ease-out, border-color 0.35s ease, box-shadow 0.35s ease';
   };
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = (e: React.MouseEvent<HTMLElement>) => {
     if (rafIdRef.current) {
       cancelAnimationFrame(rafIdRef.current);
     }
-    const card = cardRef.current;
-    if (card) {
-      card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease';
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-    }
+    const card = e.currentTarget;
+    card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease';
+    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
     if (backlightRef.current) {
       backlightRef.current.style.opacity = '0';
       backlightRef.current.style.transform = '';
@@ -200,85 +199,112 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
   const coverUrl =
     project.coverUrl?.trim() ||
     (!project.translations && FALLBACK_COVERS_BY_SLUG[project.slug]);
+  const previewVideoUrl = !project.comingSoon ? getProjectPreviewVideo(project.slug) : null;
   const glowColor = project.themeColor || '#2563EB';
   const localized = getLocalizedProject(project, lang);
   const reportUrl = getCaseStudyReportUrl(project.reportUrl);
   const formattedTimeline = project.translations ? localized.timeline : formatTimelineMonthYear(project.timeline, lang);
   const displayTechs = project.technologies?.slice(0, 4) || [];
   const remainingCount = (project.technologies?.length || 0) - displayTechs.length;
+  const isComingSoon = Boolean(project.comingSoon);
+  const detailEnabled = !isComingSoon && Boolean(project.detailEnabled);
+  const hasLive = !isComingSoon && isPublicLiveUrl(project.liveUrl, project.slug);
+  const hasSource = !isComingSoon && isPublicLiveUrl(project.sourceUrl);
+
+  const imageBoxContent = (
+    <>
+      {previewVideoUrl ? (
+        <ProjectPreviewVideo
+          src={previewVideoUrl}
+          poster={coverUrl || undefined}
+          className="hh-card-img"
+          ariaLabel={localized.title}
+        />
+      ) : coverUrl ? (
+        <Image
+          src={coverUrl}
+          alt={localized.title}
+          width={720}
+          height={460}
+          sizes="(max-width: 640px) calc(100vw - 64px), (max-width: 820px) calc(100vw - 80px), (max-width: 1200px) 45vw, 550px"
+          className="hh-card-img"
+          loading="lazy"
+          decoding="async"
+          unoptimized={!isLocalImage(coverUrl)}
+        />
+      ) : (
+        <span className="hh-card-cover-text">{localized.title}</span>
+      )}
+      {previewVideoUrl && (
+        <span className="hh-card-redesign-badge">
+          <span className="hh-redesign-dot" aria-hidden="true" />
+          <span>{lang === 'vi' ? 'Giao diện mới dự kiến' : 'New UI Preview'}</span>
+        </span>
+      )}
+      {isRealWorld ? (
+        <span className="hh-card-cat-badge real-world" title={t('card.realWorldBadge')}>
+          <span className="hh-real-world-star" aria-hidden="true">★</span>
+          <span>{t('card.realWorldBadge')}</span>
+        </span>
+      ) : (
+        <span className="hh-card-cat-badge">
+          <span>{localized.category}</span>
+        </span>
+      )}
+      <span className={`hh-card-status-badge ${isComingSoon ? 'coming-soon' : project.status === 'Ongoing' ? 'ongoing' : 'completed'}`}>
+        <span className="hh-status-dot-ping" />
+        <span>{localized.status}</span>
+      </span>
+    </>
+  );
 
   return (
     <article
-      ref={cardRef}
+      ref={revealOnScroll}
       className="hh-project-card"
-      style={{ '--card-glow': glowColor } as React.CSSProperties}
+      style={{ '--card-glow': glowColor, cursor: detailEnabled ? 'pointer' : 'default' } as React.CSSProperties}
       onMouseMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={(e) => {
-        // Allow clicking card background to navigate, but let all anchors and buttons handle their own clicks
+        if (!detailEnabled) return;
         const target = e.target as HTMLElement;
         if (target.closest('a') || target.closest('button')) return;
         showProjectLoading();
         router.push(`/projects/${project.slug}`);
       }}
     >
-      {/* 1. DYNAMIC AMBIENT BACKLIGHT BEHIND THE CARD (FLOATS OUTSIDE BEHIND CARD, TRACKS MOUSE) */}
       <div ref={backlightRef} className="hh-card-backlight-glow" aria-hidden="true" />
-
-      {/* 2. AMBIENT GLOW ON CARD SURFACE (TRACKS MOUSE) */}
       <div ref={ambientRef} className="hh-project-card-ambient" aria-hidden="true" />
-
-      {/* 3. DYNAMIC SPECULAR GLARE SPOTLIGHT (TRACKS MOUSE) */}
       <div ref={glareRef} className="hh-project-card-glare" aria-hidden="true" />
 
-      {/* IMAGE PREVIEW FRAME (CLICKABLE TO CASE STUDY) */}
-      <Link
-        href={`/projects/${project.slug}`}
-        className="hh-card-image-box"
-      >
-        {coverUrl ? (
-          <Image
-            src={coverUrl}
-            alt={localized.title}
-            width={720}
-            height={460}
-            sizes="(max-width: 640px) calc(100vw - 64px), (max-width: 820px) calc(100vw - 80px), (max-width: 1200px) 45vw, 550px"
-            className="hh-card-img"
-            loading="lazy"
-            decoding="async"
-            unoptimized={!isLocalImage(coverUrl)}
-          />
-        ) : (
-          <span className="hh-card-cover-text">{localized.title}</span>
-        )}
-        {/* CATEGORY / REAL-WORLD PILL ON IMAGE */}
-        {isRealWorld ? (
-          <span className="hh-card-cat-badge real-world" title={t('card.realWorldBadge')}>
-            <span className="hh-real-world-star" aria-hidden="true">★</span>
-            <span>{t('card.realWorldBadge')}</span>
-          </span>
-        ) : (
-          <span className="hh-card-cat-badge">
-            <span>{localized.category}</span>
-          </span>
-        )}
-        {/* STATUS PILL ON TOP RIGHT */}
-        <span className={`hh-card-status-badge ${project.status === 'Ongoing' ? 'ongoing' : 'completed'}`}>
-          <span className="hh-status-dot-ping" />
-          <span>{localized.status}</span>
-        </span>
-      </Link>
+      {detailEnabled ? (
+        <Link href={`/projects/${project.slug}`} className="hh-card-image-box">
+          {imageBoxContent}
+        </Link>
+      ) : hasLive ? (
+        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="hh-card-image-box">
+          {imageBoxContent}
+        </a>
+      ) : (
+        <div className="hh-card-image-box">{imageBoxContent}</div>
+      )}
 
       {/* CARD BODY CONTENT */}
       <div className="hh-card-content">
-        {/* PROJECT TITLE */}
-        <Link
-          href={`/projects/${project.slug}`}
-          className="hh-card-title-link"
-        >
-          <h3 className="hh-card-title">{localized.title}</h3>
-        </Link>
+        {detailEnabled ? (
+          <Link href={`/projects/${project.slug}`} className="hh-card-title-link">
+            <h3 className="hh-card-title">{localized.title}</h3>
+          </Link>
+        ) : hasLive ? (
+          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="hh-card-title-link">
+            <h3 className="hh-card-title">{localized.title}</h3>
+          </a>
+        ) : (
+          <div className="hh-card-title-link">
+            <h3 className="hh-card-title">{localized.title}</h3>
+          </div>
+        )}
 
         {/* PROJECT SUMMARY / MÔ TẢ DỰ ÁN */}
         {localized.summary && (
@@ -330,22 +356,35 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
           </div>
         </div>
 
-        {/* 4. CÁC NÚT: XEM CHI TIẾT, XEM BÁO CÁO & XEM SẢN PHẨM */}
-        <div className="hh-card-actions-row">
-          <Link
-            href={`/projects/${project.slug}`}
-            className="hh-card-btn hh-btn-card-detail"
-          >
+        {/* 4. CÁC NÚT: ẨN HOÀN TOÀN KHI SẮP RA MẮT; HIỆN KHI ĐÃ RA MẮT */}
+        {isComingSoon ? (
+          <div className="hh-card-coming-soon-strip" aria-label={lang === 'vi' ? 'Dự án sắp ra mắt' : 'Coming soon'}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
             </svg>
-            <span>{t('featured.viewDetails')}</span>
-          </Link>
+            <span>
+              {lang === 'vi' ? 'Dự án sắp ra mắt' : 'Coming Soon'}
+            </span>
+          </div>
+        ) : (
+        <div className="hh-card-actions-row">
+          {detailEnabled && (
+            <Link
+              href={`/projects/${project.slug}`}
+              className="hh-card-btn hh-btn-card-detail"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              <span>{t('featured.viewDetails')}</span>
+            </Link>
+          )}
 
-          {reportUrl && (
+          {detailEnabled && reportUrl && (
             <a
               href={reportUrl}
               target="_blank"
@@ -370,12 +409,12 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
             </a>
           )}
 
-          {isPublicLiveUrl(project.liveUrl) && (
+          {hasLive && (
             <a
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hh-card-btn hh-btn-card-live"
+              className={`hh-card-btn ${detailEnabled ? 'hh-btn-card-live' : 'hh-btn-card-detail'}`}
               onClick={(e) => e.stopPropagation()}
             >
               <span>{t('featured.visitProduct')}</span>
@@ -386,7 +425,42 @@ function ProjectTiltCard({ project }: ProjectTiltCardProps) {
               </svg>
             </a>
           )}
+
+          {hasSource && (
+            <a
+              href={project.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hh-card-btn hh-btn-card-live"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          )}
+
+          <button
+            type="button"
+            className="hh-card-btn hh-btn-card-order"
+            onClick={(e) => {
+              e.stopPropagation();
+              const handled = triggerHomeProductOrder(localized.title, project.slug);
+              if (!handled) {
+                router.push(buildProductOrderHref(localized.title, project.slug));
+              }
+            }}
+            title={lang === 'vi' ? 'Điền sẵn form tư vấn sản phẩm tương tự' : 'Pre-fill consultation form for a similar product'}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            <span>{lang === 'vi' ? 'Tư vấn sản phẩm' : 'Product Consultation'}</span>
+          </button>
         </div>
+        )}
       </div>
     </article>
   );
@@ -424,11 +498,6 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
       <div className="container">
         {/* SECTION HEADER */}
         <div className="hh-projects-header">
-          <div className="hh-eyebrow-pill">
-            <span className="hh-star-icon">★</span>
-            <span>{t('featured.eyebrow')}</span>
-          </div>
-
           <h2 className="hh-section-title">{t('featured.title')}</h2>
 
           <p className="hh-section-subtitle">
@@ -459,11 +528,6 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
             {realWorldProjects.length > 0 && (
               <div className="hh-project-category-block" id="real-world-projects">
                 <div className="hh-block-header">
-                  <div className="hh-block-tag real-world">
-                    <span className="tag-star">★</span>
-                    <span>{t('featured.realWorld.eyebrow')}</span>
-                    <span className="hh-count-chip">{realWorldProjects.length} {lang === 'vi' ? 'dự án' : 'projects'}</span>
-                  </div>
                   <h3 className="hh-block-title">{t('featured.realWorld.title')}</h3>
                   <p className="hh-block-desc">{t('featured.realWorld.desc')}</p>
                 </div>
@@ -473,17 +537,11 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
             {realWorldProjects.length > 0 && academicProjects.length > 0 && (
               <div className="hh-projects-section-divider" aria-hidden="true">
                 <span className="divider-line" />
-                <span className="divider-badge">✦</span>
-                <span className="divider-line" />
               </div>
             )}
             {academicProjects.length > 0 && (
               <div className="hh-project-category-block" id="academic-projects">
                 <div className="hh-block-header">
-                  <div className="hh-block-tag academic">
-                    <span className="tag-icon">🎓</span>
-                    <span>{t('featured.academic.eyebrow')}</span>
-                  </div>
                   <h3 className="hh-block-title">{t('featured.academic.title')}</h3>
                   <p className="hh-block-desc">{t('featured.academic.desc')}</p>
                 </div>
@@ -492,11 +550,6 @@ export function FeaturedProjectsGrid({ projects }: FeaturedProjectsGridProps) {
             )}
           </div>
         )}
-        <div className="hh-projects-index-link">
-          <Link href="/projects" className="hh-btn-secondary">
-            <span>{lang === 'vi' ? 'Xem tất cả dự án' : 'View all projects'} →</span>
-          </Link>
-        </div>
       </div>
     </section>
   );

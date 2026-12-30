@@ -64,7 +64,7 @@ export function ProjectUnderConstruction({ project }: ProjectUnderConstructionPr
       <div className="container hh-wip-container">
         {/* TOP BACK NAVIGATION */}
         <div className="hh-wip-topbar">
-          <Link href="/projects" className="hh-wip-back-link">
+          <Link href="/#projects" className="hh-wip-back-link">
             <svg
               width="16"
               height="16"
@@ -163,7 +163,7 @@ export function ProjectUnderConstruction({ project }: ProjectUnderConstructionPr
 
           {/* ACTION BUTTONS */}
           <div className="hh-wip-actions">
-            <Link href="/projects" className="button button-pro-primary hh-wip-btn-primary">
+            <Link href="/#projects" className="button button-pro-primary hh-wip-btn-primary">
               <span className="hh-lang-text">{copy.backAllBtn}</span>
               <span aria-hidden="true">→</span>
             </Link>
@@ -187,7 +187,7 @@ export function ProjectUnderConstruction({ project }: ProjectUnderConstructionPr
               </a>
             )}
 
-            <Link href="/contact" className="hh-wip-contact-btn">
+            <Link href="/#contact" className="hh-wip-contact-btn">
               <span className="hh-lang-text">{copy.contactBtn}</span>
             </Link>
           </div>

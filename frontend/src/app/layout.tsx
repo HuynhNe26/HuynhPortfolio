@@ -110,6 +110,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <meta name="geo.placename" content="Ho Chi Minh City, Dong Nai, Vietnam" />
         <meta name="geo.position" content="10.8231;106.6297" />
         <meta name="ICBM" content="10.8231, 106.6297" />
+        {/* AI Search Discovery (GEO / AEO — llms.txt standard for ChatGPT, Perplexity, Claude, Gemini) */}
+        <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLMs Summary — Nguyễn Hoàng Huynh" />
+        <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="LLMs Full Profile & Projects — Nguyễn Hoàng Huynh" />
         {/* Schema.org Knowledge Graph Structured Data */}
         <PersonJsonLd />
         <WebSiteJsonLd />

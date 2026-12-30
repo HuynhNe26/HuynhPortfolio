@@ -41,7 +41,7 @@ export function HeroTerminal({ name }: HeroTerminalProps) {
             <div><span className="neo-key">University:</span> <span className="neo-val">Vietnam Aviation Academy (GPA 3.1/4.0)</span></div>
             <div><span className="neo-key">Shell:</span> <span className="neo-val">zsh 5.9 (x86_64-apple-darwin)</span></div>
             <div><span className="neo-key">Database:</span> <span className="neo-val">PostgreSQL Neon (Serverless Pooled)</span></div>
-            <div><span className="neo-key">Status:</span> <span className="neo-val text-emerald-400">● Open for Intern / Junior Roles</span></div>
+            <div><span className="neo-key">Status:</span> <span className="neo-val text-emerald-400">● Open for Custom Web & Client Projects</span></div>
           </div>
         </div>
       ),
@@ -108,7 +108,7 @@ export function HeroTerminal({ name }: HeroTerminalProps) {
       case 'hire':
         outputContent = (
           <span className="terminal-success-text">
-            🚀 Access Granted! Available for Full-Stack Intern, Fresher & Junior roles starting immediately. Direct message sent to transmission queue.
+            🚀 Access Granted! Available for custom websites, full-stack web applications & AI product builds. Direct message sent to transmission queue.
           </span>
         );
         break;

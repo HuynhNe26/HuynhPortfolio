@@ -6,6 +6,9 @@ import { connection } from 'next/server';
 import { cache } from 'react';
 import { requestBackend } from './backend-transport';
 import type { Profile, Project, ProjectListItem, ProjectLocalization } from './types';
+import type { PopupAnnouncementItem } from './popup-defaults';
+import type { SeasonalConfig } from './seasonal-themes';
+import type { AiSearchConfig } from './ai-search';
 import { defaultProfile, defaultProjects } from './types';
 
 export const PROFILE_CACHE_TAG = 'portfolio-public-profile-v3';
@@ -69,6 +72,13 @@ export type PortfolioSettings = {
   canonicalUrl?: string;
   publicVisibility: boolean;
   contactEmail?: string;
+  popupEnabled?: boolean;
+  popupDelaySeconds?: number;
+  popupAutoAdvanceSeconds?: number;
+  popupVideoUrl?: string;
+  popupItems?: PopupAnnouncementItem[];
+  seasonalConfig?: SeasonalConfig;
+  aiSearchConfig?: AiSearchConfig;
 };
 
 export const getPublicSettings = cache(unstable_cache(
@@ -88,6 +98,19 @@ export function resolveProject(project: Project): Project {
     coverUrl: project.coverUrl || original?.coverUrl || '',
   };
 }
+
+export type AdminDashboardCounts = {
+  projects: number;
+  messages: number;
+  unread: number;
+  media: number;
+  visits: number;
+  todayVisits: number;
+};
+
+export const getAdminDashboard = cache(async (): Promise<AdminDashboardCounts> =>
+  api<AdminDashboardCounts>('/admin/dashboard', true)
+);
 
 export const getAdminProjects = cache(async () =>
   (await api<Project[]>('/admin/projects', true)).map(resolveProject)

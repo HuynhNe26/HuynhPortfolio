@@ -139,6 +139,8 @@ export function initialDraft(project?: Project) {
     reportUrl: rawReportUrl,
     featured: project?.featured ?? false,
     underConstruction: project?.underConstruction ?? false,
+    comingSoon: project?.comingSoon ?? false,
+    detailEnabled: project?.detailEnabled ?? false,
     features: mergedViFeatures.map((item, i) => {
       const translatedFeat = en.features?.some((f) => f.id)
         ? en.features.find((f) => f.id === item.id)

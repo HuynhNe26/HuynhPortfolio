@@ -1,25 +1,29 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { TechIcon } from '@/components/tech-icon';
 import { useLanguage } from '@/context/language-context';
-import { ProfileCredentials, useCredentials } from '@/components/profile-credentials';
-import { getVisibleSkills } from '@/lib/profile-content';
-import { profileName, profileText } from '@/lib/profile-copy';
+import { useCredentials } from '@/components/profile-credentials';
+import { profileCopy } from '@/lib/profile-copy';
+import { revealOnScroll } from '@/lib/reveal-on-scroll';
+import {
+  PREFILL_PRODUCT_ORDER_EVENT,
+  buildProductOrderMessage,
+  type ProductOrderPayload,
+} from '@/lib/product-order';
 import type { Profile } from '@/lib/types';
 
 export function AboutMeSection({ profile }: { profile: Profile }) {
   const { t, lang } = useLanguage();
-  const { email, phone, resumeUrl } = profile;
-  const name = profileName(profile.name, lang);
+  const { email, phone } = profile;
+  const { name, introduction, dateOfBirth, location, resumeUrl } = profileCopy(profile, lang);
   const school = useCredentials(profile).education[0];
 
   return (
     <section id="about" data-section="about" className="hh-about-section">
       <div className="container">
         {/* ABOUT ME HERO CARD + PHOTO WITH FLOATING BADGES */}
-        <div className="hh-bento-card hh-about-card">
+        <div ref={revealOnScroll} className="hh-bento-card hh-about-card">
           <div className="hh-about-left">
             <div className="hh-eyebrow-pill">
               <span className="hh-avatar-icon">👤</span>
@@ -33,20 +37,20 @@ export function AboutMeSection({ profile }: { profile: Profile }) {
             </h2>
 
             <p className="hh-about-text">
-              {profileText(profile, 'introduction') || t('bento.about.bio')}
+              {introduction}
             </p>
 
             <ul className="hh-about-info-list">
-              {profile.dateOfBirth && (
+              {dateOfBirth && (
                 <li>
                   <span className="info-icon" aria-hidden="true">🎂</span>
-                  <span>{profileText(profile, 'dateOfBirth') || '26/08/2005'}</span>
+                  <span>{dateOfBirth}</span>
                 </li>
               )}
-              {profile.location && (
+              {location && (
                 <li>
                   <span className="info-icon" aria-hidden="true">📍</span>
-                  <span>{profileText(profile, 'location') || (lang === 'vi' ? 'Đồng Nai & TP. Hồ Chí Minh, Việt Nam' : 'Dong Nai & Ho Chi Minh City, Vietnam')}</span>
+                  <span>{location}</span>
                 </li>
               )}
               {phone && (
@@ -112,30 +116,64 @@ export function AboutMeSection({ profile }: { profile: Profile }) {
 }
 
 /**
- * 2. SKILLS, EDUCATION & CONTACT BENTO
+ * 2. CONTACT SECTION
  * Placed below Featured Projects
  */
 export function SkillsEducationContact({ profile }: { profile: Profile }) {
+  const { email, phone } = profile;
   const { t, lang } = useLanguage();
-  const [activeSkillCat, setActiveSkillCat] = useState('all');
-  const credentials = useCredentials(profile);
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
   const [formMessage, setFormMessage] = useState('');
+  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [formPending, setFormPending] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
   const [formError, setFormError] = useState('');
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
-  const groups = getVisibleSkills(profile);
-  const current = groups.find(({ id }) => id === activeSkillCat);
-  const skillTabs = [
-    { id: 'all', label: t('bento.skills.all') },
-    ...groups.map(group => ({ id: group.id, label: group[lang] })),
-  ];
-  const filteredSkills = current?.names ?? Array.from(new Set(groups.flatMap(group => group.names)));
+  useEffect(() => {
+    const applyOrderPrefill = (title: string) => {
+      if (!title.trim()) return;
+      setFormMessage(buildProductOrderMessage(title, lang));
+      setFormSuccess(false);
+      setFormError('');
+      window.setTimeout(() => {
+        nameInputRef.current?.focus();
+      }, 420);
+    };
+
+    const onPrefillOrder = (event: Event) => {
+      const custom = event as CustomEvent<ProductOrderPayload>;
+      if (custom.detail?.title) {
+        applyOrderPrefill(custom.detail.title);
+      }
+    };
+
+    window.addEventListener(PREFILL_PRODUCT_ORDER_EVENT, onPrefillOrder);
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const product = params.get('product');
+      if (product) {
+        applyOrderPrefill(product);
+      }
+    } catch {
+      // ignore URL errors
+    }
+
+    return () => window.removeEventListener(PREFILL_PRODUCT_ORDER_EVENT, onPrefillOrder);
+  }, [lang]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!privacyConsent) {
+      setFormError(
+        lang === 'vi'
+          ? 'Vui lòng đánh dấu đồng ý bảo mật thông tin trước khi gửi.'
+          : 'Please agree to the privacy policy before submitting.'
+      );
+      return;
+    }
     setFormPending(true);
     setFormError('');
     setFormSuccess(false);
@@ -145,6 +183,7 @@ export function SkillsEducationContact({ profile }: { profile: Profile }) {
         name: formName.trim(),
         email: formEmail.trim(),
         message: formMessage.trim(),
+        privacyConsent: true,
       });
       let res = await fetch('/api/contact', {
         method: 'POST',
@@ -180,6 +219,7 @@ export function SkillsEducationContact({ profile }: { profile: Profile }) {
       setFormName('');
       setFormEmail('');
       setFormMessage('');
+      setPrivacyConsent(false);
     } catch (err: unknown) {
       const fallbackErr =
         lang === 'vi'
@@ -194,43 +234,8 @@ export function SkillsEducationContact({ profile }: { profile: Profile }) {
   return (
     <section className="hh-bento-section">
       <div className="container hh-bento-grid-container">
-        {groups.length > 0 && (
-          <div id="skills" data-section="skills" className="hh-bento-card hh-skills-card">
-            <span id="experience" className="sr-only" aria-hidden="true" />
-            <div className="hh-skills-header">
-              <div>
-                <h3 className="hh-skills-title">{t('bento.skills.title')}</h3>
-                <p className="hh-skills-subtitle">{t('bento.skills.subtitle')}</p>
-              </div>
-              <div className="hh-skills-filter-tabs" role="group" aria-label={t('bento.skills.title')}>
-                {skillTabs.map(cat => {
-                  const active = (current?.id ?? 'all') === cat.id;
-                  return (
-                    <button key={cat.id} type="button" aria-pressed={active}
-                      className={`hh-skill-tab ${active ? 'active' : ''}`} onClick={() => setActiveSkillCat(cat.id)}>
-                      <span>{cat.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="hh-skills-icons-grid">
-              {filteredSkills.map(name => (
-                <div key={name} className="hh-skill-icon-tile" style={{ overflowWrap: 'anywhere' }}>
-                  <div className="skill-icon-box" aria-hidden="true">
-                    <TechIcon name={name} className="skill-svg-icon" />
-                  </div>
-                  <span className="skill-tile-name">{name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <ProfileCredentials {...credentials} />
-
-        {/* ROW 3: GET IN TOUCH CONTACT CARD */}
-        <div id="contact" className="hh-bento-card hh-contact-card">
+        {/* GET IN TOUCH CONTACT CARD */}
+        <div ref={revealOnScroll} id="contact" className="hh-bento-card hh-contact-card">
           <div className="hh-contact-intro">
             <div className="hh-eyebrow-pill">
               <span>{t('bento.contact.eyebrow')}</span>
@@ -239,6 +244,65 @@ export function SkillsEducationContact({ profile }: { profile: Profile }) {
             <p className="hh-contact-desc">
               {t('bento.contact.desc')}
             </p>
+            <p className="hh-contact-reply-note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>{t('bento.contact.replyNote')}</span>
+            </p>
+
+            {(email || phone) && (
+              <div className="hh-contact-channels">
+                {email && (
+                  <a
+                    href={`mailto:${email}`}
+                    className="contact-channel-card"
+                    title={lang === 'vi' ? 'Gửi email trực tiếp' : 'Send direct email'}
+                  >
+                    <div className="channel-icon-badge" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </div>
+                    <div className="channel-info">
+                      <span className="channel-label">{t('contactPage.directChannel')}</span>
+                      <span className="channel-val">{email}</span>
+                    </div>
+                    <div className="channel-arrow" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="7" y1="17" x2="17" y2="7" />
+                        <polyline points="7 7 17 7 17 17" />
+                      </svg>
+                    </div>
+                  </a>
+                )}
+
+                {phone && (
+                  <a
+                    href={`tel:${phone.replace(/\s+/g, '')}`}
+                    className="contact-channel-card"
+                    title={lang === 'vi' ? 'Gọi điện thoại hoặc kết nối Zalo' : 'Direct Call or Zalo'}
+                  >
+                    <div className="channel-icon-badge" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                    </div>
+                    <div className="channel-info">
+                      <span className="channel-label">{t('contactPage.phoneDirect')}</span>
+                      <span className="channel-val">{phone}</span>
+                    </div>
+                    <div className="channel-arrow" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="7" y1="17" x2="17" y2="7" />
+                        <polyline points="7 7 17 7 17 17" />
+                      </svg>
+                    </div>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           <form onSubmit={handleSendMessage} className="hh-contact-form">
@@ -255,6 +319,7 @@ export function SkillsEducationContact({ profile }: { profile: Profile }) {
 
             <div className="hh-form-field">
               <input
+                ref={nameInputRef}
                 type="text"
                 placeholder={t('bento.contact.namePlaceholder')}
                 value={formName}
@@ -275,13 +340,27 @@ export function SkillsEducationContact({ profile }: { profile: Profile }) {
 
             <div className="hh-form-field">
               <textarea
-                rows={4}
+                rows={5}
                 placeholder={t('bento.contact.msgPlaceholder')}
                 value={formMessage}
                 onChange={(e) => setFormMessage(e.target.value)}
                 required
               />
             </div>
+
+            <label className="hh-privacy-consent">
+              <input
+                type="checkbox"
+                checked={privacyConsent}
+                onChange={(e) => setPrivacyConsent(e.target.checked)}
+                required
+              />
+              <span>
+                {lang === 'vi'
+                  ? 'Tôi đồng ý bảo mật thông tin — thông tin của tôi chỉ dùng để phản hồi liên hệ và cam kết không chia sẻ cho bên thứ ba.'
+                  : 'I agree to the privacy policy — my contact details will only be used to reply to my inquiry and never shared with third parties.'}
+              </span>
+            </label>
 
             <button type="submit" className="hh-btn-send-message" disabled={formPending}>
               <span>{formPending ? t('bento.contact.sending') : t('bento.contact.sendBtn')}</span>

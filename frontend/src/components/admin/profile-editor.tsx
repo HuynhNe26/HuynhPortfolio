@@ -2,294 +2,204 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import type { Profile } from '@/lib/types';
+import type { Language } from '@/context/language-context';
+import { profileCopy } from '@/lib/profile-copy';
+import type { Profile, ProfileCopy } from '@/lib/types';
 import { MediaField } from './media-field';
 import { ProfileSectionForm } from './profile-section-form';
-import styles from './admin-workspace.module.css';
+import styles from './profile-editor.module.css';
 
-type EditableProfileFields = Pick<
-  Profile,
-  | 'name'
-  | 'title'
-  | 'headline'
-  | 'introduction'
-  | 'biography'
-  | 'dateOfBirth'
-  | 'hometown'
-  | 'location'
-  | 'email'
-  | 'phone'
-  | 'availability'
-  | 'avatarUrl'
-  | 'resumeUrl'
-  | 'githubUrl'
-  | 'linkedinUrl'
->;
+type SharedFields = Required<Pick<Profile, 'email' | 'phone' | 'avatarUrl' | 'githubUrl' | 'linkedinUrl'>>;
+type Draft = ProfileCopy & SharedFields & { translations: { en: ProfileCopy } };
 
-function extractFields(profile: Profile): EditableProfileFields {
+const languages = { vi: 'Tiếng Việt', en: 'English' } as const;
+const fields = {
+  headline: { label: 'Tiêu đề định vị', min: 5, max: 200, rows: 2 },
+  introduction: { label: 'Giới thiệu ngắn', min: 10, max: 1000, rows: 4 },
+  biography: { label: 'Tiểu sử chi tiết', min: 20, max: 6000, rows: 8 },
+  name: { label: 'Họ và tên', min: 2, max: 100 },
+  title: { label: 'Chức danh chuyên môn', min: 2, max: 120 },
+  dateOfBirth: { label: 'Ngày sinh', min: 0, max: 50 },
+  hometown: { label: 'Quê quán', min: 0, max: 100 },
+  location: { label: 'Khu vực sinh sống / làm việc', min: 0, max: 100 },
+  availability: { label: 'Trạng thái công việc', min: 0, max: 150 },
+  resumeUrl: { label: 'Đường dẫn CV (PDF)', min: 0, max: 2048 },
+} satisfies Record<keyof ProfileCopy, { label: string; min: number; max: number; rows?: number }>;
+
+function draftFrom(profile: Profile): Draft {
   return {
-    name: profile.name || '',
-    title: profile.title || '',
-    headline: profile.headline || '',
-    introduction: profile.introduction || '',
-    biography: profile.biography || '',
-    dateOfBirth: profile.dateOfBirth || '',
-    hometown: profile.hometown || '',
-    location: profile.location || '',
-    email: profile.email || '',
-    phone: profile.phone || '',
-    availability: profile.availability || '',
-    avatarUrl: profile.avatarUrl || '',
-    resumeUrl: profile.resumeUrl || '',
-    githubUrl: profile.githubUrl || '',
-    linkedinUrl: profile.linkedinUrl || '',
+    ...profileCopy(profile, 'vi'),
+    translations: { en: profileCopy(profile, 'en') },
+    email: profile.email ?? '',
+    phone: profile.phone ?? '',
+    avatarUrl: profile.avatarUrl ?? '',
+    githubUrl: profile.githubUrl ?? '',
+    linkedinUrl: profile.linkedinUrl ?? '',
   };
 }
 
-export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
-  const [form, setForm] = useState<EditableProfileFields>(() => extractFields(initialProfile));
+function changedFields<T extends Record<string, string>>(current: T, saved: T) {
+  return Object.fromEntries(Object.entries(current).filter(([key, value]) => value !== saved[key]));
+}
 
-  const set = <K extends keyof EditableProfileFields>(key: K) => (value: string) =>
-    setForm((current) => ({ ...current, [key]: value }));
+export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
+  const [language, setLanguage] = useState<Language>('vi');
+  const [form, setForm] = useState(() => draftFrom(initialProfile));
+  const copy = language === 'vi' ? form : form.translations.en;
+
+  function setText(key: keyof ProfileCopy, value: string) {
+    setForm(current => language === 'vi'
+      ? { ...current, [key]: value }
+      : { ...current, translations: { en: { ...current.translations.en, [key]: value } } });
+  }
+
+  function setShared(key: keyof SharedFields, value: string) {
+    setForm(current => ({ ...current, [key]: value }));
+  }
+
+  function preparePatch(current: Draft, snapshot: Draft): Partial<Profile> {
+    // Browser validation only covers the visible edition. Reveal errors in the other one too.
+    for (const lang of ['vi', 'en'] as const) {
+      const content = lang === 'vi' ? current : current.translations.en;
+      for (const key of Object.keys(fields) as (keyof ProfileCopy)[]) {
+        const { label, min } = fields[key];
+        if (content[key].trim().length < min) {
+          setLanguage(lang);
+          throw new Error(`Bản ${languages[lang]} cần ít nhất ${min} ký tự ở mục “${label}”.`);
+        }
+      }
+    }
+
+    // Save both copies together the first time, including the original English SQL content.
+    if (!initialProfile.translations?.en) return current;
+    const { translations, ...base } = current;
+    const en = changedFields(translations.en, snapshot.translations.en);
+    return {
+      ...changedFields(base, snapshot),
+      ...(Object.keys(en).length ? { translations: { en } } : {}),
+    };
+  }
+
+  function field(key: keyof ProfileCopy, placeholder?: string) {
+    const spec = fields[key];
+    const props = {
+      lang: language,
+      name: `${language}.${key}`,
+      required: spec.min > 0,
+      minLength: spec.min,
+      maxLength: spec.max,
+      value: copy[key],
+      placeholder,
+      onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setText(key, event.target.value),
+    };
+    return (
+      <div className="field">
+        <label>
+          {spec.label}{spec.min > 0 && ' *'}
+          {'rows' in spec ? <textarea {...props} rows={spec.rows} /> : <input {...props} />}
+        </label>
+      </div>
+    );
+  }
 
   return (
     <ProfileSectionForm
       title="Hồ sơ & Giới thiệu cá nhân"
-      subtitle="Cập nhật thông tin cá nhân, ảnh chân dung, câu chuyện nghề nghiệp và liên kết CV hiển thị trên Trang chủ & trang Về tôi."
+      subtitle="Chỉnh sửa nội dung hiển thị trên Trang chủ và trang Về tôi."
       changes={form}
-      onReset={(snapshot) => setForm(snapshot)}
+      preparePatch={preparePatch}
+      onReset={setForm}
     >
-      <div className={styles.sectionGrid}>
-        <div className="form-stack">
+      <div className={styles.editor}>
+        <div className={styles.toolbar}>
+          <div className={styles.languages} role="group" aria-label="Ngôn ngữ biên tập">
+            {(['vi', 'en'] as const).map(lang => (
+              <button
+                key={lang}
+                type="button"
+                aria-pressed={language === lang}
+                onClick={() => setLanguage(lang)}
+              >
+                <span aria-hidden="true">{lang.toUpperCase()}</span>
+                {languages[lang]}
+              </button>
+            ))}
+          </div>
+          <p>Chuyển ngôn ngữ vẫn giữ bản nháp. Bấm <strong>Lưu thay đổi</strong> để lưu cả hai bản.</p>
+        </div>
+
+        <div className={styles.columns}>
           <section className="admin-card form-stack">
-            <div>
-              <h2 className={styles.cardTitle}>Định vị &amp; Câu chuyện nghề nghiệp</h2>
-              <p className={styles.cardHint}>
-                Nội dung chính giới thiệu bản thân với nhà tuyển dụng và khách hàng.
-              </p>
+            <div className={styles.heading}>
+              <h2>Giới thiệu bản thân</h2>
+              <span>{language.toUpperCase()}</span>
             </div>
-
-            <div className="field">
-              <label>
-                Tiêu đề định vị (Headline) *
-                <input
-                  required
-                  minLength={5}
-                  maxLength={200}
-                  value={form.headline}
-                  onChange={(e) => set('headline')(e.target.value)}
-                  placeholder="Đam mê Công nghệ, Tư duy Đúng Quy trình & Trách nhiệm Cao với Sản phẩm"
-                />
-              </label>
-            </div>
-
-            <div className="field">
-              <label>
-                Đoạn giới thiệu ngắn (Trang chủ &amp; mở đầu trang Về tôi) *
-                <textarea
-                  required
-                  rows={4}
-                  minLength={10}
-                  maxLength={1000}
-                  value={form.introduction}
-                  onChange={(e) => set('introduction')(e.target.value)}
-                />
-              </label>
-            </div>
-
-            <div className="field">
-              <label>
-                Tiểu sử chi tiết (Trang Về tôi) *
-                <textarea
-                  required
-                  rows={8}
-                  minLength={20}
-                  maxLength={6000}
-                  value={form.biography}
-                  onChange={(e) => set('biography')(e.target.value)}
-                />
-              </label>
-            </div>
+            {field('headline')}
+            {field('introduction')}
+            {field('biography')}
           </section>
 
           <section className="admin-card form-stack">
-            <div>
-              <h2 className={styles.cardTitle}>Các mục hồ sơ liên quan</h2>
-              <p className={styles.cardHint}>
-                Kỹ năng, Học vấn và Chứng chỉ được tách thành từng khu vực chuyên biệt để bạn dễ sắp xếp thứ tự và ẩn/hiện trực quan.
-              </p>
+            <div className={styles.heading}>
+              <h2>Thông tin cá nhân &amp; CV</h2>
+              <span>{language.toUpperCase()}</span>
             </div>
-            <div className={styles.quickLinksRow}>
-              <Link href="/admin/skills" className="button button-outline">
-                Quản lý Kỹ năng &amp; Icon →
-              </Link>
-              <Link href="/admin/education" className="button button-outline">
-                Quản lý Học vấn →
-              </Link>
-              <Link href="/admin/certificates" className="button button-outline">
-                Quản lý Chứng chỉ →
-              </Link>
+            <div className="form-grid">
+              {field('name')}
+              {field('title')}
+              {field('dateOfBirth', language === 'vi' ? '26/08/2005' : 'August 26, 2005')}
+              {field('hometown')}
             </div>
+            {field('location')}
+            {field('availability', 'Để trống để ẩn trạng thái')}
+            {field('resumeUrl', language === 'vi' ? '/cv/Ho-so-VI.pdf' : '/cv/Resume-EN.pdf')}
           </section>
         </div>
 
-        <div className="form-stack">
-          <section className="admin-card form-stack">
-            <div>
-              <h2 className={styles.cardTitle}>Ảnh chân dung &amp; Thông tin cơ bản</h2>
-              <p className={styles.cardHint}>
-                Hiển thị trên thẻ Hồ sơ cá nhân ở trang Về tôi và thông tin liên hệ toàn trang.
-              </p>
-            </div>
-
+        <section className="admin-card form-stack">
+          <div className={styles.heading}>
+            <h2>Ảnh đại diện &amp; liên hệ</h2>
+            <span>Dùng chung cho VI và EN</span>
+          </div>
+          <div className={styles.shared}>
             <MediaField
-              label="Ảnh đại diện (Avatar)"
+              label="Ảnh đại diện"
               alt={form.name}
-              value={form.avatarUrl || ''}
-              placeholder="/avatar.jpg hoặc https://..."
-              onChange={set('avatarUrl')}
+              value={form.avatarUrl}
+              placeholder="/avatar.jpg hoặc https://…"
+              onChange={value => setShared('avatarUrl', value)}
             />
-
             <div className="form-grid">
               <div className="field">
-                <label>
-                  Họ và tên *
-                  <input
-                    required
-                    minLength={2}
-                    maxLength={100}
-                    value={form.name}
-                    onChange={(e) => set('name')(e.target.value)}
-                  />
+                <label>Email liên hệ
+                  <input type="email" name="email" maxLength={254} value={form.email} onChange={e => setShared('email', e.target.value)} />
                 </label>
               </div>
               <div className="field">
-                <label>
-                  Chức danh chuyên môn *
-                  <input
-                    required
-                    minLength={2}
-                    maxLength={120}
-                    value={form.title || ''}
-                    onChange={(e) => set('title')(e.target.value)}
-                  />
+                <label>Số điện thoại
+                  <input type="tel" name="phone" maxLength={50} value={form.phone} onChange={e => setShared('phone', e.target.value)} />
                 </label>
               </div>
               <div className="field">
-                <label>
-                  Ngày sinh
-                  <input
-                    maxLength={50}
-                    value={form.dateOfBirth || ''}
-                    onChange={(e) => set('dateOfBirth')(e.target.value)}
-                    placeholder="26/08/2005"
-                  />
+                <label>GitHub URL
+                  <input name="githubUrl" maxLength={2048} value={form.githubUrl} onChange={e => setShared('githubUrl', e.target.value)} />
                 </label>
               </div>
               <div className="field">
-                <label>
-                  Quê quán
-                  <input
-                    maxLength={100}
-                    value={form.hometown || ''}
-                    onChange={(e) => set('hometown')(e.target.value)}
-                    placeholder="Đồng Nai, Việt Nam"
-                  />
-                </label>
-              </div>
-              <div className="field">
-                <label>
-                  Email liên hệ
-                  <input
-                    type="email"
-                    maxLength={254}
-                    value={form.email || ''}
-                    onChange={(e) => set('email')(e.target.value)}
-                  />
-                </label>
-              </div>
-              <div className="field">
-                <label>
-                  Số điện thoại
-                  <input
-                    maxLength={50}
-                    value={form.phone || ''}
-                    onChange={(e) => set('phone')(e.target.value)}
-                  />
+                <label>LinkedIn URL
+                  <input name="linkedinUrl" maxLength={2048} value={form.linkedinUrl} onChange={e => setShared('linkedinUrl', e.target.value)} />
                 </label>
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="field">
-              <label>
-                Khu vực sinh sống / làm việc
-                <input
-                  maxLength={100}
-                  value={form.location}
-                  onChange={(e) => set('location')(e.target.value)}
-                  placeholder="Đồng Nai & TP. Hồ Chí Minh, Việt Nam"
-                />
-              </label>
-            </div>
-
-            <div className="field">
-              <label>
-                Ghi chú trạng thái (để trống nếu muốn ẩn trên website)
-                <input
-                  maxLength={150}
-                  value={form.availability}
-                  onChange={(e) => set('availability')(e.target.value)}
-                  placeholder="Để trống để ẩn huy hiệu trạng thái"
-                />
-              </label>
-            </div>
-          </section>
-
-          <section className="admin-card form-stack">
-            <div>
-              <h2 className={styles.cardTitle}>Hồ sơ CV &amp; Liên kết mạng xã hội</h2>
-              <p className={styles.cardHint}>
-                Dùng đường dẫn nội bộ (ví dụ <code>/cv/...</code>) hoặc liên kết <code>https://</code>.
-              </p>
-            </div>
-
-            <div className="field">
-              <label>
-                Đường dẫn CV (PDF)
-                <input
-                  maxLength={2048}
-                  value={form.resumeUrl || ''}
-                  onChange={(e) => set('resumeUrl')(e.target.value)}
-                  placeholder="/cv/Nguyen-Hoang-Huynh-CV.pdf"
-                />
-              </label>
-            </div>
-
-            <div className="field">
-              <label>
-                GitHub URL
-                <input
-                  maxLength={2048}
-                  value={form.githubUrl || ''}
-                  onChange={(e) => set('githubUrl')(e.target.value)}
-                  placeholder="https://github.com/HuynhNe26"
-                />
-              </label>
-            </div>
-
-            <div className="field">
-              <label>
-                LinkedIn URL (tùy chọn)
-                <input
-                  maxLength={2048}
-                  value={form.linkedinUrl || ''}
-                  onChange={(e) => set('linkedinUrl')(e.target.value)}
-                  placeholder="https://linkedin.com/in/..."
-                />
-              </label>
-            </div>
-          </section>
-        </div>
+        <nav className={styles.related} aria-label="Các mục hồ sơ liên quan">
+          <strong>Quản lý thêm</strong>
+          <Link href="/admin/skills">Kỹ năng &amp; Icon →</Link>
+          <Link href="/admin/education">Học vấn →</Link>
+          <Link href="/admin/certificates">Chứng chỉ →</Link>
+        </nav>
       </div>
     </ProfileSectionForm>
   );

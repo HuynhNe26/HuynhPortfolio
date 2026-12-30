@@ -160,7 +160,6 @@ export function ApiForm({ endpoint, method = 'POST', children, submitLabel, redi
 
       if (redirectTo) {
         router.push(redirectTo);
-        router.refresh();
       } else {
         setResult(
           data.message ||
@@ -260,9 +259,9 @@ export function MutationButton({ endpoint, method, label, body, confirmMessage, 
 
       if (redirectTo) {
         router.push(redirectTo);
+      } else {
+        router.refresh();
       }
-
-      router.refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Please try again.');
     } finally {

@@ -34,6 +34,8 @@ export function projectValues(input: ProjectInput) {
     new Date(),
     input.projectType ?? null,
     input.tagline ?? null,
+    Boolean(input.detailEnabled),
+    Boolean(input.comingSoon),
   ];
 }
 
@@ -41,12 +43,12 @@ export const insertProjectSql = `INSERT INTO projects (
   title, slug, summary, category, role, team_size, timeline, status, year,
   technologies, theme_color, theme_bg, problem, approach, outcome,
   cover_url, live_url, source_url, report_url, featured, published, display_order,
-  chapters, storytelling_style, features, gallery, translations, under_construction, created_at, updated_at, project_type, tagline
+  chapters, storytelling_style, features, gallery, translations, under_construction, created_at, updated_at, project_type, tagline, detail_enabled, coming_soon
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8, $9,
   $10::jsonb, $11, $12, $13, $14, $15,
   $16, $17, $18, $19, $20, $21, COALESCE($22, 0),
-  $23::jsonb, $24, $25::jsonb, $26::jsonb, $27::jsonb, $28, $29, $29, $30, $31
+  $23::jsonb, $24, $25::jsonb, $26::jsonb, $27::jsonb, $28, $29, $29, $30, $31, $32, $33
 )`;
 
 export async function insertProjectIfMissing(client: PoolClient, input: ProjectInput): Promise<boolean> {

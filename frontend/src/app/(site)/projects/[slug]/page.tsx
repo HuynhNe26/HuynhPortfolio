@@ -10,7 +10,7 @@ import { getSiteUrl } from '@/lib/site-config';
 
 const fetchProject = cache(async (slug: string) => {
   const project = await getProjectBySlug(slug);
-  if (!project) {
+  if (!project || !project.detailEnabled || project.comingSoon) {
     notFound();
   }
   return project;
@@ -97,7 +97,7 @@ export default async function ProjectStory({ params }: { params: Promise<{ slug:
   }
 
   const { projects } = await publicContent();
-  const visibleProjects = projects.filter((p) => !p.underConstruction);
+  const visibleProjects = projects.filter((p) => !p.underConstruction && !p.comingSoon && p.detailEnabled);
   const currentIndex = visibleProjects.findIndex((p) => p.slug === project.slug);
   const prevProject = currentIndex > 0 ? projectListItem(visibleProjects[currentIndex - 1]) : null;
   const nextProject =

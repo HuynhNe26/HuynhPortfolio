@@ -36,6 +36,13 @@ export function ProjectPreview({ draft, language }: { draft: Draft; language: La
 
   return (
     <article className={'admin-card form-stack ' + styles.preview} lang={language}>
+      {draft.comingSoon && (
+        <small>
+          {vi
+            ? '⏳ Chế độ Sắp ra mắt đang bật — toàn bộ nút xem & trang chi tiết sẽ bị ẩn trên website công khai cho đến khi bạn tắt chế độ này.'
+            : '⏳ Coming Soon mode is ON — all action buttons and the detail page stay hidden publicly until launched.'}
+        </small>
+      )}
       {draft.underConstruction && <small>{vi ? 'Trang chi tiết đang được hoàn thiện.' : 'This project page is under construction.'}</small>}
       <header style={{ backgroundColor: draft.themeBg, color: draft.themeColor }}>
         <span>{[text.category, text.timeline || draft.year, text.role].filter(Boolean).join(' · ')}</span>

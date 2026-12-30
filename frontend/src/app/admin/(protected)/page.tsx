@@ -1,10 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { api, getAdminProjects, requireAdmin } from '@/lib/api';
+import { redirect } from 'next/navigation';
+import { ApiError, api, getAdminDashboard, getAdminProjects } from '@/lib/api';
 import { getAdminProfile } from '@/lib/admin-profile';
 import { isLocalImage } from '@/lib/is-local-image';
 import { getCaseStudyReportUrl, isRealWorldProject } from '@/lib/project-translations';
-import type { MediaAsset, Message, Project } from '@/lib/types';
+import type { Message, Project } from '@/lib/types';
 import { defaultProjects } from '@/lib/types';
 import { AdminIcon } from '@/components/admin/admin-sidebar';
 
@@ -32,38 +33,35 @@ function initials(name: string) {
 const AVATAR_TONES = ['#2563EB', '#7C3AED', '#DB2777', '#059669', '#EA580C', '#0891B2'];
 
 export default async function Dashboard() {
-  await requireAdmin();
-
-  const profile = await getAdminProfile();
-
-  let projects: Project[] = defaultProjects;
+  let profile;
+  let fetchedProjects: Project[] = [];
+  let fetchedCounts = null;
+  let fetchedMessages: Message[] = [];
   try {
-    const fetched = await getAdminProjects();
-    if (fetched.length > 0) projects = fetched;
-  } catch {
-    // Fallback
+    [profile, fetchedProjects, fetchedCounts, fetchedMessages] = await Promise.all([
+      getAdminProfile(),
+      getAdminProjects().catch(() => [] as Project[]),
+      getAdminDashboard().catch(() => null),
+      api<Message[]>('/admin/messages', true).catch(() => [] as Message[]),
+    ]);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      redirect('/admin/login');
+    }
+    throw err;
   }
 
-  let dashboardCounts = { projects: projects.length, messages: 0, unread: 0, visits: 0, todayVisits: 0 };
-  try {
-    dashboardCounts = await api<typeof dashboardCounts>('/admin/dashboard', true);
-  } catch {
-    // Fallback
-  }
-
-  let messages: Message[] = [];
-  try {
-    messages = await api<Message[]>('/admin/messages', true);
-  } catch {
-    // Fallback
-  }
-
-  let mediaAssets: MediaAsset[] = [];
-  try {
-    mediaAssets = await api<MediaAsset[]>('/admin/media', true);
-  } catch {
-    // Fallback
-  }
+  const projects: Project[] = fetchedProjects.length > 0 ? fetchedProjects : defaultProjects;
+  const dashboardCounts = fetchedCounts ?? {
+    projects: projects.length,
+    messages: fetchedMessages.length,
+    unread: 0,
+    media: 0,
+    visits: 0,
+    todayVisits: 0,
+  };
+  const messages = fetchedMessages;
+  const mediaCount = dashboardCounts.media ?? 0;
 
   const publishedProjects = projects.filter((p) => p.published).length;
   const draftProjects = projects.length - publishedProjects;
@@ -82,12 +80,12 @@ export default async function Dashboard() {
     {
       label: 'Lượt xem trang web',
       value: dashboardCounts.visits,
-      href: '/admin',
+      href: '/admin/visits',
       icon: 'views' as const,
       tone: 'violet',
       extra: dashboardCounts.todayVisits > 0
         ? `+${dashboardCounts.todayVisits} hôm nay`
-        : 'Không tính reload & Admin',
+        : 'Chi tiết 30 ngày · 2 tháng',
     },
     {
       label: 'Học vấn & Chứng chỉ',
@@ -183,8 +181,10 @@ export default async function Dashboard() {
               <Link href="/admin/projects/new" className="hh-quick-item"><AdminIcon name="projects" /> Thêm dự án VI/EN</Link>
               <Link href="/admin/skills" className="hh-quick-item"><AdminIcon name="skills" /> Thêm / Ẩn kỹ năng</Link>
               <Link href="/admin/profile" className="hh-quick-item"><AdminIcon name="pages" /> Sửa hồ sơ cá nhân</Link>
-              <Link href="/admin/media" className="hh-quick-item"><AdminIcon name="media" /> Thư viện ảnh ({mediaAssets.length})</Link>
+              <Link href="/admin/media" className="hh-quick-item"><AdminIcon name="media" /> Thư viện ảnh ({mediaCount})</Link>
               <Link href="/admin/education" className="hh-quick-item"><AdminIcon name="education" /> Cập nhật học vấn</Link>
+              <Link href="/admin/popup" className="hh-quick-item"><AdminIcon name="popup" /> Quản lý Popup</Link>
+              <Link href="/admin/seasonal" className="hh-quick-item"><AdminIcon name="seasonal" /> Giao diện Lễ hội</Link>
               <Link href="/admin/settings" className="hh-quick-item"><AdminIcon name="settings" /> Cài đặt &amp; SEO</Link>
             </div>
           </section>

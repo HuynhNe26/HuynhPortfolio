@@ -1,19 +1,34 @@
 import type { Language } from '@/context/language-context';
 import type { Project, ProjectChapter, ProjectFeature, ProjectListItem, ProjectLocalization } from '@/lib/types';
 
-const realWorldSlugs = new Set(['wedding-hien-huy', 'fashion-nail-morley', 'vk-digital-hub', 'examplatform-ai']);
+const realWorldSlugs = new Set([
+  'weddingday-luke-khoi',
+  'huytran-biensodaugia',
+  'wedding-hien-huy',
+  'fashion-nail-morley',
+  'vk-digital-hub',
+  'examplatform-ai',
+  'multi-event-digital-invitation',
+]);
 
 export function isRealWorldProject(slug: string, projectType?: 'real' | 'academic'): boolean {
   return projectType ? projectType === 'real' : realWorldSlugs.has(slug);
 }
 
-export function isPublicLiveUrl(url?: string): boolean {
+export function isSelfPortfolioProject(slug?: string): boolean {
+  return slug === 'nh-huynh-portfolio';
+}
+
+export function isPublicLiveUrl(url?: string, slug?: string): boolean {
+  if (isSelfPortfolioProject(slug)) return false;
   if (!url) return false;
   if (/^\/(?![/\\])/.test(url)) return true;
   try {
     const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'huynhportfolio.com') return false;
     return parsed.protocol === 'https:' && !parsed.username && !parsed.password &&
-      !['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+      !['localhost', '127.0.0.1', '[::1]'].includes(host);
   } catch {
     return false;
   }
@@ -330,6 +345,96 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
       ],
     },
   },
+  'huytran-biensodaugia': {
+    vi: {
+      title: 'Huy Trần — Showroom 3D & Nền Tảng Biển Số Đấu Giá TP.HCM',
+      summary:
+        'Nền tảng showroom 3D và tra cứu kho biển số đấu giá ô tô – xe máy TP.HCM (đầu 51 & đầu 50) vận hành trên Cloudflare Workers, Durable Objects WebSocket và PostgreSQL (Neon). Gắn biển số trực tiếp trên 9 siêu xe 3D & 5 xe máy xoay 360°, lọc 5 số cuối – phong thủy, chat & gọi thoại trực tuyến kèm Trợ lý 24/7, cổng Đối tác ký gửi và Admin CMS mã hóa ECDH + AES-GCM.',
+      role: 'Lập trình viên Full-Stack',
+      category: 'Showroom 3D & Nền tảng Tra cứu Thực tế',
+      timeline: '12/2026 – Hiện tại',
+      features: [
+        {
+          title: 'Showroom 3D Xoay 360° Với 9 Siêu Xe & 5 Xe Máy (Three.js + HDR)',
+          description: 'Gắn trực tiếp biển số lên Porsche, Maybach, Audi, BMW, Ferrari, Rolls-Royce, McLaren, Maserati, Bugatti và 5 mẫu xe máy.',
+        },
+        {
+          title: 'Kho Biển Số TP.HCM, Lọc Phong Thủy & Chat Tư Vấn Realtime 24/7',
+          description: 'Tra cứu 5 số cuối, lọc Ngũ quý/Tứ quý/Thần tài/Lộc phát/Số tiến, lưu Yêu thích, nhắn tin & gọi thoại trực tiếp qua Durable Objects.',
+        },
+        {
+          title: 'Cloudflare Workers Edge, Mã Hóa ECDH/AES-GCM & Quản Trị CMS',
+          description: 'Vận hành trên Cloudflare Workers + Neon PostgreSQL + Cloudinary + Resend, bảo mật ECDH/AES-GCM, cổng Đối tác ký gửi và xuất Excel.',
+        },
+      ],
+    },
+    en: {
+      title: 'Huy Tran — 3D Luxury Showroom & HCMC Auction License Plate Platform',
+      summary:
+        'An actively developed 3D showroom and curated auction license plate discovery platform for Ho Chi Minh City (51 car & 50 bike prefixes) powered by Cloudflare Workers, Durable Objects WebSockets, and Neon PostgreSQL. Features 360° plate rendering across 9 luxury 3D cars & 5 bikes, pattern filtering, login-free live chat & web voice calling, partner consignment desk, and ECDH + AES-GCM encrypted Admin CMS.',
+      role: 'Full-Stack Developer',
+      category: '3D Showroom & Real-World Platform',
+      timeline: '12/2026 – Present',
+      features: [
+        {
+          title: '360° 3D Showroom With 9 Supercars & 5 Motorcycles (Three.js + HDR)',
+          description: 'Mounts plates live onto Porsche, Maybach, Audi, BMW, Ferrari, Rolls-Royce, McLaren, Maserati, Bugatti, and 5 bikes.',
+        },
+        {
+          title: 'Smart HCMC Plate Search, Favorites & 24/7 Realtime Consultation',
+          description: 'Filters by last 5 digits, lucky patterns, and budget with login-free chat, web calling, and Durable Objects WebSocket updates.',
+        },
+        {
+          title: 'Cloudflare Workers Edge, ECDH/AES-GCM Security & Partner CMS',
+          description: 'Runs on Cloudflare Workers + Neon PostgreSQL + Cloudinary + Resend with ECDH/AES-GCM encryption, partner desk, and Excel export.',
+        },
+      ],
+    },
+  },
+  'weddingday-luke-khoi': {
+    vi: {
+      title: 'Wedding Day (Luke & Khôi) — Nền Tảng Website Thiệp Cưới Song Ngữ & Hệ Quản Trị CMS Đa Trang',
+      summary:
+        'Nền tảng website thiệp cưới song ngữ (Việt / Anh) tại Marina Bay Resort & Spa với tranh màu nước Ireland × Việt Nam, hiệu ứng vẽ nét calligraphy mở màn và cuộn zoom thiệp điện ảnh. Tích hợp đầy đủ 7 trang khách mời (Đếm ngược, Google Calendar, Dress Code, Chuyện Tình, Ảnh cưới & Film, Di Chuyển & Đặt phòng Google Maps, Hỏi Đáp, Xác nhận RSVP theo token) cùng hệ quản trị Admin CMS 16 mô-đun tùy biến giao diện trực tiếp.',
+      role: 'Lập trình viên Full-Stack',
+      category: 'Nền tảng Thiệp cưới & CMS Thực tế',
+      features: [
+        {
+          title: 'Tranh Màu Nước Tương Tác, Scroll-Zoom & Song Ngữ Việt – Anh',
+          description: 'Hiệu ứng vẽ nét calligraphy SVG mở màn, cuộn thu phóng khung thiệp điện ảnh, nhạc nền và chuyển đổi song ngữ VI/EN.',
+        },
+        {
+          title: 'Hệ Sinh Thái 7 Trang Khách Mời & RSVP Cá Nhân Hóa Theo Token',
+          description: 'Tích hợp Google Calendar, Dress Code, Google Maps đặt phòng khách sạn và RSVP ghi nhận xe đưa đón, lưu trú, dị ứng thực phẩm.',
+        },
+        {
+          title: 'Hệ Quản Trị Admin CMS 16 Mô-Đun & Live Theme Studio',
+          description: 'Chỉnh sửa Rich Text (Tiptap), tùy biến màu sắc – phông chữ – bố cục trực tiếp, quản lý thiệp cá nhân hóa, Cloudinary và sao lưu.',
+        },
+      ],
+    },
+    en: {
+      title: 'Wedding Day (Luke & Khoi) — Bilingual Destination Wedding Website & Multi-Page CMS Platform',
+      summary:
+        'A production bilingual (VI/EN) destination wedding platform for Marina Bay Resort & Spa featuring bespoke Ireland × Vietnam watercolor art, SVG calligraphy reveal, and cinematic scroll-zoom framing. Includes 7 dedicated guest pages (Countdown, Google Calendar, Dress Code swatches, Love Story, Gallery & Wedding Film, Travel Maps & hotel requests, Q&A, and token-personalized RSVP) backed by a 16-module Admin CMS with Live Theme Studio.',
+      role: 'Full-Stack Developer',
+      category: 'Destination Wedding & CMS Platform',
+      features: [
+        {
+          title: 'Interactive Watercolor Art, Scroll-Zoom Card & Full VI/EN Bilingual UX',
+          description: 'SVG calligraphy reveal, scroll-zoom framed invitation flanked by coastal photos, ambient music player, and instant language switching.',
+        },
+        {
+          title: '7-Page Guest Portal & Token-Personalized RSVP Workflow',
+          description: 'Countdown, Google Calendar sync, Dress Code swatches, embedded Travel Maps & hotel booking requests, and detailed RSVP tracking.',
+        },
+        {
+          title: '16-Module Admin CMS, Live Theme Studio & Backup Pipeline',
+          description: 'Tiptap rich-text editor, live color/font/layout presets (Editorial/Masonry/Alternating), guest token management, Cloudinary, and backups.',
+        },
+      ],
+    },
+  },
   'wedding-hien-huy': {
     vi: {
       title: 'Thiệp Cưới Số Thu Hiền & Đình Huy — Nền Tảng Thiệp Mời Tương Tác Đa Ngôn Ngữ & Quản Trị CMS',
@@ -468,7 +573,9 @@ export function getLocalizedProject(project: ProjectListItem, lang: Language): {
     summary: loc?.summary || project.summary,
     role: loc?.role || role,
     category: loc?.category || project.category,
-    status: getLocalizedStatus(project.status, lang),
+    status: project.comingSoon
+      ? (lang === 'vi' ? 'Sắp ra mắt' : 'Coming Soon')
+      : getLocalizedStatus(project.status, lang),
     timeline: loc?.timeline || timeline || String(project.year),
     features,
   };

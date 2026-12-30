@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Handcrafted Artisanal 3D Seasonal Scenes (Tết, New Year, Mid-Autumn,
+   30/4-1/5, 2/9, Valentine, 8/3, 20/10, Halloween)
+   Zero AI rainbow stripes or floating badges — pure illustrated craft,
+   3D scroll parallax, cursor tilt, and tactile interactive click physics.
+   ========================================================================== */
+
+.cornerLeft,
+.cornerRight {
+  position: fixed;
+  top: -2px;
+  pointer-events: none;
+  z-index: 1020;
+  width: clamp(106px, 12.2vw, 174px);
+  height: auto;
+  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.16));
+}
+
+.cornerLeft {
+  left: -4px;
+  transform-origin: top left;
+}
+
+.cornerRight {
+  right: -4px;
+  transform-origin: top right;
+}
+
+:global(html.dark) .cornerLeft,
+:global(html.dark) .cornerRight,
+:global([data-theme='dark']) .cornerLeft,
+:global([data-theme='dark']) .cornerRight {
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+}
+
+/* Subtle swaying lanterns attached under Tết / Mid-Autumn corner branches */
+.swayLantern {
+  transform-origin: top center;
+  animation: hhSceneLanternSway 4.6s ease-in-out infinite alternate;
+}
+
+.swayLanternAlt {
+  transform-origin: top center;
+  animation: hhSceneLanternSway 4.6s ease-in-out -2.1s infinite alternate;
+}
+
+@keyframes hhSceneLanternSway {
+  0% {
+    transform: rotate(-4.5deg);
+  }
+  100% {
+    transform: rotate(4.5deg);
+  }
+}
+
+/* Warm candle / lantern inner glow pulse */
+.softGlow {
+  animation: hhSoftFlicker 3s ease-in-out infinite alternate;
+}
+
+.softGlowFast {
+  animation: hhSoftFlicker 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes hhSoftFlicker {
+  0% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Layered 2-plane parallax bottom horizon */
+.horizonWrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  pointer-events: none;
+  z-index: 38;
+  overflow: hidden;
+}
+
+.horizonBack,
+.horizonFront {
+  position: absolute;
+  left: -6%;
+  bottom: -2px;
+  width: 112%;
+  height: 40px;
+  will-change: transform;
+  transition: transform 0.12s linear;
+}
+
+/* 3D Interactive Companion Stage — bottom-right corner */
+.companionStage {
+  position: fixed;
+  right: 18px;
+  bottom: 4px;
+  z-index: 88;
+  perspective: 760px;
+  pointer-events: none;
+}
+
+.companion3dRig {
+  position: relative;
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  transform-origin: bottom center;
+  will-change: transform;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.companionSvg {
+  display: block;
+  width: clamp(106px, 10.5vw, 142px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 12px 22px rgba(15, 23, 42, 0.18));
+  transition: filter 0.25s ease;
+}
+
+.companion3dRig:hover .companionSvg {
+  filter: drop-shadow(0 16px 28px rgba(15, 23, 42, 0.24));
+}
+
+:global(html.dark) .companionSvg,
+:global([data-theme='dark']) .companionSvg {
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.52));
+}
+
+/* Tactile bounce / burst reaction when clicked */
+.isTriggered .companionSvg {
+  animation: hhCompanionPop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes hhCompanionPop {
+  0% {
+    transform: scale(1);
+  }
+  32% {
+    transform: scale(1.1, 0.92) translateY(3px);
+  }
+  70% {
+    transform: scale(0.97, 1.05) translateY(-6px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Gentle floating secondary motif (ribbon / leaf / petal / bubble) */
+.gentleFloat {
+  animation: hhGentleFloat 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes hhGentleFloat {
+  0% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  100% {
+    transform: translateY(-4px) rotate(2.5deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .cornerLeft,
+  .cornerRight {
+    width: 112px;
+  }
+
+  .companionStage {
+    right: 10px;
+  }
+
+  .companionSvg {
+    width: 98px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cornerLeft,
+  .cornerRight {
+    width: 86px;
+    opacity: 0.9;
+  }
+
+  .horizonWrap,
+  .horizonBack,
+  .horizonFront {
+    height: 28px;
+  }
+
+  .companionStage {
+    right: 8px;
+    bottom: 2px;
+  }
+
+  .companionSvg {
+    width: 82px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swayLantern,
+  .swayLanternAlt,
+  .softGlow,
+  .softGlowFast,
+  .gentleFloat,
+  .isTriggered .companionSvg {
+    animation: none !important;
+  }
+
+  .cornerLeft,
+  .cornerRight,
+  .horizonBack,
+  .horizonFront,
+  .companion3dRig {
+    transition: none !important;
+  }
+}
