@@ -1,7 +1,11 @@
-import type { PoolClient } from 'pg';
-import { isDatabaseConfigured, query } from './database.ts';
+import { insertProjectSql, projectValues } from './project-record.ts';
+export { insertProjectIfMissing } from './project-record.ts';
+import { query } from './database.ts';
 import { HttpError } from './errors.ts';
-import type { MediaAsset, Project, ProjectInput, SiteSettings, SiteSettingsInput } from './models.ts';
+import { DEFAULT_POPUP_ITEMS } from './popup-defaults.ts';
+import { DEFAULT_AUTO_REPLY_CONFIG, mergeAutoReplyConfig } from './auto-reply.ts';
+import { DEFAULT_AI_SEARCH_CONFIG, mergeAiSearchConfig } from './ai-search.ts';
+import type { PopupSettingsInput, Project, ProjectInput, SiteSettings, SiteSettingsInput } from './models.ts';
 
 function parseId(value: string): number {
   const parsed = parseInt(value, 10);
@@ -15,6 +19,7 @@ function mapProjectRow(row: any): Project {
   return {
     _id: String(row.id),
     title: row.title,
+    tagline: row.tagline || undefined,
     slug: row.slug,
     summary: row.summary,
     category: row.category,
@@ -32,16 +37,19 @@ function mapProjectRow(row: any): Project {
     coverUrl: row.cover_url || '',
     liveUrl: row.live_url || '',
     sourceUrl: row.source_url || '',
-    reportUrl: row.report_url || '',
+    reportUrl: row.report_url?.includes('/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/') ? '' : row.report_url || '',
     featured: Boolean(row.featured),
     published: Boolean(row.published),
     underConstruction: Boolean(row.under_construction),
+    comingSoon: Boolean(row.coming_soon),
+    detailEnabled: Boolean(row.detail_enabled),
     order: row.display_order !== null && row.display_order !== undefined ? Number(row.display_order) : 0,
     storytellingStyle: row.storytelling_style || undefined,
-    chapters: Array.isArray(row.chapters) ? row.chapters : [],
+    chapters: Array.isArray(row.chapters) ? row.chapters : undefined,
     features: Array.isArray(row.features) ? row.features : undefined,
     gallery: Array.isArray(row.gallery) ? row.gallery : undefined,
-    translations: row.translations ?? undefined,
+    translations: row.translations?.en ? { en: row.translations.en } : row.translations && !Object.keys(row.translations).length ? {} : undefined,
+    projectType: row.project_type ?? undefined,
     createdAt: new Date(row.created_at),
     updatedAt: new Date(row.updated_at),
   };
@@ -51,8 +59,8 @@ const EXCLUDED_PROJECT_SLUGS = ['skyroute-aviation-ops', 'medicare-ai-triage'];
 
 export async function listProjects(includeDrafts = false): Promise<Project[]> {
   const sql = includeDrafts
-    ? `SELECT * FROM projects WHERE slug <> ALL($1::text[]) ORDER BY featured DESC, display_order ASC, created_at DESC LIMIT 200`
-    : `SELECT * FROM projects WHERE published = true AND slug <> ALL($1::text[]) ORDER BY featured DESC, display_order ASC, created_at DESC LIMIT 200`;
+    ? `SELECT * FROM projects WHERE slug <> ALL($1::text[]) ORDER BY featured DESC, display_order ASC, created_at DESC`
+    : `SELECT * FROM projects WHERE published = true AND slug <> ALL($1::text[]) ORDER BY featured DESC, display_order ASC, created_at DESC`;
 
   const result = await query(sql, [EXCLUDED_PROJECT_SLUGS]);
   return result.rows.map(mapProjectRow);
@@ -81,62 +89,9 @@ export async function getProjectBySlug(slug: string): Promise<Project> {
   return mapProjectRow(result.rows[0]);
 }
 
-function projectValues(input: ProjectInput) {
-  return [
-    input.title,
-    input.slug,
-    input.summary,
-    input.category,
-    input.role,
-    input.teamSize ?? null,
-    input.timeline ?? null,
-    input.status ?? 'Completed',
-    input.year,
-    JSON.stringify(input.technologies),
-    input.themeColor ?? null,
-    input.themeBg ?? null,
-    input.problem,
-    input.approach,
-    input.outcome,
-    input.coverUrl ?? '',
-    input.liveUrl ?? '',
-    input.sourceUrl ?? '',
-    input.reportUrl ?? '',
-    input.featured,
-    input.published,
-    input.order ?? null,
-    JSON.stringify(input.chapters ?? []),
-    input.storytellingStyle ?? null,
-    input.features === undefined ? null : JSON.stringify(input.features),
-    input.gallery === undefined ? null : JSON.stringify(input.gallery),
-    input.translations === undefined ? null : JSON.stringify(input.translations),
-    Boolean(input.underConstruction),
-    new Date(),
-  ];
-}
-
-const insertProjectSql = `INSERT INTO projects (
-  title, slug, summary, category, role, team_size, timeline, status, year,
-  technologies, theme_color, theme_bg, problem, approach, outcome,
-  cover_url, live_url, source_url, report_url, featured, published, display_order,
-  chapters, storytelling_style, features, gallery, translations, under_construction, created_at, updated_at
-) VALUES (
-  $1, $2, $3, $4, $5, $6, $7, $8, $9,
-  $10::jsonb, $11, $12, $13, $14, $15,
-  $16, $17, $18, $19, $20, $21, COALESCE($22, 0),
-  $23::jsonb, $24, $25::jsonb, $26::jsonb, $27::jsonb, $28, $29, $29
-)`;
-
-export async function insertProjectIfMissing(client: PoolClient, input: ProjectInput): Promise<boolean> {
-  const result = await client.query(
-    `${insertProjectSql} ON CONFLICT (slug) DO NOTHING`,
-    projectValues(input)
-  );
-  return result.rowCount === 1;
-}
-
 export async function saveProject(input: ProjectInput, id?: string): Promise<Project> {
-  const values = projectValues(input);
+  if (EXCLUDED_PROJECT_SLUGS.includes(input.slug)) throw new HttpError(409, 'Đường dẫn này không khả dụng.');
+  const values = projectValues({ ...input, translations: input.translations ?? {} });
 
   if (id) {
     const result = await query(
@@ -169,8 +124,12 @@ export async function saveProject(input: ProjectInput, id?: string): Promise<Pro
         gallery = COALESCE($26::jsonb, gallery),
         translations = COALESCE($27::jsonb, translations),
         under_construction = $28,
-        updated_at = $29
-      WHERE id = $30
+        updated_at = $29,
+        project_type = $30,
+        tagline = $31,
+        detail_enabled = $32,
+        coming_soon = $33
+      WHERE id = $34
       RETURNING *`,
       [...values, parseId(id)]
     );
@@ -183,35 +142,6 @@ export async function saveProject(input: ProjectInput, id?: string): Promise<Pro
 
   const result = await query(
     `${insertProjectSql}
-     ON CONFLICT (slug) DO UPDATE SET
-       title = EXCLUDED.title,
-       summary = EXCLUDED.summary,
-       category = EXCLUDED.category,
-       role = EXCLUDED.role,
-       team_size = EXCLUDED.team_size,
-       timeline = EXCLUDED.timeline,
-       status = EXCLUDED.status,
-       year = EXCLUDED.year,
-       technologies = EXCLUDED.technologies,
-       theme_color = EXCLUDED.theme_color,
-       theme_bg = EXCLUDED.theme_bg,
-       problem = EXCLUDED.problem,
-       approach = EXCLUDED.approach,
-       outcome = EXCLUDED.outcome,
-       cover_url = EXCLUDED.cover_url,
-       live_url = EXCLUDED.live_url,
-       source_url = EXCLUDED.source_url,
-       report_url = EXCLUDED.report_url,
-       featured = EXCLUDED.featured,
-       published = EXCLUDED.published,
-       display_order = COALESCE($22, projects.display_order),
-       chapters = EXCLUDED.chapters,
-       storytelling_style = EXCLUDED.storytelling_style,
-       features = COALESCE(EXCLUDED.features, projects.features),
-       gallery = COALESCE(EXCLUDED.gallery, projects.gallery),
-       translations = COALESCE(EXCLUDED.translations, projects.translations),
-       under_construction = EXCLUDED.under_construction,
-       updated_at = EXCLUDED.updated_at
      RETURNING *`,
     values
   );
@@ -228,54 +158,103 @@ export async function deleteProject(id: string): Promise<{ message: string }> {
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  if (!isDatabaseConfigured()) {
-    return {
-      _id: 'settings',
-      siteTitle: 'Nguyễn Hoàng Huynh — Full-Stack Developer Portfolio',
-      seoDescription: 'Personal developer portfolio and interactive project case studies of Nguyễn Hoàng Huynh.',
-      canonicalUrl: 'https://huynhportfolio.com',
-      contactEmail: 'nguyenhoanghuynh.vn@gmail.com',
-      publicVisibility: true,
-      updatedAt: new Date(),
-    };
-  }
-
-  const result = await query('SELECT * FROM site_settings WHERE id = $1', ['settings']);
-  if (result.rows.length === 0) {
-    return {
-      _id: 'settings',
-      siteTitle: 'Nguyễn Hoàng Huynh — Full-Stack Developer Portfolio',
-      seoDescription: 'Personal developer portfolio and interactive project case studies of Nguyễn Hoàng Huynh.',
-      canonicalUrl: 'https://huynhportfolio.com',
-      contactEmail: 'nguyenhoanghuynh.vn@gmail.com',
-      publicVisibility: true,
-      updatedAt: new Date(),
-    };
-  }
-
+  const result = await query("SELECT * FROM site_settings WHERE id IN ('settings','default') ORDER BY id DESC LIMIT 1");
   const row = result.rows[0];
+  if (!row) return {
+    _id: 'settings',
+    siteTitle: 'Nguyễn Hoàng Huynh | Lập trình viên Full-Stack',
+    seoDescription: 'Lập trình viên Full-Stack Nguyễn Hoàng Huynh. Khám phá các dự án, kỹ năng và kinh nghiệm phát triển ứng dụng web.',
+    canonicalUrl: '',
+    contactEmail: '',
+    publicVisibility: true,
+    popupEnabled: true,
+    popupDelaySeconds: 1,
+    popupAutoAdvanceSeconds: 7,
+    popupVideoUrl: '/videos/colorbox-preview.mp4',
+    seasonalConfig: { mode: 'auto', enableParticles: true, enableBanner: true, enablePopup: true, enableIntroBadge: true, customEffects: [] },
+    autoReplyConfig: { ...DEFAULT_AUTO_REPLY_CONFIG },
+    aiSearchConfig: mergeAiSearchConfig(DEFAULT_AI_SEARCH_CONFIG),
+    popupItems: DEFAULT_POPUP_ITEMS.map((item) => ({
+      ...item,
+      enabled: item.enabled ?? true,
+      dateBadgeVi: item.dateBadgeVi ?? '',
+      dateBadgeEn: item.dateBadgeEn ?? '',
+      videoUrl: item.videoUrl ?? '',
+      imageUrl: item.imageUrl ?? '',
+      imageUrlVi: item.imageUrlVi ?? '',
+      imageUrlEn: item.imageUrlEn ?? '',
+      ctaLabelVi: item.ctaLabelVi ?? '',
+      ctaLabelEn: item.ctaLabelEn ?? '',
+      ctaHref: item.ctaHref ?? '',
+    })),
+    updatedAt: new Date(0),
+  };
   return {
     _id: 'settings',
     siteTitle: row.site_title,
     seoDescription: row.seo_description,
-    canonicalUrl: row.canonical_url || '',
+    canonicalUrl: row.canonical_url === 'https://huynhportfolio.com' ? '' : row.canonical_url || '',
     contactEmail: row.contact_email || '',
     publicVisibility: Boolean(row.public_visibility),
+    popupEnabled: row.popup_enabled === undefined || row.popup_enabled === null ? true : Boolean(row.popup_enabled),
+    popupDelaySeconds: Number.isFinite(Number(row.popup_delay_seconds)) ? Number(row.popup_delay_seconds) : 1,
+    popupAutoAdvanceSeconds: Number.isFinite(Number(row.popup_auto_advance_seconds)) && Number(row.popup_auto_advance_seconds) >= 3
+      ? Number(row.popup_auto_advance_seconds)
+      : 7,
+    popupVideoUrl: row.popup_video_url || '/videos/colorbox-preview.mp4',
+    seasonalConfig:
+      row.seasonal_config && typeof row.seasonal_config === 'object'
+        ? { enableParticles: true, enableBanner: true, enablePopup: true, enableIntroBadge: true, customEffects: [], ...row.seasonal_config }
+        : { mode: 'auto', enableParticles: true, enableBanner: true, enablePopup: true, enableIntroBadge: true, customEffects: [] },
+    autoReplyConfig: mergeAutoReplyConfig(row.auto_reply_config),
+    aiSearchConfig: mergeAiSearchConfig(row.ai_search_config),
+    popupItems: Array.isArray(row.popup_items)
+      ? row.popup_items
+      : DEFAULT_POPUP_ITEMS.map((item) => ({
+          ...item,
+          enabled: item.enabled ?? true,
+          dateBadgeVi: item.dateBadgeVi ?? '',
+          dateBadgeEn: item.dateBadgeEn ?? '',
+          videoUrl: item.videoUrl ?? '',
+          imageUrl: item.imageUrl ?? '',
+          imageUrlVi: item.imageUrlVi ?? '',
+          imageUrlEn: item.imageUrlEn ?? '',
+          ctaLabelVi: item.ctaLabelVi ?? '',
+          ctaLabelEn: item.ctaLabelEn ?? '',
+          ctaHref: item.ctaHref ?? '',
+        })),
     updatedAt: new Date(row.updated_at),
   };
 }
 
 export async function saveSiteSettings(input: SiteSettingsInput): Promise<{ message: string }> {
   const now = new Date();
+  const hasPopupItems = Array.isArray(input.popupItems);
+  const hasSeasonalConfig = Boolean(input.seasonalConfig && typeof input.seasonalConfig === 'object');
+  const hasAutoReplyConfig = Boolean(input.autoReplyConfig && typeof input.autoReplyConfig === 'object');
+  const hasAiSearchConfig = Boolean(input.aiSearchConfig && typeof input.aiSearchConfig === 'object');
+  const autoAdvanceParam =
+    typeof input.popupAutoAdvanceSeconds === 'number' ? input.popupAutoAdvanceSeconds : null;
   await query(
-    `INSERT INTO site_settings (id, site_title, seo_description, canonical_url, contact_email, public_visibility, updated_at)
-     VALUES ('settings', $1, $2, $3, $4, $5, $6)
+    `INSERT INTO site_settings (
+       id, site_title, seo_description, canonical_url, contact_email, public_visibility,
+       popup_enabled, popup_delay_seconds, popup_auto_advance_seconds, popup_video_url, popup_items, seasonal_config, auto_reply_config, ai_search_config, updated_at
+     )
+     VALUES ('settings', $1, $2, $3, $4, $5, $6, $7, COALESCE($8::int, 7), $9, $10::jsonb, $11::jsonb, $12::jsonb, $13::jsonb, $14)
      ON CONFLICT (id) DO UPDATE SET
        site_title = EXCLUDED.site_title,
        seo_description = EXCLUDED.seo_description,
        canonical_url = EXCLUDED.canonical_url,
        contact_email = EXCLUDED.contact_email,
        public_visibility = EXCLUDED.public_visibility,
+       popup_enabled = COALESCE($15::boolean, site_settings.popup_enabled),
+       popup_delay_seconds = COALESCE($16::int, site_settings.popup_delay_seconds),
+       popup_auto_advance_seconds = COALESCE($8::int, site_settings.popup_auto_advance_seconds),
+       popup_video_url = COALESCE($17::text, site_settings.popup_video_url),
+       popup_items = COALESCE(EXCLUDED.popup_items, site_settings.popup_items),
+       seasonal_config = COALESCE(EXCLUDED.seasonal_config, site_settings.seasonal_config),
+       auto_reply_config = COALESCE(EXCLUDED.auto_reply_config, site_settings.auto_reply_config),
+       ai_search_config = COALESCE(EXCLUDED.ai_search_config, site_settings.ai_search_config),
        updated_at = EXCLUDED.updated_at`,
     [
       input.siteTitle,
@@ -283,62 +262,141 @@ export async function saveSiteSettings(input: SiteSettingsInput): Promise<{ mess
       input.canonicalUrl ?? '',
       input.contactEmail ?? '',
       Boolean(input.publicVisibility),
+      input.popupEnabled ?? true,
+      input.popupDelaySeconds ?? 1,
+      autoAdvanceParam,
+      input.popupVideoUrl || '/videos/colorbox-preview.mp4',
+      hasPopupItems ? JSON.stringify(input.popupItems) : null,
+      hasSeasonalConfig ? JSON.stringify(input.seasonalConfig) : null,
+      hasAutoReplyConfig ? JSON.stringify(input.autoReplyConfig) : null,
+      hasAiSearchConfig ? JSON.stringify(input.aiSearchConfig) : null,
       now,
+      typeof input.popupEnabled === 'boolean' ? input.popupEnabled : null,
+      typeof input.popupDelaySeconds === 'number' ? input.popupDelaySeconds : null,
+      input.popupVideoUrl ? input.popupVideoUrl : null,
     ]
   );
   return { message: 'Site settings updated successfully.' };
 }
 
-export async function listMediaAssets(): Promise<MediaAsset[]> {
-  if (!isDatabaseConfigured()) {
-    return [];
-  }
-
-  const result = await query('SELECT * FROM media_assets ORDER BY created_at DESC LIMIT 100');
-  return result.rows.map((row) => ({
-    _id: String(row.id),
-    url: row.url,
-    filename: row.filename,
-    altText: row.alt || '',
-    format: row.format || undefined,
-    bytes: row.bytes ? Number(row.bytes) : undefined,
-    createdAt: new Date(row.created_at),
-  }));
-}
-
-export async function saveMediaAsset(input: Omit<MediaAsset, '_id' | 'createdAt'>): Promise<MediaAsset> {
+export async function savePopupSettings(input: PopupSettingsInput): Promise<{ message: string; popup: PopupSettingsInput }> {
   const now = new Date();
-  const result = await query(
-    `INSERT INTO media_assets (url, filename, format, bytes, alt, created_at)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING *`,
+  const current = await getSiteSettings();
+  const primaryVideoUrl =
+    input.popupVideoUrl ||
+    input.popupItems.find((item) => item.videoUrl)?.videoUrl ||
+    current.popupVideoUrl ||
+    '/videos/colorbox-preview.mp4';
+
+  await query(
+    `INSERT INTO site_settings (
+       id, site_title, seo_description, canonical_url, contact_email, public_visibility,
+       popup_enabled, popup_delay_seconds, popup_auto_advance_seconds, popup_video_url, popup_items, updated_at
+     )
+     VALUES ('settings', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11)
+     ON CONFLICT (id) DO UPDATE SET
+       popup_enabled = EXCLUDED.popup_enabled,
+       popup_delay_seconds = EXCLUDED.popup_delay_seconds,
+       popup_auto_advance_seconds = EXCLUDED.popup_auto_advance_seconds,
+       popup_video_url = EXCLUDED.popup_video_url,
+       popup_items = EXCLUDED.popup_items,
+       updated_at = EXCLUDED.updated_at`,
     [
-      input.url,
-      input.filename,
-      input.format ?? null,
-      input.bytes ?? null,
-      input.altText ?? '',
+      current.siteTitle,
+      current.seoDescription,
+      current.canonicalUrl ?? '',
+      current.contactEmail ?? '',
+      Boolean(current.publicVisibility),
+      Boolean(input.popupEnabled),
+      input.popupDelaySeconds,
+      input.popupAutoAdvanceSeconds ?? 7,
+      primaryVideoUrl,
+      JSON.stringify(input.popupItems),
       now,
     ]
   );
 
-  const row = result.rows[0];
   return {
-    _id: String(row.id),
-    url: row.url,
-    filename: row.filename,
-    altText: row.alt || '',
-    format: row.format || undefined,
-    bytes: row.bytes ? Number(row.bytes) : undefined,
-    createdAt: new Date(row.created_at),
+    message: 'Đã lưu cấu hình & danh sách Popup thành công.',
+    popup: {
+      popupEnabled: Boolean(input.popupEnabled),
+      popupDelaySeconds: input.popupDelaySeconds,
+      popupAutoAdvanceSeconds: input.popupAutoAdvanceSeconds ?? 7,
+      popupVideoUrl: primaryVideoUrl,
+      popupItems: input.popupItems,
+    },
   };
 }
 
-export async function deleteMediaAsset(id: string): Promise<{ message: string }> {
-  const numId = parseId(id);
-  const result = await query('DELETE FROM media_assets WHERE id = $1', [numId]);
-  if ((result.rowCount ?? 0) === 0) {
-    throw new HttpError(404, 'Media asset not found.');
-  }
-  return { message: 'Media asset deleted successfully.' };
+export async function saveSeasonalConfig(
+  seasonalConfig: NonNullable<SiteSettingsInput['seasonalConfig']>
+): Promise<{ message: string; seasonalConfig: NonNullable<SiteSettingsInput['seasonalConfig']> }> {
+  const now = new Date();
+  const current = await getSiteSettings();
+  await query(
+    `INSERT INTO site_settings (
+       id, site_title, seo_description, canonical_url, contact_email, public_visibility,
+       popup_enabled, popup_delay_seconds, popup_auto_advance_seconds, popup_video_url, popup_items, seasonal_config, updated_at
+     )
+     VALUES ('settings', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12)
+     ON CONFLICT (id) DO UPDATE SET
+       seasonal_config = EXCLUDED.seasonal_config,
+       updated_at = EXCLUDED.updated_at`,
+    [
+      current.siteTitle,
+      current.seoDescription,
+      current.canonicalUrl ?? '',
+      current.contactEmail ?? '',
+      Boolean(current.publicVisibility),
+      current.popupEnabled ?? true,
+      current.popupDelaySeconds ?? 1,
+      current.popupAutoAdvanceSeconds ?? 7,
+      current.popupVideoUrl || '/videos/colorbox-preview.mp4',
+      JSON.stringify(current.popupItems ?? []),
+      JSON.stringify(seasonalConfig),
+      now,
+    ]
+  );
+
+  return {
+    message: 'Đã lưu cấu hình giao diện lễ hội thành công.',
+    seasonalConfig,
+  };
+}
+
+export async function saveAutoReplyConfig(
+  autoReplyConfig: NonNullable<SiteSettingsInput['autoReplyConfig']>
+): Promise<{ message: string; autoReplyConfig: NonNullable<SiteSettingsInput['autoReplyConfig']> }> {
+  const now = new Date();
+  const current = await getSiteSettings();
+  await query(
+    `INSERT INTO site_settings (
+       id, site_title, seo_description, canonical_url, contact_email, public_visibility,
+       popup_enabled, popup_delay_seconds, popup_auto_advance_seconds, popup_video_url, popup_items, seasonal_config, auto_reply_config, updated_at
+     )
+     VALUES ('settings', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12::jsonb, $13)
+     ON CONFLICT (id) DO UPDATE SET
+       auto_reply_config = EXCLUDED.auto_reply_config,
+       updated_at = EXCLUDED.updated_at`,
+    [
+      current.siteTitle,
+      current.seoDescription,
+      current.canonicalUrl ?? '',
+      current.contactEmail ?? '',
+      Boolean(current.publicVisibility),
+      current.popupEnabled ?? true,
+      current.popupDelaySeconds ?? 1,
+      current.popupAutoAdvanceSeconds ?? 7,
+      current.popupVideoUrl || '/videos/colorbox-preview.mp4',
+      JSON.stringify(current.popupItems ?? []),
+      JSON.stringify(current.seasonalConfig ?? null),
+      JSON.stringify(autoReplyConfig),
+      now,
+    ]
+  );
+
+  return {
+    message: 'Đã lưu mẫu email phản hồi tự động thành công.',
+    autoReplyConfig,
+  };
 }

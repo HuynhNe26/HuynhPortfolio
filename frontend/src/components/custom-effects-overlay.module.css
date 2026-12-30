@@ -1,0 +1,218 @@
+.canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 96;
+}
+
+/* 6. Aurora Veil */
+.auroraWrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44vh;
+  max-height: 380px;
+  pointer-events: none;
+  z-index: 94;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0) 100%);
+}
+
+.auroraBandA,
+.auroraBandB {
+  position: absolute;
+  inset: -40% -18% 0;
+  filter: blur(48px);
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+.auroraBandA {
+  background: radial-gradient(
+    ellipse 62% 52% at 28% 28%,
+    rgba(16, 185, 129, 0.24) 0%,
+    rgba(56, 189, 248, 0.2) 38%,
+    rgba(139, 92, 246, 0.14) 70%,
+    transparent 100%
+  );
+  animation: auroraDriftA 16s ease-in-out infinite alternate;
+}
+
+.auroraBandB {
+  background: radial-gradient(
+    ellipse 58% 48% at 74% 22%,
+    rgba(56, 189, 248, 0.22) 0%,
+    rgba(168, 85, 247, 0.18) 44%,
+    rgba(20, 184, 166, 0.16) 72%,
+    transparent 100%
+  );
+  animation: auroraDriftB 21s ease-in-out infinite alternate;
+}
+
+.auroraDark .auroraBandA {
+  background: radial-gradient(
+    ellipse 62% 52% at 28% 28%,
+    rgba(16, 185, 129, 0.34) 0%,
+    rgba(56, 189, 248, 0.28) 40%,
+    rgba(139, 92, 246, 0.22) 72%,
+    transparent 100%
+  );
+}
+
+.auroraDark .auroraBandB {
+  background: radial-gradient(
+    ellipse 58% 48% at 74% 22%,
+    rgba(34, 211, 238, 0.3) 0%,
+    rgba(168, 85, 247, 0.26) 46%,
+    rgba(52, 211, 153, 0.22) 74%,
+    transparent 100%
+  );
+}
+
+@keyframes auroraDriftA {
+  0% {
+    transform: translate3d(-6%, -2%, 0) rotate(-3deg) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) rotate(2deg) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(10%, -3%, 0) rotate(-1deg) scale(0.98);
+    opacity: 0.84;
+  }
+}
+
+@keyframes auroraDriftB {
+  0% {
+    transform: translate3d(6%, 2%, 0) rotate(3deg) scale(1.04);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(-7%, -3%, 0) rotate(-2deg) scale(0.96);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(-4%, 5%, 0) rotate(4deg) scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+/* 9. Sunbeam Diagonal Shafts */
+.sunbeamWrap {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 94;
+  overflow: hidden;
+}
+
+.sunbeamRay {
+  position: absolute;
+  top: -22%;
+  right: -8%;
+  width: 68vw;
+  height: 92vh;
+  background: conic-gradient(
+    from 198deg at 88% 8%,
+    transparent 0deg,
+    rgba(251, 191, 36, 0.14) 10deg,
+    transparent 20deg,
+    rgba(253, 224, 71, 0.11) 30deg,
+    transparent 42deg,
+    rgba(251, 146, 60, 0.1) 52deg,
+    transparent 65deg
+  );
+  filter: blur(18px);
+  transform-origin: 88% 8%;
+  animation: sunbeamSway 14s ease-in-out infinite alternate;
+}
+
+.sunbeamDark .sunbeamRay {
+  background: conic-gradient(
+    from 198deg at 88% 8%,
+    transparent 0deg,
+    rgba(251, 191, 36, 0.1) 10deg,
+    transparent 20deg,
+    rgba(253, 224, 71, 0.08) 30deg,
+    transparent 42deg,
+    rgba(56, 189, 248, 0.07) 52deg,
+    transparent 65deg
+  );
+}
+
+@keyframes sunbeamSway {
+  0% {
+    transform: rotate(-2.5deg) scale(1);
+    opacity: 0.78;
+  }
+  100% {
+    transform: rotate(3.2deg) scale(1.05);
+    opacity: 1;
+  }
+}
+
+/* 11. Cursor Spotlight */
+.spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 440px;
+  height: 440px;
+  margin-left: -220px;
+  margin-top: -220px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 95;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: transform, opacity;
+  background: radial-gradient(
+    circle,
+    rgba(37, 99, 235, 0.13) 0%,
+    rgba(56, 189, 248, 0.07) 36%,
+    transparent 70%
+  );
+}
+
+.spotlightDark {
+  background: radial-gradient(
+    circle,
+    rgba(56, 189, 248, 0.18) 0%,
+    rgba(99, 102, 241, 0.1) 38%,
+    transparent 70%
+  );
+}
+
+/* 15. Scroll Progress Glow Bar */
+.scrollBarTrack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  pointer-events: none;
+  z-index: 1040;
+  background: transparent;
+}
+
+.scrollBarFill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #2563EB 0%, #38BDF8 55%, #A855F7 100%);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.72), 0 0 4px rgba(37, 99, 235, 0.65);
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  .spotlight {
+    display: none;
+  }
+}

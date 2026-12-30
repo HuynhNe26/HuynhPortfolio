@@ -12,6 +12,8 @@ const base = 'http://localhost';
 
 before(() => {
   delete process.env.DATABASE_URL;
+  delete process.env.NETLIFY_DATABASE_URL;
+  delete process.env.NETLIFY_DATABASE_URL_UNPOOLED;
   delete process.env.POSTGRES_URL;
   delete process.env.MONGODB_URI;
   process.env.APP_URL = 'http://localhost:3000';
@@ -23,7 +25,7 @@ after(async () => {
 });
 
 // Exercise real Node request/response objects in memory; no network listener
-// is required in a sandbox. No database or delivery success is mocked.
+// is required. The email test intercepts the provider request before it leaves Node.
 async function request(url: string, init: RequestInit = {}) {
   const incoming = new IncomingMessage(new Socket());
   incoming.url = new URL(url).pathname;
@@ -195,4 +197,39 @@ test('contact does not claim delivery without configured credentials', async () 
     }),
   });
   assert.equal(response.status, 503);
+});
+
+test('contact sends one escaped notification to the owner with the visitor as reply-to', async (t) => {
+  const original = process.env;
+  process.env = {
+    ...original,
+    RESEND_API_KEY: 'test-key',
+    CONTACT_FROM: 'portfolio@example.org',
+    CONTACT_TO: 'owner@example.org',
+  };
+  t.after(() => { process.env = original; });
+  const calls: Request[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    calls.push(new Request(url, init));
+    return Response.json({ id: 'notification-test' });
+  });
+
+  const response = await request(`${base}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Visitor',
+      email: 'visitor@example.com',
+      message: 'Hello <strong>Portfolio</strong>',
+    }),
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal(calls.length, 1);
+  const body = await calls[0].json();
+  assert.equal(body.from, 'portfolio@example.org');
+  assert.deepEqual([body.to].flat(), ['owner@example.org']);
+  assert.deepEqual([body.reply_to].flat(), ['visitor@example.com']);
+  assert.match(body.html, /Hello &lt;strong&gt;Portfolio&lt;\/strong&gt;/);
+  assert.match(body.text, /Hello <strong>Portfolio<\/strong>/);
 });

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import './case-study.css';
-import { getProjectBySlug, projectListItem, publicContent } from '@/lib/api';
+import { getProjectBySlug, getPublicSettings, projectListItem, publicContent } from '@/lib/api';
 import { ProjectShowcaseDetail } from '@/components/project-showcase-detail';
 import { ProjectUnderConstruction } from '@/components/project-under-construction';
 import { BreadcrumbsJsonLd, ProjectJsonLd } from '@/components/seo-json-ld';
@@ -10,15 +10,17 @@ import { getSiteUrl } from '@/lib/site-config';
 
 const fetchProject = cache(async (slug: string) => {
   const project = await getProjectBySlug(slug);
-  if (!project) {
+  if (!project || !project.detailEnabled || project.comingSoon) {
     notFound();
   }
   return project;
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  if (settings?.publicVisibility === false) return { robots: { index: false, follow: false } };
   const project = await fetchProject((await params).slug);
-  const siteUrl = getSiteUrl();
+  const siteUrl = settings?.canonicalUrl?.replace(/\/$/, '') || getSiteUrl();
   const canonicalUrl = `/projects/${project.slug}`;
   const fullCover = project.coverUrl
     ? project.coverUrl.startsWith('http')
@@ -41,7 +43,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       languages: {
         'vi-VN': canonicalUrl,
         'en-US': canonicalUrl,
-        'zh-CN': canonicalUrl,
         'x-default': canonicalUrl,
       },
     },
@@ -96,7 +97,7 @@ export default async function ProjectStory({ params }: { params: Promise<{ slug:
   }
 
   const { projects } = await publicContent();
-  const visibleProjects = projects.filter((p) => !p.underConstruction);
+  const visibleProjects = projects.filter((p) => !p.underConstruction && !p.comingSoon && p.detailEnabled);
   const currentIndex = visibleProjects.findIndex((p) => p.slug === project.slug);
   const prevProject = currentIndex > 0 ? projectListItem(visibleProjects[currentIndex - 1]) : null;
   const nextProject =

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/context/language-context';
+import { profileName } from '@/lib/profile-copy';
 import { useTheme } from '@/context/theme-context';
 import { smoothScrollToTop } from '@/lib/smooth-scroll';
 import { LanguageDropdown } from '@/components/language-dropdown';
@@ -19,7 +20,6 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'home', labelKey: 'nav.home', href: '/', targetId: 'home' },
   { id: 'about', labelKey: 'nav.about', href: '/about', targetId: 'about' },
   { id: 'projects', labelKey: 'nav.projects', href: '/#projects', targetId: 'projects' },
-  { id: 'education', labelKey: 'nav.education', href: '/#education', targetId: 'education' },
   { id: 'contact', labelKey: 'nav.contact', href: '/#contact', targetId: 'contact' },
 ];
 
@@ -28,17 +28,17 @@ const HOMEPAGE_SECTIONS = [
   'home',
   'about',
   'projects',
-  'education',
   'contact',
 ];
 
-export function Header() {
+export function Header({ name = '', englishName }: { name?: string; englishName?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
   const isClickScrollingRef = useRef(false);
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const displayName = profileName(name, lang, englishName);
   const { theme, toggleTheme } = useTheme();
 
   // 1. Global scroll listener: update isScrolled on ANY page
@@ -56,17 +56,30 @@ export function Header() {
   useEffect(() => {
     if (pathname !== '/') return;
 
-    // Check initial hash on mount (e.g. user arrived with /#about)
+    // Check initial hash on mount (e.g. user arrived with /#projects or /#contact)
+    // Retry briefly in case Suspense sections (#projects / #contact) finish streaming slightly after mount
+    let hashRetryTimer: number | null = null;
     if (typeof window !== 'undefined' && window.location.hash) {
       const hash = window.location.hash.replace('#', '');
       if (HOMEPAGE_SECTIONS.includes(hash)) {
         setActiveSection(hash);
-        const el = document.getElementById(hash);
-        if (el) {
-          setTimeout(() => {
+        let attempts = 0;
+        const tryScrollToHash = () => {
+          const el = document.getElementById(hash);
+          if (el) {
+            isClickScrollingRef.current = true;
             el.scrollIntoView({ behavior: 'smooth' });
-          }, 150);
-        }
+            window.setTimeout(() => {
+              isClickScrollingRef.current = false;
+            }, 900);
+            return;
+          }
+          if (attempts < 18) {
+            attempts += 1;
+            hashRetryTimer = window.setTimeout(tryScrollToHash, 100);
+          }
+        };
+        hashRetryTimer = window.setTimeout(tryScrollToHash, 120);
       }
     }
 
@@ -97,15 +110,11 @@ export function Header() {
           }
 
           // 3. Viewport-aware focal line (38% from viewport top)
-          // Note: #skills sits inside the same Bento block right above #education and has no separate nav item,
-          // so once the user scrolls past #projects into #skills / #education, highlight 'education' ('Học vấn').
           const focalPoint = Math.max(200, Math.round(windowHeight * 0.38));
           const sectionProbes: Array<{ domId: string; navId: string; triggerOffset?: number }> = [
             { domId: 'home', navId: 'home' },
             { domId: 'about', navId: 'about' },
             { domId: 'projects', navId: 'projects' },
-            { domId: 'skills', navId: 'education' },
-            { domId: 'education', navId: 'education', triggerOffset: Math.round(windowHeight * 0.55) },
             { domId: 'contact', navId: 'contact', triggerOffset: Math.round(windowHeight * 0.48) },
           ];
 
@@ -132,7 +141,10 @@ export function Header() {
 
     handleScrollSpy();
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
-    return () => window.removeEventListener('scroll', handleScrollSpy);
+    return () => {
+      if (hashRetryTimer !== null) window.clearTimeout(hashRetryTimer);
+      window.removeEventListener('scroll', handleScrollSpy);
+    };
   }, [pathname]);
 
   // Click handler for nav links
@@ -218,7 +230,7 @@ export function Header() {
       if (e.key === 'Escape') setOpen(false);
     };
     const handleResize = () => {
-      if (window.innerWidth > 860) setOpen(false);
+      if (window.innerWidth > 960) setOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);
@@ -236,13 +248,7 @@ export function Header() {
           <Link
             className="hh-brand-logo"
             href="/"
-            aria-label={
-              lang === 'zh'
-                ? '阮黄兄 (Nguyen Hoang Huynh), 首页'
-                : lang === 'en'
-                ? 'Nguyen Hoang Huynh, Home'
-                : 'Nguyễn Hoàng Huynh, Trang chủ'
-            }
+            aria-label={displayName + ', ' + t('nav.home')}
             onClick={(e) => {
               setOpen(false);
               if (pathname === '/') {
@@ -263,7 +269,7 @@ export function Header() {
               <path d="M26 7V25" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"/>
             </svg>
             <span className="hh-brand-name">
-              {lang === 'zh' ? '阮黄兄 (NH HUYNH)' : lang === 'en' ? 'NGUYEN HOANG HUYNH' : 'NGUYỄN HOÀNG HUYNH'}
+              {displayName.toUpperCase()}
             </span>
           </Link>
 
@@ -325,15 +331,11 @@ export function Header() {
               aria-label={
                 lang === 'vi'
                   ? `Chuyển sang giao diện ${theme === 'dark' ? 'sáng' : 'tối'}`
-                  : lang === 'zh'
-                  ? `切换到${theme === 'dark' ? '浅色' : '深色'}模式`
                   : `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`
               }
               title={
                 lang === 'vi'
                   ? theme === 'dark' ? 'Bật giao diện Sáng' : 'Bật giao diện Tối'
-                  : lang === 'zh'
-                  ? theme === 'dark' ? '切换浅色模式' : '切换深色模式'
                   : theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
               }
             >
@@ -374,7 +376,7 @@ export function Header() {
               </span>
             </button>
 
-            {/* Language Dropdown (VI, EN, ZH) */}
+            {/* Language Dropdown (VI, EN) */}
             <LanguageDropdown />
 
             {/* Desktop Let's Talk CTA */}

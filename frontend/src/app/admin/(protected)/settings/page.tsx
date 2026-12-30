@@ -1,88 +1,38 @@
-import { api } from '@/lib/api';
-import { FormField } from '@/components/forms';
+import { redirect } from 'next/navigation';
+import { ApiError, api } from '@/lib/api';
+import { DEFAULT_AI_SEARCH_CONFIG, mergeAiSearchConfig } from '@/lib/ai-search';
+import { SettingsEditor, type SiteSettingsFormValues } from '@/components/admin/settings-editor';
 
 export const dynamic = 'force-dynamic';
 
-interface SettingsData {
-  siteTitle: string;
-  seoDescription: string;
-  canonicalUrl?: string;
-  contactEmail?: string;
-  publicVisibility: boolean;
-}
-
 export default async function AdminSettingsPage() {
-  let settings: SettingsData = {
-    siteTitle: 'Nguyễn Hoàng Huynh — Full-Stack Developer Portfolio',
+  let settings: SiteSettingsFormValues = {
+    siteTitle: 'Nguyễn Hoàng Huynh | Lập trình viên Full-Stack',
     seoDescription:
-      'Personal developer portfolio, AI Agentic RAG case studies, and engineering showcase of Nguyễn Hoàng Huynh.',
-    canonicalUrl: 'https://huynhportfolio.com',
+      'Portfolio cá nhân của Nguyễn Hoàng Huynh — Lập trình viên Web Full-Stack chuyên thiết kế website, ứng dụng web và giải pháp tích hợp AI.',
+    canonicalUrl: 'https://hoanghuynh-portfolio.netlify.app',
     contactEmail: 'nguyenhoanghuynh.vn@gmail.com',
     publicVisibility: true,
+    aiSearchConfig: mergeAiSearchConfig(DEFAULT_AI_SEARCH_CONFIG),
   };
 
   try {
-    const fetched = await api<SettingsData>('/admin/settings', true);
+    const fetched = await api<SiteSettingsFormValues>('/admin/settings', true);
     if (fetched) {
-      settings = { ...settings, ...fetched };
+      settings = {
+        siteTitle: fetched.siteTitle || settings.siteTitle,
+        seoDescription: fetched.seoDescription || settings.seoDescription,
+        canonicalUrl: fetched.canonicalUrl ?? settings.canonicalUrl,
+        contactEmail: fetched.contactEmail ?? settings.contactEmail,
+        publicVisibility: fetched.publicVisibility !== undefined ? Boolean(fetched.publicVisibility) : true,
+        aiSearchConfig: mergeAiSearchConfig(fetched.aiSearchConfig),
+      };
     }
-  } catch {
-    // Uses fallback defaults
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      redirect('/admin/login');
+    }
   }
 
-  return (
-    <div className="admin-page">
-      <div className="admin-header">
-        <div>
-          <p className="eyebrow">ADMINISTRATION / SETTINGS</p>
-          <h1>Site Configuration & Metadata</h1>
-        </div>
-      </div>
-
-      <div className="admin-card">
-        <form className="form-stack" action="/api/admin/settings" method="POST">
-          <p className="lead-text">
-            Configure global website settings, search engine metadata, and communication endpoints.
-          </p>
-
-          <FormField
-            label="Global Site Title"
-            name="siteTitle"
-            defaultValue={settings.siteTitle}
-            hint="Appears on browser tabs and search engine title results."
-            required
-          />
-
-          <FormField
-            label="SEO Meta Description"
-            name="seoDescription"
-            defaultValue={settings.seoDescription}
-            hint="Summarizes your portfolio on Google search and social cards."
-            required
-          />
-
-          <div className="form-grid">
-            <FormField
-              label="Canonical Public URL"
-              name="canonicalUrl"
-              defaultValue={settings.canonicalUrl || 'https://huynhportfolio.com'}
-              placeholder="https://..."
-            />
-            <FormField
-              label="Contact Routing Email"
-              name="contactEmail"
-              defaultValue={settings.contactEmail || 'nguyenhoanghuynh.vn@gmail.com'}
-              placeholder="nguyenhoanghuynh.vn@gmail.com"
-            />
-          </div>
-
-          <div className="form-actions">
-            <button type="submit" className="button button-dark">
-              Save Global Settings
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
+  return <SettingsEditor initialSettings={settings} />;
 }

@@ -1,5 +1,5 @@
 import { revalidateTag } from 'next/cache';
-import { PROFILE_CACHE_TAG, PROJECTS_CACHE_TAG } from '@/lib/api';
+import { PROFILE_CACHE_TAG, PROJECTS_CACHE_TAG, SETTINGS_CACHE_TAG } from '@/lib/api';
 import { requestBackend } from '@/lib/backend-transport';
 import { defaultProfile, defaultProjects } from '@/lib/types';
 
@@ -24,7 +24,7 @@ function publicFallback(path: string[]) {
 
 async function proxy(request: Request, context: { params: Promise<{ path: string[]; }>; }) {
   const { path } = await context.params;
-  const allowed = ['auth', 'admin', 'contact', 'projects', 'profile', 'health'];
+  const allowed = ['auth', 'admin', 'contact', 'projects', 'profile', 'health', 'media', 'settings', 'visits'];
 
   if (!allowed.includes(path[0]) || path.some((part) => !/^[a-zA-Z0-9-]+$/.test(part))) {
     return Response.json({
@@ -36,7 +36,20 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
 
   const headers = new Headers();
 
-  for (const key of ['content-type', 'cookie', 'host', 'x-forwarded-host', 'x-forwarded-proto', 'referer']) {
+  for (const key of [
+    'content-type',
+    'cookie',
+    'host',
+    'x-forwarded-host',
+    'x-forwarded-proto',
+    'x-forwarded-for',
+    'x-real-ip',
+    'x-nf-client-connection-ip',
+    'cf-connecting-ip',
+    'user-agent',
+    'referer',
+    'sec-fetch-site',
+  ]) {
     const value = request.headers.get(key);
 
     if (value) {
@@ -45,7 +58,8 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   // Derive and forward client origin to backend for CSRF validation
-  let origin = request.headers.get('origin');
+  const rawOriginHeader = request.headers.get('origin');
+  let origin = rawOriginHeader && rawOriginHeader !== 'null' ? rawOriginHeader : null;
   if (!origin) {
     const referer = request.headers.get('referer');
     if (referer) {
@@ -108,7 +122,18 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   try {
-    const upstream = await requestBackend('/api/' + path.join('/'), {
+    const reqUrl = new URL(request.url);
+    const joinedPath = path.join('/');
+    let forwardedSearch = '';
+    if (request.method === 'GET' && joinedPath === 'admin/messages' && reqUrl.searchParams.get('include') === 'notifications') {
+      forwardedSearch = '?include=notifications';
+    } else if (request.method === 'GET' && joinedPath === 'auth/login-status') {
+      const emailParam = reqUrl.searchParams.get('email');
+      if (emailParam) {
+        forwardedSearch = `?email=${encodeURIComponent(emailParam)}`;
+      }
+    }
+    const upstream = await requestBackend('/api/' + joinedPath + forwardedSearch, {
       method: request.method,
       headers,
       body: body as BodyInit | undefined,
@@ -123,15 +148,32 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     if (upstream.ok && request.method !== 'GET' && path[0] === 'admin') {
       if (path[1] === 'projects') revalidateTag(PROJECTS_CACHE_TAG, { expire: 0 });
       if (path[1] === 'profile') revalidateTag(PROFILE_CACHE_TAG, { expire: 0 });
+      if (path[1] === 'settings' || path[1] === 'popup' || path[1] === 'seasonal' || path[1] === 'auto-reply') {
+        for (const tag of [SETTINGS_CACHE_TAG, PROFILE_CACHE_TAG, PROJECTS_CACHE_TAG]) revalidateTag(tag, { expire: 0 });
+      }
     }
     const responseHeaders = new Headers({
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
     });
-    const cookie = upstream.headers.get('set-cookie');
-
-    if (cookie) {
-      responseHeaders.set('set-cookie', cookie);
+    if (upstream.ok && path[0] === 'media') {
+      responseHeaders.set('Content-Type', upstream.headers.get('content-type') || 'application/octet-stream');
+      responseHeaders.set('X-Content-Type-Options', 'nosniff');
+      responseHeaders.set('Cache-Control', 'public, max-age=86400, immutable');
+    }
+    const setCookies =
+      typeof upstream.headers.getSetCookie === 'function'
+        ? upstream.headers.getSetCookie()
+        : [];
+    if (setCookies.length > 0) {
+      for (const c of setCookies) {
+        responseHeaders.append('set-cookie', c);
+      }
+    } else {
+      const cookie = upstream.headers.get('set-cookie');
+      if (cookie) {
+        responseHeaders.set('set-cookie', cookie);
+      }
     }
 
     return new Response(upstream.body, {

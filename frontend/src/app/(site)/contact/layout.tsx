@@ -18,7 +18,6 @@ export const metadata: Metadata = {
     languages: {
       'vi-VN': '/contact',
       'en-US': '/contact',
-      'zh-CN': '/contact',
       'x-default': '/contact',
     },
   },

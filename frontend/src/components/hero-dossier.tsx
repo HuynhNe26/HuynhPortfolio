@@ -234,10 +234,10 @@ export function HeroDossier({ name }: HeroDossierProps) {
         </button>
 
         <div className="dossier-quick-links">
-          <Link href="/projects" className="dossier-link">
+          <Link href="/#projects" className="dossier-link">
             {t('nav.projects')} ↗
           </Link>
-          <Link href="/contact" className="dossier-link primary">
+          <Link href="/#contact" className="dossier-link primary">
             {t('nav.contact')} ↗
           </Link>
         </div>

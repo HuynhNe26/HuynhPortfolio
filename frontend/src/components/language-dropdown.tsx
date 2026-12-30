@@ -26,13 +26,6 @@ const LANGUAGES: LanguageOption[] = [
     region: 'EN',
     short: 'EN',
   },
-  {
-    code: 'zh',
-    label: '中文 (简体)',
-    sub: 'Chinese (Simplified)',
-    region: 'CN',
-    short: 'ZH',
-  },
 ];
 
 export function LanguageDropdown() {
@@ -128,7 +121,7 @@ export function LanguageDropdown() {
         >
           <div className="hh-lang-dropdown-header">
             <span className="hh-lang-dropdown-eyebrow">
-              {lang === 'vi' ? 'Chọn ngôn ngữ' : lang === 'zh' ? '选择语言' : 'Select Language'}
+              {lang === 'vi' ? 'Chọn ngôn ngữ' : 'Select Language'}
             </span>
           </div>
 

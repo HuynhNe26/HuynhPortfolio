@@ -1,39 +1,47 @@
 import type { Language } from '@/context/language-context';
 import type { Project, ProjectChapter, ProjectFeature, ProjectListItem, ProjectLocalization } from '@/lib/types';
 
-export interface LocalizedFeatureItem {
-  title: string;
-  description: string;
+const realWorldSlugs = new Set([
+  'weddingday-luke-khoi',
+  'huytran-biensodaugia',
+  'wedding-hien-huy',
+  'fashion-nail-morley',
+  'vk-digital-hub',
+  'examplatform-ai',
+  'multi-event-digital-invitation',
+]);
+
+export function isRealWorldProject(slug: string, projectType?: 'real' | 'academic'): boolean {
+  return projectType ? projectType === 'real' : realWorldSlugs.has(slug);
 }
 
-export function isPublicLiveUrl(url?: string): boolean {
+export function isSelfPortfolioProject(slug?: string): boolean {
+  return slug === 'nh-huynh-portfolio';
+}
+
+export function isPublicLiveUrl(url?: string, slug?: string): boolean {
+  if (isSelfPortfolioProject(slug)) return false;
   if (!url) return false;
-  return !/localhost|127\.0\.0\.1/i.test(url);
+  if (/^\/(?![/\\])/.test(url)) return true;
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'huynhportfolio.com') return false;
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password &&
+      !['localhost', '127.0.0.1', '[::1]'].includes(host);
+  } catch {
+    return false;
+  }
+}
+
+export function getCaseStudyReportUrl(value?: string): string | null {
+  const url = value?.trim();
+  if (!url || url.includes('/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/')) return null;
+  return isPublicLiveUrl(url) ? url : null;
 }
 
 export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, ProjectLocalization>>> = {
   'ticket-concert-agentic-rag': {
-    zh: {
-      title: '基于 Agentic RAG 的智能演唱会票务与全流程运营系统',
-      summary:
-        '基于 Agentic RAG（LangGraph + Gemini 2.5 Flash + pgvector）的高性能演唱会票务与全流程管理生态系统，集成 React-Konva 舞台可视化分区设计器、Socket.IO 实时防重锁座机制、MoMo/VNPay 双通道支付以及现场二维码扫码验票。',
-      role: '全栈开发工程师',
-      category: 'AI 智能体与全栈应用',
-      features: [
-        {
-          title: '多工具 Agentic RAG 智能助手 (LangGraph & Gemini 2.5 Flash)',
-          description: '结合 pgvector 语义检索与实时 PostgreSQL 工具调用，精准解答票档、排期与订单状态，零幻觉响应。',
-        },
-        {
-          title: 'Canvas 舞台分区可视化设计器 (React-Konva)',
-          description: '支持管理端自由绘制多边形与矩形看台区域，直观配置票价与容量并持久化至 JSONB。',
-        },
-        {
-          title: '交互式选座与实时防重锁座 (Socket.IO)',
-          description: '按场次房间毫秒级广播余票变动，彻底杜绝高并发抢票下的重复锁座冲突。',
-        },
-      ],
-    },
     vi: {
       title: 'Hệ thống hỗ trợ đặt vé hòa nhạc dựa trên Agentic RAG',
       summary:
@@ -78,27 +86,6 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
     },
   },
   'colorbox-event-lighting': {
-    zh: {
-      title: 'COLORBOX — 专业大型活动舞台灯光视觉与实时制作运营平台',
-      summary:
-        '专为 COLORBOX 打造的舞台灯光视觉展示与实时运营管理平台。融合电影级体积光束（Volumetric Light Beams）、四象限角度交互圆盘 HUD、万人级音乐节技术档案、Resend 自动勘景预约以及基于 Socket.IO 与 Web Audio API 的实时管理中枢。',
-      role: '全栈主程开发工程师',
-      category: '全栈系统与实时舞台制作',
-      features: [
-        {
-          title: '电影级体积光束与动态舞台视觉 (Volumetric Beams)',
-          description: '运用几何光学布局与 Framer Motion / GSAP 还原大型演唱会聚光灯矩阵与调光氛围。',
-        },
-        {
-          title: '四象限极坐标交互圆盘导航 (Four-Piece Circle HUD)',
-          description: '基于三角函数角度计算打造四分区圆盘交互，直观浏览音乐节灯光方案与设备配置。',
-        },
-        {
-          title: '万人级演出技术档案与实时预约中枢 (Socket.IO)',
-          description: '数字化呈现大型跨年与音乐节灯光 Rider 参数，结合 Resend 邮件与 Web Audio 实时通知。',
-        },
-      ],
-    },
     vi: {
       title: 'COLORBOX — Nền Tảng Trực Quan & Quản Trị Hệ Thống Ánh Sáng Sân Khấu Sự Kiện',
       summary:
@@ -143,27 +130,6 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
     },
   },
   'fashion-nail-morley': {
-    zh: {
-      title: 'Fashion Nail Morley — 澳洲 Morley Galleria 高端美甲沙龙全流程在线预约与管理系统',
-      summary:
-        '专为西澳珀斯 Morley Galleria 高端美甲沙龙打造的全流程在线预约与数字化运营中枢。涵盖 29 种医疗级灭菌护理（BIAB 强化胶、Gel-X、水晶延甲、水疗美足），严格遵循珀斯时区（AWST UTC+8）的 6 步智能预约向导，24/7 AI 礼宾咨询顾问，以及基于 WebSocket 实时同步与 Node-cron 定时调度的管理后台。',
-      role: '全栈开发工程师',
-      category: '商业预约平台与管理后台',
-      features: [
-        {
-          title: '29 项美甲护理菜单与透明澳元定价体系',
-          description: '科学分类 BIAB、Gel-X、水晶甲与水疗项目，提供清晰透明的服务时长与价格说明。',
-        },
-        {
-          title: '严格同步珀斯时区 (AWST UTC+8) 的 6 步预约向导',
-          description: '无缝引导服务选择、未来 14 天排期校验与双通道邮件确认，防止跨时区偏差。',
-        },
-        {
-          title: '24/7 AI 礼宾顾问与 WebSocket 实时管理后台',
-          description: '全天候解答护理与报价咨询，配合 WebSocket 实时预约看板与定时优惠券分发。',
-        },
-      ],
-    },
     vi: {
       title: 'Fashion Nail Morley — Hệ Thống Đặt Lịch & Quản Trị Salon Nail Cao Cấp (Morley Galleria, WA)',
       summary:
@@ -208,27 +174,6 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
     },
   },
   'examplatform-ai': {
-    zh: {
-      title: 'ExamPlatform AI — 遵循 GDPT 2018 标准的新一代自适应在线考试与苏格拉底 AI 启发式导学系统',
-      summary:
-        '贯穿小学至大学 18 大专业的自适应测评系统。集成 OpenCV 实时考场诚信监控、LangGraph 苏格拉底三阶思维导学引擎、Hamilton-Hare 题阵防重复算法、Pure SVG 60FPS 能力图谱与 BullMQ 自动化家长监护中枢。',
-      role: '全栈开发工程师',
-      category: '教育科技与自适应 AI 测评',
-      features: [
-        {
-          title: '符合 GDPT 2018 标准的自适应组卷算法 (Hamilton-Hare)',
-          description: '精准分配识记、理解与高阶应用题型比例，保障每次模拟测试无重复抽题。',
-        },
-        {
-          title: '覆盖小学至大学 18 大专业的四级教育体系',
-          description: '提供人性化“尚未学习”标记与薄弱知识点矩阵诊断，生成个性化复习路径。',
-        },
-        {
-          title: '三阶苏格拉底 AI 启发式导师 (LangGraph Workflows)',
-          description: '通过渐进式提问引导解题思路与公式推导，而非直接给出答案，真正培养思维能力。',
-        },
-      ],
-    },
     vi: {
       title: 'ExamPlatform AI — Nền Tảng Thi Thử Thích Ứng & Khai Phóng Tư Duy Chuẩn GDPT 2018',
       summary:
@@ -273,26 +218,6 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
     },
   },
   'vk-digital-hub': {
-    zh: {
-      title: 'VK Digital Hub — 数字化营销机构业务增长官网',
-      summary: '专为数字化营销机构打造的高转化率业务官网，集成基于 Make API 的自动化商机线索流转系统。',
-      role: '全栈开发工程师',
-      category: '数字营销与自动化增长落地页',
-      features: [
-        {
-          title: '高转化率品牌增长门户设计',
-          description: '清晰呈现核心营销服务、客户 ROI 增长指标与品牌案例，最大化访客转化效率。',
-        },
-        {
-          title: '模块化数字营销服务矩阵',
-          description: '透明拆解 SEO 优化、付费广告投放、内容制作与品牌建设服务层级。',
-        },
-        {
-          title: 'Make.com Webhook 自动化线索流转引擎',
-          description: '毫秒级采集潜在客户咨询并自动同步至 CRM、团队通知渠道与确认邮件。',
-        },
-      ],
-    },
     vi: {
       title: 'VK Digital Hub — Trang đích cơ quan tiếp thị số',
       summary: 'Trang đích chuyển đổi cao cho agency tiếp thị số với quy trình thu thập khách hàng tiềm năng tự động hóa bằng Make API.',
@@ -335,29 +260,9 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
     },
   },
   'nh-huynh-portfolio': {
-    zh: {
-      title: 'NH HUYNH — 个人全栈工程师技术作品集与交互展示平台',
-      summary: '阮黄兄（Nguyen Hoang Huynh）的个人全栈技术作品集，融合现代化双色主题设计、3D 鼠标倾角卡片、多语言切换动效与安全 CMS 内容管理后台。',
-      role: '全栈开发工程师 & UI/UX 架构师',
-      category: '全栈作品集与安全 CMS 平台',
-      features: [
-        {
-          title: '精致明暗双主题与高性能视觉体系',
-          description: '兼顾浅色与深色模式对比度规范，针对高刷与 Retina 屏幕深度优化渲染帧率。',
-        },
-        {
-          title: '3D 鼠标倾角项目卡片与动态环境背光',
-          description: '实时追踪光标位置呈现自然三维透视倾角与柔和背光反馈，突出产品细节。',
-        },
-        {
-          title: '越/英/中三语国际化与独立安全 CMS 后台',
-          description: '内置完整多语言本地化与排版动效，配合基于 PostgreSQL Neon 的安全内容管理端。',
-        },
-      ],
-    },
     vi: {
       title: 'NH HUYNH — Portfolio Kỹ thuật & Nền tảng Quản trị Nội dung Full-Stack',
-      summary: 'Nền tảng portfolio kỹ thuật Full-Stack của Nguyễn Hoàng Huynh, kết hợp giao diện Sáng/Tối hiện đại, hiệu ứng thẻ 3D Tilt tương tác, đa ngôn ngữ Việt/Anh/Trung và hệ quản trị CMS bảo mật.',
+      summary: 'Nền tảng portfolio kỹ thuật Full-Stack của Nguyễn Hoàng Huynh, kết hợp giao diện Sáng/Tối hiện đại, hiệu ứng thẻ 3D Tilt tương tác, giao diện song ngữ Việt/Anh và hệ quản trị CMS bảo mật.',
       role: 'Lập trình viên Full-Stack & UI/UX',
       category: 'Full-Stack Portfolio & Hệ quản trị CMS',
       features: [
@@ -370,14 +275,14 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
           description: 'Hiệu ứng nghiêng 3D tự nhiên kết hợp ánh sáng nền phản hồi mượt theo chuyển động chuột.',
         },
         {
-          title: 'Đa Ngôn ngữ Việt – Anh – Trung & CMS Quản trị Bảo mật',
-          description: 'Chuyển đổi 3 ngôn ngữ tức thời kèm hiệu ứng chữ sắc nét và cổng quản trị dữ liệu PostgreSQL Neon.',
+          title: 'Song ngữ Việt – Anh & CMS Quản trị Bảo mật',
+          description: 'Chuyển đổi 2 ngôn ngữ tức thời kèm hiệu ứng chữ sắc nét và cổng quản trị dữ liệu PostgreSQL Neon.',
         },
       ],
     },
     en: {
       title: 'NH HUYNH — Full-Stack Developer Portfolio & Secure CMS Platform',
-      summary: 'Full-stack technical portfolio of Nguyen Hoang Huynh featuring refined Light/Dark themes, interactive 3D tilt project cards, trilingual localization (VI/EN/ZH), and a secure CMS admin portal.',
+      summary: 'Full-stack technical portfolio of Nguyen Hoang Huynh featuring refined Light/Dark themes, interactive 3D tilt project cards, bilingual localization (VI/EN), and a secure CMS admin portal.',
       role: 'Full-Stack Developer & UI/UX Architect',
       category: 'Full-Stack Portfolio & CMS Platform',
       features: [
@@ -390,34 +295,13 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
           description: 'Hardware-accelerated 3D perspective cards with smooth cursor-tracked specular highlights.',
         },
         {
-          title: 'Trilingual i18n (VI/EN/ZH) & Secure Neon Postgres CMS',
-          description: 'Seamless three-language switching paired with an authenticated administrative content portal.',
+          title: 'Bilingual i18n (VI/EN) & Secure Neon Postgres CMS',
+          description: 'Seamless language switching paired with an authenticated administrative content portal.',
         },
       ],
     },
   },
   'rent-house-smart-management': {
-    zh: {
-      title: '智能出租屋管理系统与本地 AI 抄表识别 — Thanh Tâm 公寓',
-      summary:
-        '集成计算机视觉与本地 AI OCR 微服务的端到端出租屋智慧管理系统，支持实际水电表图像自动识别与人机协同审核、SMS 与邮件多渠道账单推送、SHA-256 不可篡改电子合同及跨平台 Android 原生应用。',
-      role: '全栈开发工程师 & AI 微服务架构师',
-      category: '智慧房产与本地 AI 微服务',
-      features: [
-        {
-          title: '本地 AI OCR 水电表识别与清晰度检测',
-          description: '基于 FastAPI + OpenCV 拉普拉斯方差检测照片模糊度，结合人机协同复核保障抄表零误差。',
-        },
-        {
-          title: '阶梯计费快照与多渠道自动账单推送 (SMS & Email)',
-          description: '采用价格快照冻结历史费率，一键核算房租水电并通过短信与邮件即时发送账单。',
-        },
-        {
-          title: 'SHA-256 防篡改电子租约与 PostgreSQL 不可变触发器',
-          description: '支持触屏手写签章生成 PDF 合同，结合哈希校验与数据库触发器杜绝合同篡改。',
-        },
-      ],
-    },
     vi: {
       title: 'Hệ thống quản lý nhà trọ thông minh & AI OCR cục bộ — Nhà Trọ Thanh Tâm',
       summary:
@@ -461,28 +345,97 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
       ],
     },
   },
-  'wedding-hien-huy': {
-    zh: {
-      title: 'Thu Hiền & Đình Huy — 高定交互式数字婚礼请柬、双端 CMS 与智能回执系统',
+  'huytran-biensodaugia': {
+    vi: {
+      title: 'Huy Trần — Showroom 3D & Nền Tảng Biển Số Đấu Giá TP.HCM',
       summary:
-        '专为婚礼打造的全栈数字请柬与双端管理平台。融合 3D 浮雕银杏花瓣信封与欧根纱丝带拆解动效、285 首副歌卡点（6.00s）音轨流式播放、女方/男方双路线与三语（越/英/中）自适应、Netlify Edge 动态社交分享预览（Zalo/Messenger），以及基于 Neon PostgreSQL 与 Make.com 的二维码请柬验证与自动回执（RSVP）中枢。',
-      role: '全栈开发工程师',
-      category: '商业定制平台与管理中枢',
+        'Nền tảng showroom 3D và tra cứu kho biển số đấu giá ô tô – xe máy TP.HCM (đầu 51 & đầu 50) vận hành trên Cloudflare Workers, Durable Objects WebSocket và PostgreSQL (Neon). Gắn biển số trực tiếp trên 9 siêu xe 3D & 5 xe máy xoay 360°, lọc 5 số cuối – phong thủy, chat & gọi thoại trực tuyến kèm Trợ lý 24/7, cổng Đối tác ký gửi và Admin CMS mã hóa ECDH + AES-GCM.',
+      role: 'Lập trình viên Full-Stack',
+      category: 'Showroom 3D & Nền tảng Tra cứu Thực tế',
+      timeline: '12/2026 – Hiện tại',
       features: [
         {
-          title: '3D 浮雕火漆信封、欧根纱解系动效与 285 首卡点音轨',
-          description: '逼真还原丝带解开与浮雕玫瑰卡片展开体验，支持 Byte-Range 流式加载并在 6.00s 精准同步音乐高潮。',
+          title: 'Showroom 3D Xoay 360° Với 9 Siêu Xe & 5 Xe Máy (Three.js + HDR)',
+          description: 'Gắn trực tiếp biển số lên Porsche, Maybach, Audi, BMW, Ferrari, Rolls-Royce, McLaren, Maserati, Bugatti và 5 mẫu xe máy.',
         },
         {
-          title: '女方/男方双端定制、三语切换与 Edge 动态 OG 预览',
-          description: '自动区分归宁宴（17.01.2027）与 White Palace 婚宴（24.01.2027），通过 Edge Function 生成专属宾客社交卡片。',
+          title: 'Kho Biển Số TP.HCM, Lọc Phong Thủy & Chat Tư Vấn Realtime 24/7',
+          description: 'Tra cứu 5 số cuối, lọc Ngũ quý/Tứ quý/Thần tài/Lộc phát/Số tiến, lưu Yêu thích, nhắn tin & gọi thoại trực tiếp qua Durable Objects.',
         },
         {
-          title: '双端 CMS 实时预览门户、二维码请柬与 Make.com 自动回执',
-          description: '集成 Bcrypt 鉴权、实时滚动同步预览、Neon 数据库宾客核验以及 Make.com 自动回执同步与 15 分钟定时补偿。',
+          title: 'Cloudflare Workers Edge, Mã Hóa ECDH/AES-GCM & Quản Trị CMS',
+          description: 'Vận hành trên Cloudflare Workers + Neon PostgreSQL + Cloudinary + Resend, bảo mật ECDH/AES-GCM, cổng Đối tác ký gửi và xuất Excel.',
         },
       ],
     },
+    en: {
+      title: 'Huy Tran — 3D Luxury Showroom & HCMC Auction License Plate Platform',
+      summary:
+        'An actively developed 3D showroom and curated auction license plate discovery platform for Ho Chi Minh City (51 car & 50 bike prefixes) powered by Cloudflare Workers, Durable Objects WebSockets, and Neon PostgreSQL. Features 360° plate rendering across 9 luxury 3D cars & 5 bikes, pattern filtering, login-free live chat & web voice calling, partner consignment desk, and ECDH + AES-GCM encrypted Admin CMS.',
+      role: 'Full-Stack Developer',
+      category: '3D Showroom & Real-World Platform',
+      timeline: '12/2026 – Present',
+      features: [
+        {
+          title: '360° 3D Showroom With 9 Supercars & 5 Motorcycles (Three.js + HDR)',
+          description: 'Mounts plates live onto Porsche, Maybach, Audi, BMW, Ferrari, Rolls-Royce, McLaren, Maserati, Bugatti, and 5 bikes.',
+        },
+        {
+          title: 'Smart HCMC Plate Search, Favorites & 24/7 Realtime Consultation',
+          description: 'Filters by last 5 digits, lucky patterns, and budget with login-free chat, web calling, and Durable Objects WebSocket updates.',
+        },
+        {
+          title: 'Cloudflare Workers Edge, ECDH/AES-GCM Security & Partner CMS',
+          description: 'Runs on Cloudflare Workers + Neon PostgreSQL + Cloudinary + Resend with ECDH/AES-GCM encryption, partner desk, and Excel export.',
+        },
+      ],
+    },
+  },
+  'weddingday-luke-khoi': {
+    vi: {
+      title: 'Wedding Day (Luke & Khôi) — Nền Tảng Website Thiệp Cưới Song Ngữ & Hệ Quản Trị CMS Đa Trang',
+      summary:
+        'Nền tảng website thiệp cưới song ngữ (Việt / Anh) tại Marina Bay Resort & Spa với tranh màu nước Ireland × Việt Nam, hiệu ứng vẽ nét calligraphy mở màn và cuộn zoom thiệp điện ảnh. Tích hợp đầy đủ 7 trang khách mời (Đếm ngược, Google Calendar, Dress Code, Chuyện Tình, Ảnh cưới & Film, Di Chuyển & Đặt phòng Google Maps, Hỏi Đáp, Xác nhận RSVP theo token) cùng hệ quản trị Admin CMS 16 mô-đun tùy biến giao diện trực tiếp.',
+      role: 'Lập trình viên Full-Stack',
+      category: 'Nền tảng Thiệp cưới & CMS Thực tế',
+      features: [
+        {
+          title: 'Tranh Màu Nước Tương Tác, Scroll-Zoom & Song Ngữ Việt – Anh',
+          description: 'Hiệu ứng vẽ nét calligraphy SVG mở màn, cuộn thu phóng khung thiệp điện ảnh, nhạc nền và chuyển đổi song ngữ VI/EN.',
+        },
+        {
+          title: 'Hệ Sinh Thái 7 Trang Khách Mời & RSVP Cá Nhân Hóa Theo Token',
+          description: 'Tích hợp Google Calendar, Dress Code, Google Maps đặt phòng khách sạn và RSVP ghi nhận xe đưa đón, lưu trú, dị ứng thực phẩm.',
+        },
+        {
+          title: 'Hệ Quản Trị Admin CMS 16 Mô-Đun & Live Theme Studio',
+          description: 'Chỉnh sửa Rich Text (Tiptap), tùy biến màu sắc – phông chữ – bố cục trực tiếp, quản lý thiệp cá nhân hóa, Cloudinary và sao lưu.',
+        },
+      ],
+    },
+    en: {
+      title: 'Wedding Day (Luke & Khoi) — Bilingual Destination Wedding Website & Multi-Page CMS Platform',
+      summary:
+        'A production bilingual (VI/EN) destination wedding platform for Marina Bay Resort & Spa featuring bespoke Ireland × Vietnam watercolor art, SVG calligraphy reveal, and cinematic scroll-zoom framing. Includes 7 dedicated guest pages (Countdown, Google Calendar, Dress Code swatches, Love Story, Gallery & Wedding Film, Travel Maps & hotel requests, Q&A, and token-personalized RSVP) backed by a 16-module Admin CMS with Live Theme Studio.',
+      role: 'Full-Stack Developer',
+      category: 'Destination Wedding & CMS Platform',
+      features: [
+        {
+          title: 'Interactive Watercolor Art, Scroll-Zoom Card & Full VI/EN Bilingual UX',
+          description: 'SVG calligraphy reveal, scroll-zoom framed invitation flanked by coastal photos, ambient music player, and instant language switching.',
+        },
+        {
+          title: '7-Page Guest Portal & Token-Personalized RSVP Workflow',
+          description: 'Countdown, Google Calendar sync, Dress Code swatches, embedded Travel Maps & hotel booking requests, and detailed RSVP tracking.',
+        },
+        {
+          title: '16-Module Admin CMS, Live Theme Studio & Backup Pipeline',
+          description: 'Tiptap rich-text editor, live color/font/layout presets (Editorial/Masonry/Alternating), guest token management, Cloudinary, and backups.',
+        },
+      ],
+    },
+  },
+  'wedding-hien-huy': {
     vi: {
       title: 'Thiệp Cưới Số Thu Hiền & Đình Huy — Nền Tảng Thiệp Mời Tương Tác Đa Ngôn Ngữ & Quản Trị CMS',
       summary:
@@ -530,19 +483,8 @@ export const PROJECT_TRANSLATIONS: Record<string, Partial<Record<Language, Proje
 
 export function getLocalizedRole(role: string | undefined, lang: Language): string {
   if (!role) {
-    if (lang === 'zh') return '全栈开发工程师';
     if (lang === 'vi') return 'Lập trình viên Full-Stack';
     return 'Full-Stack Developer';
-  }
-
-  if (lang === 'zh') {
-    if (/full-stack/i.test(role) && /ui\/ux/i.test(role)) return '全栈开发工程师 & UI/UX 架构师';
-    if (/lead/i.test(role) && /full-stack/i.test(role)) return '全栈主程开发工程师';
-    if (/full-stack/i.test(role)) return '全栈开发工程师';
-    if (/frontend/i.test(role)) return '前端开发工程师';
-    if (/backend/i.test(role)) return '后端开发工程师';
-    if (/student/i.test(role)) return '计算机专业大三学生 / 全栈开发';
-    return '全栈开发工程师';
   }
 
   if (lang === 'vi') {
@@ -560,35 +502,11 @@ export function getLocalizedRole(role: string | undefined, lang: Language): stri
 export function getLocalizedStatus(status: string | undefined, lang: Language): string {
   const isOngoing = status === 'Ongoing';
   if (lang === 'vi') return isOngoing ? 'Đang phát triển' : 'Hoàn thành';
-  if (lang === 'zh') return isOngoing ? '进行中' : '已完成';
   return isOngoing ? 'Ongoing' : 'Completed';
 }
 
 export function getLocalizedTimeline(timeline: string | undefined, lang: Language): string {
   if (!timeline) return '';
-
-  if (lang === 'zh') {
-    let result = timeline;
-    result = result
-      .replace(/January/gi, '1月')
-      .replace(/February/gi, '2月')
-      .replace(/March/gi, '3月')
-      .replace(/April/gi, '4月')
-      .replace(/May/gi, '5月')
-      .replace(/June/gi, '6月')
-      .replace(/July/gi, '7月')
-      .replace(/August/gi, '8月')
-      .replace(/September/gi, '9月')
-      .replace(/October/gi, '10月')
-      .replace(/November/gi, '11月')
-      .replace(/December/gi, '12月')
-      .replace(/Tháng\s*10/gi, '10月')
-      .replace(/Tháng\s*11/gi, '11月')
-      .replace(/Tháng\s*12/gi, '12月')
-      .replace(/Tháng\s*(\d+)/gi, '$1月')
-      .replace(/Present|Hiện tại/gi, '至今');
-    return result;
-  }
 
   if (lang === 'vi') {
     let result = timeline;
@@ -617,7 +535,7 @@ function projectTranslation(project: ProjectListItem, lang: Language): ProjectLo
   if (lang !== 'vi') return project.translations[lang];
 }
 
-export function getEditableProjectTranslation(project: Project, lang: 'en' | 'zh'): ProjectLocalization {
+export function getEditableProjectTranslation(project: Project, lang: 'en'): ProjectLocalization {
   return projectTranslation(project, lang) ?? {};
 }
 
@@ -628,21 +546,38 @@ export function getLocalizedProject(project: ProjectListItem, lang: Language): {
   category: string;
   status: string;
   timeline: string;
-  features: Array<ProjectFeature | LocalizedFeatureItem>;
+  features: ProjectFeature[];
 } {
   const loc = projectTranslation(project, lang);
-  const role = project.translations
-    ? project.role
-    : getLocalizedRole(project.role, lang);
+  const role = project.translations ? project.role : getLocalizedRole(project.role, lang);
+  const timeline = project.translations ? project.timeline : getLocalizedTimeline(project.timeline, lang);
+  const source = project.features ?? [];
+  const translated = loc?.features ?? [];
+  const rows = source.length ? source : translated;
+  const features = rows.map((item, index) => {
+    const match = item.id && translated.some(row => row.id)
+      ? translated.find(row => row.id === item.id) : translated[index];
+    return {
+      id: item.id || project.slug + '-feature-' + index,
+      title: match?.title || item.title,
+      description: match?.description || item.description,
+      category: match?.category || item.category,
+      screenshotUrl: item.screenshotUrl || match?.screenshotUrl,
+      screenshotAlt: match?.screenshotAlt || item.screenshotAlt,
+      screenshotCaption: match?.screenshotCaption || item.screenshotCaption,
+    };
+  });
 
   return {
     title: loc?.title || project.title,
     summary: loc?.summary || project.summary,
     role: loc?.role || role,
     category: loc?.category || project.category,
-    status: getLocalizedStatus(project.status, lang),
-    timeline: loc?.timeline || getLocalizedTimeline(project.timeline, lang) || String(project.year),
-    features: loc?.features || project.features || [],
+    status: project.comingSoon
+      ? (lang === 'vi' ? 'Sắp ra mắt' : 'Coming Soon')
+      : getLocalizedStatus(project.status, lang),
+    timeline: loc?.timeline || timeline || String(project.year),
+    features,
   };
 }
 
@@ -660,25 +595,25 @@ export function getLocalizedProjectNarrative(project: Project, lang: Language): 
 
     return {
       ...chapter,
-      title: translatedChapter.title ?? chapter.title,
-      content: translatedChapter.content ?? chapter.content,
-      technicalNotes: translatedChapter.technicalNotes ?? chapter.technicalNotes,
+      title: translatedChapter.title || chapter.title,
+      content: translatedChapter.content || chapter.content,
+      technicalNotes: translatedChapter.technicalNotes || chapter.technicalNotes,
       screenshots: chapter.screenshots?.map((screenshot, index) => {
         const translatedScreenshot = translatedChapter.screenshots?.[index];
         return {
           ...screenshot,
-          caption: translatedScreenshot?.caption ?? screenshot.caption,
-          alt: translatedScreenshot?.alt ?? screenshot.alt,
-          description: translatedScreenshot?.description ?? screenshot.description,
+          caption: translatedScreenshot?.caption || screenshot.caption,
+          alt: translatedScreenshot?.alt || screenshot.alt,
+          description: translatedScreenshot?.description || screenshot.description,
         };
       }),
     };
   });
 
   return {
-    problem: translation?.problem ?? project.problem,
-    approach: translation?.approach ?? project.approach,
-    outcome: translation?.outcome ?? project.outcome,
+    problem: translation?.problem || project.problem,
+    approach: translation?.approach || project.approach,
+    outcome: translation?.outcome || project.outcome,
     chapters,
   };
 }

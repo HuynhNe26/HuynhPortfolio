@@ -32,7 +32,7 @@ export function HeroHeadline({ name }: { name: string }) {
           <span>{t('hero.viewWork')}</span>
           <span aria-hidden="true">↓</span>
         </Link>
-        <Link className="button button-pro-secondary" href="/contact">
+        <Link className="button button-pro-secondary" href="/#contact">
           <span>{t('hero.getInTouch')}</span>
           <span aria-hidden="true">↗</span>
         </Link>

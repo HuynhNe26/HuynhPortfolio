@@ -1,6 +1,6 @@
 import type { Language } from '@/context/language-context';
-import type { Project, ProjectFeature, ScreenshotItem } from '@/lib/types';
-import { getLocalizedProject, isPublicLiveUrl } from '@/lib/project-translations';
+import type { Project, ScreenshotItem } from '@/lib/types';
+import { getLocalizedProject, getLocalizedProjectNarrative, isPublicLiveUrl } from '@/lib/project-translations';
 
 const copy = {
   vi: {
@@ -109,59 +109,6 @@ const copy = {
     nextImage: 'Next image',
     imageCounter: 'Screen',
   },
-  zh: {
-    back: '返回全部项目',
-    realWorldBadge: '商业实战项目',
-    completed: '已完成交付',
-    ongoing: '持续迭代中',
-    live: '访问线上真实网站',
-    source: '查看 GitHub 源码',
-    report: '查看项目文档',
-    exploreFeatures: '浏览核心功能',
-    role: '担任角色',
-    team: '团队规模',
-    solo: '独立全栈开发 (100%)',
-    members: '位成员',
-    timeline: '开发周期',
-    field: '产品领域',
-    previewLabel: '真实产品界面预览',
-    openLiveSite: '打开线上网站',
-    enlarge: '点击放大查看',
-    storyEyebrow: '30 秒读懂项目价值',
-    storyTitle: '这款产品解决了什么实际问题？',
-    storySubtitle: '从真实业务痛点、产品解决方案到最终落地成效，直观了解项目的核心价值。',
-    problemLabel: '真实业务痛点',
-    problemSub: '系统上线前面临的困扰',
-    approachLabel: '产品解决方案',
-    approachSub: '界面设计与系统实现思路',
-    outcomeLabel: '落地成效与价值',
-    outcomeSub: '为客户与用户带来的实际提升',
-    featuresEyebrow: '核心功能演示',
-    featuresTitle: '已落地的关键功能模块',
-    featuresSubtitle: '点击左侧任意功能模块，即可查看对应的真实界面截图与使用说明。',
-    featureScreenTag: '功能界面',
-    prevFeature: '上一项',
-    nextFeature: '下一项',
-    galleryEyebrow: '完整界面图集',
-    galleryTitle: '更多产品细节与界面截图',
-    gallerySubtitle: '点击任意截图即可全屏高清放大预览每一个界面细节。',
-    showAllScreens: '展开查看全部截图',
-    showLessScreens: '收起部分截图',
-    stackEyebrow: '核心技术栈',
-    stackTitle: '支撑产品稳定运行的技术体系',
-    stackSubtitle: '选用成熟现代的前后端与云端技术，保障流畅体验、数据安全与长期易维护性。',
-    ctaEyebrow: '需要定制类似的网站或系统？',
-    ctaTitle: '欢迎随时沟通您的产品构想或业务需求。',
-    ctaDesc: '提供从前端交互设计、管理后台（CMS）到自动化工作流的一站式全栈开发服务。',
-    ctaPrimary: '立即联系沟通',
-    ctaSecondary: '查看其他项目',
-    previousProject: '上一个项目',
-    nextProject: '下一个项目',
-    close: '关闭大图预览',
-    previousImage: '上一张',
-    nextImage: '下一张',
-    imageCounter: '界面',
-  },
 };
 
 export const getShowcaseCopy = (lang: Language) => copy[lang];
@@ -195,33 +142,11 @@ const legacyCaseStudyCopy = {
     previous: 'Previous project', next: 'Next project', all: 'View all projects',
     contactEyebrow: 'LET’S BUILD WHAT COMES NEXT', contactTitle: 'Have an idea you want to bring to life?', contact: 'Let’s talk',
   },
-  zh: {
-    back: '所有项目', caseStudy: '产品设计与开发', completed: '已完成', ongoing: '开发中',
-    live: '访问网站', source: '源代码', report: '项目报告', explore: '探索项目',
-    role: '我的职责', team: '团队', solo: '独立开发', members: '位成员', timeline: '开发周期', field: '领域',
-    overview: '项目概览', experience: '产品体验', stack: '技术栈', outcome: '项目成果', gallery: '界面图集',
-    context: '从实际需求到完整产品。', challenge: '面临的挑战', solution: '解决方案',
-    experienceTitle: '深入了解产品体验。', experienceIntro: '选择一个功能，查看其界面、用户流程和实现方式。',
-    implementation: '技术亮点', preview: '产品界面', enlarge: '放大图片',
-    stackTitle: '体验背后的技术。', stackIntro: '用于构建界面、处理业务逻辑和部署产品的技术工具。',
-    resultTitle: '项目带来的价值。', galleryTitle: '了解更多产品细节。', galleryIntro: '查看产品的其他界面与设计细节。',
-    close: '关闭图片', previousImage: '上一张', nextImage: '下一张', image: '图片', of: '/',
-    previous: '上一个项目', next: '下一个项目', all: '查看所有项目',
-    contactEyebrow: '一起打造下一个产品', contactTitle: '有想要实现的创意吗？', contact: '联系我',
-  },
 };
 
 export const getCaseStudyCopy = (lang: Language) => legacyCaseStudyCopy[lang];
 
-export function getCaseStudyReportUrl(value?: string): string | null {
-  if (!value || value.includes('/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/')) return null;
-  try {
-    const url = new URL(value);
-    return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
+export { getCaseStudyReportUrl } from '@/lib/project-translations';
 
 type NarrativeBundle = {
   tagline: string;
@@ -250,15 +175,6 @@ export const CLIENT_FRIENDLY_NARRATIVES: Record<string, Record<Language, Narrati
       outcome:
         'Guests enjoy an effortless, memorable mobile invitation experience right inside chat apps, while both families generate personalized QR links in seconds and track attendance automatically in real time.',
     },
-    zh: {
-      tagline: '支持宾客专属署名、285 首副歌卡点配乐与双端自动回执统计的高定三语数字婚礼请柬。',
-      problem:
-        '女方与男方家庭希望拥有一份高雅的数字婚礼请柬，能够以越、英、中三语为每位宾客生成专属称呼链接，在 Zalo 与 Messenger 分享时完美展示预览，并准确统计赴宴人数。',
-      approach:
-        '打造 3D 浮雕火漆信封与欧根纱丝带拆解动效并精准同步 285 首婚礼音乐高潮；区分归宁宴与婚宴双端日程，结合动态社交预览卡片、二维码请柬生成后台与自动回执（RSVP）同步机制。',
-      outcome:
-        '宾客在手机聊天软件内即可流畅开启沉浸式请柬，双方家庭可一键生成专属邀请链接并实时掌握宾客出席情况，彻底省去人工统计繁琐。',
-    },
   },
   'fashion-nail-morley': {
     vi: {
@@ -278,15 +194,6 @@ export const CLIENT_FRIENDLY_NARRATIVES: Record<string, Record<Language, Narrati
         'Built a polished storefront showcasing 29 nail & spa treatments with transparent AUD pricing, a 6-step appointment wizard locked to Perth time (AWST), a 24/7 AI consultation assistant, and a real-time admin dashboard for staff and promotions.',
       outcome:
         'Clients book appointments in under a minute with instant email confirmation, cutting manual reception workload by 70% and eliminating double-booked time slots.',
-    },
-    zh: {
-      tagline: '专为澳洲珀斯高端美甲沙龙打造的透明价目展示、24/7 在线预约向导与实时店务管理平台。',
-      problem:
-        '位于西澳 Morley Galleria 商场的美甲沙龙在高峰时段经常面临电话询价占线、私信预约遗漏以及人工排期冲突等运营痛点。',
-      approach:
-        '构建直观展示 29 项美甲与水疗护理澳元价格的品牌官网，集成严格遵循珀斯时区的 6 步预约向导、24/7 AI 客服顾问以及实时同步预约与优惠券的店务后台。',
-      outcome:
-        '顾客不到 1 分钟即可自主完成预约并收到确认邮件，大幅减轻门店 70% 的人工接待压力，实现零排期冲突的高效运营。',
     },
   },
   'examplatform-ai': {
@@ -308,15 +215,6 @@ export const CLIENT_FRIENDLY_NARRATIVES: Record<string, Record<Language, Narrati
       outcome:
         'Students build genuine problem-solving confidence, teachers streamline exam administration, and parents stay effortlessly informed about daily study milestones.',
     },
-    zh: {
-      tagline: '融合启发式 AI 逐步辅导、在线监考防作弊与家长进度门户的智能在线考试学习平台。',
-      problem:
-        '学生居家刷题往往只看到分数而不理解解题思路，家长与老师也难以直观掌握孩子的真实学习进度与考试专注度。',
-      approach:
-        '打造覆盖多学段的自适应在线考评平台，配备引导思考而不直接给答案的启发式 AI 导师、摄像头专注度检测以及每日自动推送学习报告的家长门户。',
-      outcome:
-        '帮助学生真正掌握解题方法、稳步提升成绩，同时让学校组考更透明高效，家长随时清晰了解学习进展。',
-    },
   },
   'vk-digital-hub': {
     vi: {
@@ -336,15 +234,6 @@ export const CLIENT_FRIENDLY_NARRATIVES: Record<string, Record<Language, Narrati
         'Designed a conversion-focused React website with structured service comparisons and connected consultation forms directly to Make.com automation workflows for instant team alerts and client confirmation emails.',
       outcome:
         'Delivers a trustworthy brand impression, acknowledges every prospect inquiry within seconds 24/7, and routes leads straight to the sales team with zero manual data entry.',
-    },
-    zh: {
-      tagline: '清晰展示数字营销服务方案并实现 24/7 潜在客户咨询自动分发与邮件跟进的品牌官网。',
-      problem:
-        '数字营销机构需要一个直观专业的网站来展示服务套餐，并确保非工作时段的客户咨询也能得到及时响应与记录。',
-      approach:
-        '设计结构清晰、高转化率的 React 营销页面，将咨询表单与 Make.com 自动化工作流无缝对接，实现团队即时通知与客户确认邮件自动发送。',
-      outcome:
-        '树立专业可靠的机构形象，实现全天候秒级响应客户咨询，并彻底省去人工录入与整理线索的时间。',
     },
   },
   'ticket-concert-agentic-rag': {
@@ -366,15 +255,6 @@ export const CLIENT_FRIENDLY_NARRATIVES: Record<string, Record<Language, Narrati
       outcome:
         'Delivers a smooth ticket-buying journey from discovery to venue entry, prevents concurrent seat conflicts, and gives organizers real-time sales visibility.',
     },
-    zh: {
-      tagline: '集可视化舞台选座、实时余票同步、AI 购票助手、电子支付与现场二维码验票于一体的演出票务平台。',
-      problem:
-        '大型演出开票期间，观众往往难以快速对比看台票档、容易遇到选座冲突，客服团队也面临大量重复咨询压力。',
-      approach:
-        '构建全流程票务系统：为主办方提供可视化舞台分区绘制工具，支持观众端实时余票同步选座、MoMo/VNPay 支付、基于实时数据的 AI 客服答疑以及现场扫码验票。',
-      outcome:
-        '让观众从选座购票到扫码入场全程顺畅无阻，彻底避免重复锁座，并助力主办方实时掌握票房动态。',
-    },
   },
   'colorbox-event-lighting': {
     vi: {
@@ -394,15 +274,6 @@ export const CLIENT_FRIENDLY_NARRATIVES: Record<string, Record<Language, Narrati
         'Created an immersive stage-inspired web platform featuring realistic light-beam motion, interactive festival case dossiers with equipment specs, and instant survey booking connected to a live admin notification console.',
       outcome:
         'Showcases stadium-scale lighting craftsmanship vividly in the browser and streamlines technical inquiry intake by 85%.',
-    },
-    zh: {
-      tagline: '生动还原大型舞台灯光视觉效果并集成音乐节案例档案与实时勘景预约的演艺制作平台。',
-      problem:
-        '活动导演与企业客户仅凭静态文档难以直观评估舞台灯光效果，传统的邮件往返也拖慢了现场勘景与报价沟通效率。',
-      approach:
-        '打造极具舞台沉浸感的交互式网站，呈现动态体积光束视觉、万人级音乐节灯光配置档案，并打通实时提醒后台的在线勘景预约流程。',
-      outcome:
-        '在浏览器中直观展现大型演出的灯光制作实力，大幅缩短技术对接时间并实现预约需求即时响应。',
     },
   },
   'rent-house-smart-management': {
@@ -424,185 +295,65 @@ export const CLIENT_FRIENDLY_NARRATIVES: Record<string, Record<Language, Narrati
       outcome:
         'Eliminates manual billing mistakes, gives tenants full transparency with attached meter photos, and centralizes multi-room operations across desktop and mobile.',
     },
-    zh: {
-      tagline: '集 AI 拍照自动识别水电表、自动账单推送、电子合同签署与租客查询门户于一体的智能公寓管理系统。',
-      problem:
-        '房东手工抄录水电表不仅耗时且极易算错月末账单，租客也缺乏透明渠道核对水电表照片、历史账单与租赁合同。',
-      approach:
-        '构建闭环租务管理平台：支持拍照自动识别水电表读数并由房东核对确认，自动计算房租水电并通过短信/邮件发送，同时支持触屏电子签约与租客自助查询门户。',
-      outcome:
-        '每月节省大量人工核算时间，凭真实表计照片实现账单完全透明，让多房间租赁管理在电脑与手机端同样轻松高效。',
-    },
   },
   'nh-huynh-portfolio': {
     vi: {
-      tagline: 'Website hồ sơ năng lực cá nhân đa ngôn ngữ (Việt – Anh – Trung) kèm hệ quản trị CMS chủ động cập nhật dự án.',
+      tagline: 'Website hồ sơ năng lực cá nhân song ngữ (Việt – Anh) kèm hệ quản trị CMS chủ động cập nhật dự án.',
       problem:
         'Một bản CV tĩnh khó truyền tải hết giao diện thực tế, cách vận hành và giá trị của các sản phẩm phần mềm đã xây dựng cho khách hàng cũng như nhà tuyển dụng quốc tế.',
       approach:
-        'Thiết kế hệ thống Portfolio trực quan hỗ trợ 3 ngôn ngữ Việt – Anh – Trung, chuyển đổi giao diện Sáng/Tối mượt mà, trang giới thiệu chi tiết từng sản phẩm dễ hiểu đi kèm cổng quản trị CMS để cập nhật nội dung mọi lúc.',
+        'Thiết kế hệ thống Portfolio trực quan hỗ trợ tiếng Việt và tiếng Anh, chuyển đổi giao diện Sáng/Tối mượt mà, trang giới thiệu chi tiết từng sản phẩm dễ hiểu đi kèm cổng quản trị CMS để cập nhật nội dung mọi lúc.',
       outcome:
         'Giúp khách hàng và nhà tuyển dụng nắm bắt rõ năng lực làm sản phẩm thực tế chỉ trong vài phút xem trang, đồng thời dễ dàng liên hệ hợp tác hoặc tải hồ sơ trực tiếp.',
     },
     en: {
-      tagline: 'Multilingual developer portfolio (VI / EN / ZH) with client-friendly product showcases, smooth theming, and a built-in CMS.',
+      tagline: 'Bilingual developer portfolio (VI / EN) with client-friendly product showcases, smooth theming, and a built-in CMS.',
       problem:
         'A static resume cannot fully convey the real interfaces, user workflows, and practical business value behind delivered software projects for international clients and recruiters.',
       approach:
-        'Engineered a fast Next.js portfolio supporting Vietnamese, English, and Chinese, smooth Light/Dark themes, visual product showcases, and a custom Admin CMS for effortless multilingual updates.',
+        'Engineered a fast Next.js portfolio supporting Vietnamese and English, smooth Light/Dark themes, visual product showcases, and a custom Admin CMS for effortless multilingual updates.',
       outcome:
         'Gives clients and hiring teams an immediate, crystal-clear view of real-world engineering capabilities and makes reaching out effortless.',
-    },
-    zh: {
-      tagline: '支持越、英、中三语切换与亮暗主题过渡的个人作品集网站及内置多语言内容管理系统（CMS）。',
-      problem:
-        '静态简历难以向客户与招聘方直观呈现真实软件产品的交互界面、业务流程与实际落地价值。',
-      approach:
-        '打造基于 Next.js 的高性能多语言作品集平台，融合清晰直观的产品案例展示、流畅亮暗模式切换以及可随时维护三语内容的管理后台。',
-      outcome:
-        '帮助合作伙伴与招聘团队在数分钟内直观了解真实项目交付能力，并提供便捷高效的沟通渠道。',
     },
   },
 };
 
-export interface ShowcaseFeatureItem {
-  id: string;
-  title: string;
-  description: string;
-  category?: string;
-  screenshotUrl: string;
-  screenshotAlt: string;
-}
-
 export function getCaseStudyPresentation(project: Project, lang: Language) {
   const loc = getLocalizedProject(project, lang);
-  const customTagline = lang === 'vi' ? undefined : project.translations?.[lang]?.tagline;
-  const fallbackNarrative = CLIENT_FRIENDLY_NARRATIVES[project.slug]?.[lang];
-
-  return {
-    name: loc.title,
-    subtitle: customTagline || fallbackNarrative?.tagline || '',
-    description: loc.summary,
-  };
+  const savedTagline = lang === 'en'
+    ? (project.translations?.en?.tagline || project.tagline)
+    : project.tagline;
+  const subtitle = (project.translations || project.tagline !== undefined)
+    ? savedTagline
+    : CLIENT_FRIENDLY_NARRATIVES[project.slug]?.[lang]?.tagline;
+  return { name: loc.title, subtitle: subtitle || '', description: loc.summary };
 }
 
-export function getCaseStudyNarrative(project: Project, lang: Language): {
-  tagline: string;
-  problem: string;
-  approach: string;
-  outcome: string;
-  chapters: NonNullable<Project['chapters']>;
-} {
-  const savedLang = lang === 'vi' ? undefined : project.translations?.[lang];
-  const fallback = CLIENT_FRIENDLY_NARRATIVES[project.slug]?.[lang];
-  const isDbCustomProject = Boolean(project._id && !project._id.startsWith('default-'));
-  const baseChapters = project.chapters ?? [];
-
-  if (lang === 'vi') {
-    return {
-      tagline: fallback?.tagline || '',
-      problem: isDbCustomProject && project.problem ? project.problem : fallback?.problem || project.problem || project.summary,
-      approach: isDbCustomProject && project.approach ? project.approach : fallback?.approach || project.approach || project.summary,
-      outcome: isDbCustomProject && project.outcome ? project.outcome : fallback?.outcome || project.outcome || project.summary,
-      chapters: baseChapters,
-    };
-  }
-
+export function getCaseStudyNarrative(project: Project, lang: Language) {
+  const narrative = getLocalizedProjectNarrative(project, lang);
+  // The built-in examples predate the editor. Never replace saved content with their copy.
+  const fallback = !project.translations && (lang === 'en' || project._id.startsWith('default-'))
+    ? CLIENT_FRIENDLY_NARRATIVES[project.slug]?.[lang]
+    : undefined;
   return {
-    tagline: savedLang?.tagline || fallback?.tagline || '',
-    problem: savedLang?.problem || fallback?.problem || project.problem || project.summary,
-    approach: savedLang?.approach || fallback?.approach || project.approach || project.summary,
-    outcome: savedLang?.outcome || fallback?.outcome || project.outcome || project.summary,
-    chapters: baseChapters,
+    ...narrative,
+    problem: fallback?.problem || narrative.problem,
+    approach: fallback?.approach || narrative.approach,
+    outcome: fallback?.outcome || narrative.outcome,
   };
-}
-
-export function getShowcaseFeatures(project: Project, lang: Language): ShowcaseFeatureItem[] {
-  const loc = getLocalizedProject(project, lang);
-  const baseFeatures: ProjectFeature[] = project.features || [];
-  const chapterScreens = (project.chapters || [])
-    .map((ch) => ch.screenshots?.[0]?.url)
-    .filter((u): u is string => Boolean(u));
-  const galleryScreens = (project.gallery || [])
-    .map((g) => g.url)
-    .filter(Boolean);
-
-  const sourceList = loc.features && loc.features.length > 0 ? loc.features : baseFeatures;
-
-  if (sourceList.length > 0) {
-    return sourceList.map((item, idx) => {
-      const baseItem = baseFeatures[idx];
-      const itemWithOptionalScreen = item as Partial<ProjectFeature>;
-      const resolvedUrl =
-        itemWithOptionalScreen.screenshotUrl ||
-        baseItem?.screenshotUrl ||
-        chapterScreens[idx] ||
-        galleryScreens[idx] ||
-        project.coverUrl ||
-        '/og-image.png';
-
-      return {
-        id: itemWithOptionalScreen.id || baseItem?.id || `${project.slug}-feat-${idx + 1}`,
-        title: item.title,
-        description: item.description,
-        category: itemWithOptionalScreen.category || baseItem?.category,
-        screenshotUrl: resolvedUrl,
-        screenshotAlt: itemWithOptionalScreen.screenshotAlt || baseItem?.screenshotAlt || item.title,
-      };
-    });
-  }
-
-  // Fallback to chapters if a custom project only has chapters
-  if (project.chapters && project.chapters.length > 0) {
-    return project.chapters.map((ch, idx) => ({
-      id: ch.id || `${project.slug}-ch-${idx + 1}`,
-      title: ch.title,
-      description: ch.content,
-      screenshotUrl: ch.screenshots?.[0]?.url || galleryScreens[idx] || project.coverUrl || '/og-image.png',
-      screenshotAlt: ch.screenshots?.[0]?.alt || ch.title,
-    }));
-  }
-
-  return [];
 }
 
 export function getShowcaseGallery(project: Project, lang: Language): ScreenshotItem[] {
-  const savedGallery = lang === 'vi' ? undefined : project.translations?.[lang]?.gallery;
-  const baseGallery = project.gallery || [];
-
-  if (savedGallery && savedGallery.length > 0) {
-    return savedGallery
-      .filter((g) => Boolean(g.url))
-      .map((g, idx) => ({
-        url: g.url,
-        caption: g.caption || baseGallery[idx]?.caption || project.title,
-        description: g.description || baseGallery[idx]?.description,
-        alt: g.alt || baseGallery[idx]?.alt || g.caption || project.title,
-      }));
-  }
-
-  if (baseGallery.length > 0) {
-    return baseGallery.filter((g) => Boolean(g.url));
-  }
-
-  // Collect unique screenshots from features & coverUrl if gallery is empty
-  const seen = new Set<string>();
-  const collected: ScreenshotItem[] = [];
-  const pushUnique = (url?: string, caption?: string) => {
-    if (!url || seen.has(url)) return;
-    seen.add(url);
-    collected.push({
-      url,
-      caption: caption || project.title,
-      alt: caption || project.title,
-    });
-  };
-
-  pushUnique(project.coverUrl, project.title);
-  for (const f of project.features || []) {
-    pushUnique(f.screenshotUrl, f.title);
-  }
-  return collected;
+  const translations = lang === 'en' ? project.translations?.en?.gallery : undefined;
+  return (project.gallery || []).map((item, index) => {
+    const translated = translations?.[index];
+    return {
+      url: item.url,
+      caption: translated?.caption || item.caption,
+      description: translated?.description || item.description,
+      alt: translated?.alt || translated?.caption || item.alt || item.caption,
+    };
+  }).filter(item => Boolean(item.url));
 }
 
 export { isPublicLiveUrl };

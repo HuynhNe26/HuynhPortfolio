@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { ProjectEditor } from '@/components/project-editor';
-import { api, requireAdmin } from '@/lib/api';
+import { api, requireAdmin, resolveProject } from '@/lib/api';
 import type { Project } from '@/lib/types';
 import { defaultProjects } from '@/lib/types';
 
@@ -17,7 +17,8 @@ export default async function EditProject({ params }: { params: Promise<{ id: st
     }
   } else {
     try {
-      project = await api<Project>(`/admin/projects/${id}`, true);
+      const fetched = await api<Project>(`/admin/projects/${id}`, true);
+      project = resolveProject(fetched);
     } catch {
       project = defaultProjects.find((p) => p._id === id);
       if (!project) {

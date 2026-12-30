@@ -122,7 +122,7 @@ export function AboutMePreview({ name, biography, email }: AboutMePreviewProps) 
           <div className="about-contact-snippet">
             <span className="contact-prompt">{t('aboutPreview.contactPrompt')}</span>
             <div className="contact-buttons-mini">
-              <Link href="/contact" className="button button-pro-secondary small">
+              <Link href="/#contact" className="button button-pro-secondary small">
                 {t('aboutPreview.sendMessage')} ↗
               </Link>
               <a href="tel:+84937569205" className="button button-pro-ghost small">

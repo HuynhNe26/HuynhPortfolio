@@ -116,27 +116,6 @@ export const weddingProject: ProjectInput = {
     },
   ],
   translations: {
-    zh: {
-      title: 'Thu Hiền & Đình Huy — 高定交互式数字婚礼请柬、双端 CMS 与智能回执系统',
-      summary:
-        '专为婚礼打造的全栈数字请柬与双端管理平台。融合 3D 浮雕银杏花瓣信封与欧根纱丝带拆解动效、285 首副歌卡点（6.00s）音轨流式播放、女方/男方双路线与三语（越/英/中）自适应、Netlify Edge 动态社交分享预览（Zalo/Messenger），以及基于 Neon PostgreSQL 与 Make.com 的二维码请柬验证与自动回执（RSVP）中枢。',
-      role: '全栈开发工程师',
-      category: '商业定制平台与管理中枢',
-      features: [
-        {
-          title: '3D 浮雕火漆信封、欧根纱解系动效与 285 首卡点音轨',
-          description: '逼真还原丝带解开与浮雕玫瑰卡片展开体验，支持 Byte-Range 流式加载并在 6.00s 精准同步音乐高潮。',
-        },
-        {
-          title: '女方/男方双端定制、三语切换与 Edge 动态 OG 预览',
-          description: '自动区分归宁宴（17.01.2027）与 White Palace 婚宴（24.01.2027），通过 Edge Function 生成专属宾客社交卡片。',
-        },
-        {
-          title: '双端 CMS 实时预览门户、二维码请柬与 Make.com 自动回执',
-          description: '集成 Bcrypt 鉴权、实时滚动同步预览、Neon 数据库宾客核验以及 Make.com 自动回执同步与 15 分钟定时补偿。',
-        },
-      ],
-    },
     en: {
       title: 'Thu Hien & Dinh Huy Digital Wedding — Couture Interactive Invitation, Dual-Side CMS & RSVP Platform',
       summary:

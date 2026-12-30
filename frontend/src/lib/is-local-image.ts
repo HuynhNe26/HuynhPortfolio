@@ -1,3 +1,3 @@
 export function isLocalImage(src: string): boolean {
-  return /^\/(?![/\\])/.test(src);
+  return /^\/(?![/\\]|api\/)/.test(src);
 }

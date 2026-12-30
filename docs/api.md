@@ -55,8 +55,8 @@ All requests to the backend are routed through the Next.js API proxy at `/api/*`
 - **Response**: `200 OK` `Project` object or `404 Not Found`.
 
 ### `POST /api/contact`
-- **Description**: Submits contact message, stores in MongoDB, and triggers Resend notification.
-- **Rate Limit**: 30 requests/1h globally, 3 requests/1h per email.
+- **Description**: Saves a new unread message in PostgreSQL when configured. If `RESEND_API_KEY` is set, the backend also sends a notification to the contact address in admin settings, falling back to `CONTACT_TO`. The visitor's email is used for replies.
+- **Rate Limit**: 60 requests per hour globally and 20 per hour per email with PostgreSQL.
 - **Request Body**:
   ```json
   {
@@ -65,7 +65,7 @@ All requests to the backend are routed through the Next.js API proxy at `/api/*`
     "message": "We would like to invite you for an interview..."
   }
   ```
-- **Response**: `201 Created` or `202 Accepted` (saved to database even if Resend is delayed).
+- **Response**: `201 Created` when saved or accepted by Resend. A saved message remains in the admin inbox if email fails. Returns `503` if neither channel is available.
 
 ---
 
@@ -85,6 +85,8 @@ All requests to the backend are routed through the Next.js API proxy at `/api/*`
 
 ### `GET /api/admin/messages` & `PATCH /api/admin/messages/:id` & `DELETE /api/admin/messages/:id`
 - **Description**: Review messages, mark read/unread/archived, or delete.
+- `GET /api/admin/messages?include=notifications` returns the latest 200 messages in `messages` plus the flags `hasEmailKey`, `testSender` and `gmailSender`. The default GET still returns an array.
+- Each message has a separate email notification status. `saved` means no email was attempted, `pending` means sending, `sent` means Resend accepted the request, and `failed` means the notification could not be confirmed.
 
 ### `POST /api/admin/media/upload`
 - **Description**: Upload media asset to Cloudinary or local storage.

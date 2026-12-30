@@ -3,6 +3,8 @@ import type {
   certificateItemSchema,
   chapterSchema,
   educationItemSchema,
+  popupItemSchema,
+  popupSettingsSchema,
   profileSchema,
   projectSchema,
   siteSettingsSchema,
@@ -13,6 +15,8 @@ export type ProfileInput = z.infer<typeof profileSchema>;
 export type ChapterInput = z.infer<typeof chapterSchema>;
 export type EducationInput = z.infer<typeof educationItemSchema>;
 export type CertificateInput = z.infer<typeof certificateItemSchema>;
+export type PopupItemInput = z.infer<typeof popupItemSchema>;
+export type PopupSettingsInput = z.infer<typeof popupSettingsSchema>;
 export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;
 
 export interface Project extends ProjectInput {
@@ -51,7 +55,7 @@ export interface Message {
   email: string;
   message: string;
   status: 'unread' | 'read' | 'archived';
-  delivery: 'pending' | 'sent' | 'failed';
+  delivery: 'saved' | 'pending' | 'sent' | 'failed';
   createdAt: Date;
 }
 

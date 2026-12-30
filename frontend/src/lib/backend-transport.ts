@@ -3,11 +3,38 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { BackendRequest, BackendResponse } from '../../../backend/src/server';
 
-let devEnvLoaded = false;
+type GlobalTransportState = {
+  devEnvLoaded: boolean;
+  localBackendDownUntil: number;
+  embeddedHandler?: (req: BackendRequest, res: BackendResponse) => Promise<void>;
+};
+
+const globalTransport = globalThis as typeof globalThis & { __hhTransportState?: GlobalTransportState };
+const transportState: GlobalTransportState = (globalTransport.__hhTransportState ??= {
+  devEnvLoaded: false,
+  localBackendDownUntil: 0,
+});
+
+// Reset stale dev caches whenever this module reloads via HMR
+if (process.env.NODE_ENV !== 'production') {
+  transportState.localBackendDownUntil = 0;
+  transportState.embeddedHandler = undefined;
+}
+
+function isConnectionRefusedError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { code?: string; cause?: { code?: string }; message?: string };
+  const code = e.code || e.cause?.code || '';
+  if (code === 'ECONNREFUSED' || code === 'ENOTFOUND' || code === 'EHOSTUNREACH') {
+    return true;
+  }
+  const msg = String(e.message || '').toLowerCase();
+  return msg.includes('econnrefused');
+}
 
 function ensureDevBackendEnv(): void {
-  if (devEnvLoaded || process.env.NODE_ENV === 'production') return;
-  devEnvLoaded = true;
+  if (transportState.devEnvLoaded || process.env.NODE_ENV === 'production') return;
+  transportState.devEnvLoaded = true;
 
   const candidates = [
     resolve(process.cwd(), '../backend/.env'),
@@ -44,7 +71,10 @@ function ensureDevBackendEnv(): void {
 
 async function embeddedRequest(path: string, init?: RequestInit): Promise<Response> {
   ensureDevBackendEnv();
-  const { handleRequest } = await import('../../../backend/src/server');
+  const handleRequest =
+    process.env.NODE_ENV === 'production'
+      ? (transportState.embeddedHandler ??= (await import('../../../backend/src/server')).handleRequest)
+      : (await import('../../../backend/src/server')).handleRequest;
   const request = new Request(`http://localhost${path}`, init);
   const incoming: BackendRequest = {
     method: request.method,
@@ -59,7 +89,7 @@ async function embeddedRequest(path: string, init?: RequestInit): Promise<Respon
   };
 
   let status = 200;
-  let body: string | undefined;
+  let body: BodyInit | undefined;
   let headersSent = false;
   const headers = new Headers();
   const outgoing: BackendResponse = {
@@ -67,7 +97,15 @@ async function embeddedRequest(path: string, init?: RequestInit): Promise<Respon
       return headersSent;
     },
     setHeader(name, value) {
-      headers.set(name, value);
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          headers.append(name, item);
+        }
+      } else if (name.toLowerCase() === 'set-cookie') {
+        headers.append(name, value);
+      } else {
+        headers.set(name, value);
+      }
     },
     writeHead(code, outputHeaders) {
       status = code;
@@ -77,7 +115,7 @@ async function embeddedRequest(path: string, init?: RequestInit): Promise<Respon
       headersSent = true;
     },
     end(content) {
-      body = content;
+      body = content instanceof Uint8Array ? new Uint8Array(content) : content;
     },
   };
 
@@ -190,17 +228,33 @@ export async function requestBackend(path: string, init?: RequestInit): Promise<
 
   // Only call an external backend URL when explicitly external and not self/Netlify/localhost-in-prod
   if (configuredUrl && !shouldBypassExternalBackend(configuredUrl, init, isProdOrNetlify)) {
-    try {
-      const upstream = await fetch(`${configuredUrl}${path}`, init);
-      const contentType = upstream.headers.get('content-type') || '';
-      // If upstream returned a non-JSON 404 (e.g. a dead host page), fall back to embedded backend
-      if (!(upstream.status === 404 && !contentType.includes('application/json'))) {
-        return upstream;
-      }
-    } catch (err) {
-      // Fall through to embedded handler when standalone backend isn't reachable
-      if (process.env.EXTERNAL_BACKEND_URL?.trim()) {
-        throw err;
+    const isLocalTarget = isLocalhostUrl(configuredUrl);
+    const hasExplicitExternal = Boolean(process.env.EXTERNAL_BACKEND_URL?.trim());
+    const skipDeadLocal = isLocalTarget && !hasExplicitExternal && Date.now() < transportState.localBackendDownUntil;
+
+    if (!skipDeadLocal) {
+      // Rewrite localhost -> 127.0.0.1 to avoid Windows IPv6 ::1 fallback stalls
+      const fetchBase = isLocalTarget
+        ? configuredUrl
+            .replace(/^(https?:\/\/)localhost(?::|\/|$)/i, '$1127.0.0.1:')
+            .replace(/127\.0\.0\.1:(\/|$)/, '127.0.0.1$1')
+        : configuredUrl;
+      try {
+        const upstream = await fetch(`${fetchBase}${path}`, init);
+        const contentType = upstream.headers.get('content-type') || '';
+        // If upstream returned a non-JSON 404 (e.g. a dead host page), fall back to embedded backend
+        if (!(upstream.status === 404 && !contentType.includes('application/json'))) {
+          return upstream;
+        }
+      } catch (err) {
+        // Only cache as unavailable when the local port actually refused TCP connection
+        if (isLocalTarget && !hasExplicitExternal && isConnectionRefusedError(err)) {
+          transportState.localBackendDownUntil = Date.now() + 15_000;
+        }
+        // Fall through to embedded handler when standalone backend isn't reachable
+        if (hasExplicitExternal) {
+          throw err;
+        }
       }
     }
   }

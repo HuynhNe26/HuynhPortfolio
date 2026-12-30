@@ -13,10 +13,26 @@
   NODE_VERSION = "22"
   # Disable Next.js telemetry for faster CI builds
   NEXT_TELEMETRY_DISABLED = "1"
+  # Omit public non-secret config env vars from Netlify secrets scanning
+  # (Real secrets like DATABASE_URL, RESEND_API_KEY, ADMIN_PASSWORD remain fully scanned)
+  SECRETS_SCAN_OMIT_KEYS = "APP_URL,NEXT_PUBLIC_SITE_URL,CONTACT_TO,CONTACT_FROM,ADMIN_EMAIL"
 
 # Netlify Next.js Runtime plugin (supports Next.js App Router, SSR & API routes)
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Redirect removed standalone /projects and /contact pages to homepage sections
+[[redirects]]
+  from = "/projects"
+  to = "/#projects"
+  status = 308
+  force = true
+
+[[redirects]]
+  from = "/contact"
+  to = "/#contact"
+  status = 308
+  force = true
 
 # Security & performance headers across all routes
 [[headers]]
@@ -44,3 +60,25 @@
   for = "/icon.svg"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# Optimized static videos & posters caching (versioned query params bust cache on update)
+[[headers]]
+  for = "/videos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=2592000"
+
+# Prevent Google & search engines from indexing personal PDFs, certificates, CV, and /about
+[[headers]]
+  for = "/certificates/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/cv/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/about"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"

@@ -20,8 +20,8 @@ export function FooterRevealWrapper({ children, footer }: FooterRevealWrapperPro
     const h = footerRef.current.offsetHeight;
     if (h > 0) {
       setFooterHeight(h);
-      // Only activate fixed reveal if viewport is tall enough to display the footer comfortably
-      const isTallEnough = window.innerHeight > h * 0.75;
+      // Keep the full footer scrollable on short screens, clear of the fixed header.
+      const isTallEnough = window.innerHeight >= h + 80;
       setIsRevealActive(isTallEnough);
     }
   }, []);
