@@ -14,12 +14,14 @@ async function loadOptionalProjectSeed(
   scriptFilename: string,
   exportName: string
 ): Promise<ProjectInput | null> {
+  if (process.env.NODE_ENV === 'production') return null;
   try {
+    const segs = ['..', 'scripts', scriptFilename];
     const dir = path.dirname(fileURLToPath(import.meta.url));
     const candidates = [
-      path.resolve(dir, '../scripts', scriptFilename),
-      path.resolve(process.cwd(), 'backend/scripts', scriptFilename),
-      path.resolve(process.cwd(), '../backend/scripts', scriptFilename),
+      path.join(dir, ...segs),
+      path.join(process.cwd(), 'backend', 'scripts', scriptFilename),
+      path.join(process.cwd(), '..', 'backend', 'scripts', scriptFilename),
     ];
     const target = candidates.find((p) => fs.existsSync(p));
     if (!target) return null;

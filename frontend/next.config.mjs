@@ -4,6 +4,20 @@ import { fileURLToPath } from 'node:url';
 const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: fileURLToPath(new URL('..', import.meta.url)),
+  outputFileTracingExcludes: {
+    '/**': [
+      '../node_modules/es-abstract/**',
+      '../node_modules/eslint*/**',
+      '../node_modules/@eslint/**',
+      '../node_modules/@playwright/**',
+      '../node_modules/playwright*/**',
+      '../node_modules/typescript/**',
+      '../backend/scripts/**',
+      './public/projects/**',
+      './public/videos/**',
+      './public/images/**',
+    ],
+  },
   transpilePackages: ['pg'],
   typescript: {
     ignoreBuildErrors: true,
